@@ -61,7 +61,14 @@ h3{font-size:1.6rem;line-height:1.1}
 /* prévia e topo */
 .previa{background:var(--noite);color:#C9D4DA;font-size:.8rem;text-align:center;padding:7px 16px}
 .previa strong{color:var(--sinal);font-weight:600}
-header{position:sticky;top:0;z-index:20;background:rgba(238,241,240,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--linha)}
+header{position:sticky;top:0;z-index:20;background:var(--noite);color:var(--branco);border-bottom:3px solid var(--sinal)}
+header .marca svg rect{fill:#173A52}
+header .marca small{color:#B9C7CF}
+header .menu a:not(.btn){color:#E3EAEE}
+header .menu a:not(.btn):hover{color:var(--sinal)}
+header .menu .btn{background:var(--sinal);border-color:var(--sinal);color:var(--noite)}
+header .menu .btn:hover{background:var(--sinal-escuro);border-color:var(--sinal-escuro)}
+header :focus-visible{outline-color:var(--sinal)}
 .topo{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:72px}
 .marca{display:flex;align-items:center;gap:11px;text-decoration:none}
 .marca svg{width:38px;height:38px;flex:none}
@@ -404,11 +411,6 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 /* básico x avançado */
 .niveis{margin-top:44px;background:var(--noite-2);border-radius:20px;padding:30px}
 .niveis h3{font-size:1.6rem;color:var(--branco)}
-.trilha{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:22px}
-.etapa{background:var(--noite);border:1px solid #2C4C63;border-radius:10px;padding:12px 10px;text-align:center;font-weight:600;font-size:.92rem;line-height:1.25;display:grid;place-items:center}
-.faixa{border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem;text-align:center}
-.faixa.basico{grid-column:1/3;background:#2C4C63;color:var(--branco)}
-.faixa.avancado{grid-column:1/6;background:var(--sinal);color:var(--noite)}
 .niveis-txt{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px}
 .niveis-txt p{color:#D5DEE3;font-size:.98rem}
 .niveis-txt b{color:var(--sinal)}
@@ -420,10 +422,25 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 @media (max-width:680px){
   .niveis{padding:22px 16px}
   .niveis h3{font-size:1.35rem}
-  .trilha{gap:5px}
-  .etapa{font-size:.72rem;padding:9px 4px}
-  .faixa{font-size:.72rem;padding:6px 6px;white-space:nowrap}
-  .niveis-txt{grid-template-columns:1fr;gap:14px}
+        .niveis-txt{grid-template-columns:1fr;gap:14px}
+}
+/* trilha de progresso básico x avançado */
+.progresso{display:grid;grid-template-columns:150px repeat(5,1fr);align-items:center;gap:14px 0;margin-top:26px}
+.pg-etapa{text-align:center;font-size:.86rem;font-weight:600;color:#B9C7CF;line-height:1.25;padding:0 6px}
+.pg-nome b{display:block;color:var(--branco);font-size:1.05rem}
+.pg-nome span{display:block;font-size:.8rem;color:#B9C7CF}
+.pg-barra{grid-column:2/7;position:relative;height:22px}
+.pg-barra::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:#2C4C63}
+.pg-fill{position:absolute;left:10%;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:var(--sinal);width:calc((var(--ate) - 1) * 20%)}
+.pg-barra i{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--noite-2);border:3px solid #2C4C63}
+.pg-barra i.ok{background:var(--sinal);border-color:var(--sinal)}
+.pg-barra i:nth-of-type(1){left:10%}.pg-barra i:nth-of-type(2){left:30%}.pg-barra i:nth-of-type(3){left:50%}.pg-barra i:nth-of-type(4){left:70%}.pg-barra i:nth-of-type(5){left:90%}
+@media (max-width:680px){
+  .progresso{grid-template-columns:repeat(5,1fr);gap:8px 0}
+  .pg-vazio{display:none}
+  .pg-etapa{font-size:.68rem;padding:0 2px}
+  .pg-nome{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin-top:8px}
+  .pg-barra{grid-column:1/-1}
 }
 .mini{display:none}
 @media (max-width:980px){
@@ -738,14 +755,17 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
     </div>
     <div class="niveis">
       <h3>Básico ou avançado: até onde vai a medição</h3>
-      <div class="trilha" role="img" aria-label="Caminho do cliente: busca no Google, clique no WhatsApp, conversa, orçamento e serviço fechado. O básico mede até o clique no WhatsApp; o avançado mede até o serviço fechado.">
-        <span class="etapa">Busca no Google</span>
-        <span class="etapa">Clique no WhatsApp</span>
-        <span class="etapa">Conversa</span>
-        <span class="etapa">Orçamento</span>
-        <span class="etapa">Serviço fechado</span>
-        <span class="faixa basico">Básico: até o clique</span>
-        <span class="faixa avancado">Avançado: até o serviço fechado</span>
+      <div class="progresso" role="img" aria-label="Caminho do cliente em 5 etapas: busca no Google, clique no WhatsApp, conversa, orçamento e serviço fechado. O básico mede as 2 primeiras etapas, até o clique no WhatsApp. O avançado mede as 5 etapas, até o serviço fechado.">
+        <span class="pg-vazio"></span>
+        <span class="pg-etapa">Busca no Google</span>
+        <span class="pg-etapa">Clique no WhatsApp</span>
+        <span class="pg-etapa">Conversa</span>
+        <span class="pg-etapa">Orçamento</span>
+        <span class="pg-etapa">Serviço fechado</span>
+        <div class="pg-nome"><b>Básico</b><span>até o clique</span></div>
+        <div class="pg-barra" style="--ate:2"><span class="pg-fill"></span><i class="ok"></i><i class="ok"></i><i class=""></i><i class=""></i><i class=""></i></div>
+        <div class="pg-nome"><b>Avançado</b><span>até o serviço fechado</span></div>
+        <div class="pg-barra" style="--ate:5"><span class="pg-fill"></span><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i></div>
       </div>
       <div class="niveis-txt">
         <p><b>Básico.</b> A campanha aprende com os cliques no WhatsApp. Você sabe quantos contatos o anúncio trouxe, mas não quais viraram serviço. É o ponto de partida para quem está começando a anunciar.</p>
