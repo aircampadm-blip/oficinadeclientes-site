@@ -19,7 +19,7 @@ Deploy: push na `main` publica por FTPS (`.github/workflows/publicar.yml`). Revi
 ## Antes do lançamento
 1. Preencher o WhatsApp e testar todos os botões.
 2. Incluir os arquivos acima ou remover os blocos de espera.
-3. Remover a faixa "Prévia para revisão" e trocar `noindex, nofollow` por `index, follow`.
+3. Trocar `noindex, nofollow` por `index, follow` (a faixa de prévia já foi retirada em 15/11/2026).
 
 ## Pendências comerciais (não escrever no site sem decisão)
 - Quando começa a primeira mensalidade (gestão e hospedagem).
@@ -27,5 +27,8 @@ Deploy: push na `main` publica por FTPS (`.github/workflows/publicar.yml`). Revi
 - Valor da renovação anual do domínio.
 
 ## Tabela vigente (15/11/2026)
-- Perfil da Empresa: R$ 299. Landing page + Perfil: R$ 699 (R$ 99 a menos que separado).
-- Google Ads e SEO: sem taxa de implantação, só mensalidade (básico R$ 499 + R$ 199 por serviço; avançado R$ 899 + R$ 299 por serviço; SEO R$ 499).
+- Landing page R$ 499 (+ R$ 29/mês de hospedagem; página adicional R$ 299 + R$ 9/mês).
+- Perfil da Empresa R$ 299. Landing page + Perfil R$ 699 (R$ 99 a menos que separado).
+- Site institucional R$ 2.490 (+ R$ 49/mês de hospedagem).
+- Google Ads, só mensalidade, sem implantação: básico R$ 399/mês e avançado R$ 799/mês, com até 4 serviços anunciados incluídos; a partir do 5º serviço, + R$ 49/mês (básico) ou + R$ 99/mês (avançado).
+- SEO contínuo R$ 499/mês por site, sem implantação. Atualizações simples R$ 99/mês.
