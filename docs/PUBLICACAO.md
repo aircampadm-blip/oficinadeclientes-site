@@ -25,3 +25,7 @@ Deploy: push na `main` publica por FTPS (`.github/workflows/publicar.yml`). Revi
 - Quando começa a primeira mensalidade (gestão e hospedagem).
 - Número de parcelas, juros e descontos semestrais/anuais.
 - Valor da renovação anual do domínio.
+
+## Tabela vigente (15/11/2026)
+- Perfil da Empresa: R$ 299. Landing page + Perfil: R$ 699 (R$ 99 a menos que separado).
+- Google Ads e SEO: sem taxa de implantação, só mensalidade (básico R$ 499 + R$ 199 por serviço; avançado R$ 899 + R$ 299 por serviço; SEO R$ 499).
