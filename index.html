@@ -400,6 +400,30 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
   .outras{margin-top:48px}
   .pag-grupo{padding:22px 18px}
 }
+/* básico x avançado */
+.niveis{margin-top:44px;background:var(--noite-2);border-radius:20px;padding:30px}
+.niveis h3{font-size:1.6rem;color:var(--branco)}
+.trilha{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:22px}
+.etapa{background:var(--noite);border:1px solid #2C4C63;border-radius:10px;padding:12px 10px;text-align:center;font-weight:600;font-size:.92rem;line-height:1.25;display:grid;place-items:center}
+.faixa{border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem;text-align:center}
+.faixa.basico{grid-column:1/3;background:#2C4C63;color:var(--branco)}
+.faixa.avancado{grid-column:1/6;background:var(--sinal);color:var(--noite)}
+.niveis-txt{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px}
+.niveis-txt p{color:#D5DEE3;font-size:.98rem}
+.niveis-txt b{color:var(--sinal)}
+/* especialidades extras */
+.esp-mais{margin-top:28px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.esp-mais span{font-weight:600}
+.esp-mais ul{display:flex;flex-wrap:wrap;gap:8px}
+.esp-mais li{background:var(--branco);border:1px solid var(--linha);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.94rem}
+@media (max-width:680px){
+  .niveis{padding:22px 16px}
+  .niveis h3{font-size:1.35rem}
+  .trilha{gap:5px}
+  .etapa{font-size:.72rem;padding:9px 4px}
+  .faixa{font-size:.72rem;padding:6px 6px;white-space:nowrap}
+  .niveis-txt{grid-template-columns:1fr;gap:14px}
+}
 .mini{display:none}
 @media (max-width:980px){
   .mini{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--noite);color:var(--branco);border-radius:16px;padding:12px 16px;gap:16px;align-items:center;justify-content:space-between;box-shadow:0 12px 30px -10px rgba(15,42,61,.6);transform:translateY(140%);transition:transform .25s}
@@ -507,10 +531,14 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
     <ul class="esp">
       <li><picture><source srcset="assets/img/geladeira.webp" type="image/webp"><img src="assets/img/geladeira.jpg" width="800" height="533" loading="lazy" alt="Técnico com maleta ao lado de uma geladeira na cozinha"></picture><b>Geladeiras</b><span>Frost free, inverter, side by side</span></li>
       <li><picture><source srcset="assets/img/lavadora.webp" type="image/webp"><img src="assets/img/lavadora.jpg" width="800" height="800" loading="lazy" alt="Técnico agachado diante de uma máquina de lavar de abertura frontal"></picture><b>Máquinas de lavar</b><span>Lavadoras e lava e seca</span></li>
-      <li><picture><source srcset="assets/img/ar-condicionado.webp" type="image/webp"><img src="assets/img/ar-condicionado.jpg" width="800" height="800" loading="lazy" alt="Técnico fazendo limpeza da evaporadora de um ar-condicionado split com bolsa coletora"></picture><b>Ar-condicionado</b><span>Residencial: instalação, limpeza e conserto</span></li>
-      <li><picture><source srcset="assets/img/refrigeracao-comercial.webp" type="image/webp"><img src="assets/img/refrigeracao-comercial.jpg" width="800" height="800" loading="lazy" alt="Técnico trabalhando na unidade condensadora de um expositor refrigerado em um mercado"></picture><b>Refrigeração comercial</b><span>Expositores, balcões, freezers e câmaras frias</span></li>
+      <li><picture><source srcset="assets/img/ar-condicionado.webp" type="image/webp"><img src="assets/img/ar-condicionado.jpg" width="800" height="800" loading="lazy" alt="Técnico fazendo limpeza da evaporadora de um ar-condicionado split com bolsa coletora"></picture><b>Ar-condicionado</b><span>Split, piso-teto e cassete, residencial e linha comercial</span></li>
+      <li><picture><source srcset="assets/img/refrigeracao-comercial.webp" type="image/webp"><img src="assets/img/refrigeracao-comercial.jpg" width="800" height="800" loading="lazy" alt="Técnico trabalhando na unidade condensadora de um expositor refrigerado em um mercado"></picture><b>Refrigeração comercial</b><span>Expositores, balcões, freezers e cervejeiras</span></li>
     </ul>
-    <p class="nota esp-nota">Também micro-ondas. Imagens ilustrativas.</p>
+    <div class="esp-mais">
+      <span>Também para quem trabalha com</span>
+      <ul><li>Câmaras frias</li><li>Placas eletrônicas</li><li>Lava e seca</li><li>Micro-ondas</li></ul>
+    </div>
+    <p class="nota esp-nota">Imagens ilustrativas.</p>
   </div>
 </section>
 
@@ -707,9 +735,25 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       </tbody>
     </table>
     </div>
+    <div class="niveis">
+      <h3>Básico ou avançado: até onde vai a medição</h3>
+      <div class="trilha" role="img" aria-label="Caminho do cliente: busca no Google, clique no WhatsApp, conversa, orçamento e serviço fechado. O básico mede até o clique no WhatsApp; o avançado mede até o serviço fechado.">
+        <span class="etapa">Busca no Google</span>
+        <span class="etapa">Clique no WhatsApp</span>
+        <span class="etapa">Conversa</span>
+        <span class="etapa">Orçamento</span>
+        <span class="etapa">Serviço fechado</span>
+        <span class="faixa basico">Básico: até o clique</span>
+        <span class="faixa avancado">Avançado: até o serviço fechado</span>
+      </div>
+      <div class="niveis-txt">
+        <p><b>Básico.</b> A campanha aprende com os cliques no WhatsApp. Você sabe quantos contatos o anúncio trouxe, mas não quais viraram serviço. É o ponto de partida para quem está começando a anunciar.</p>
+        <p><b>Avançado.</b> Você ou sua equipe registram numa planilha o que virou orçamento e serviço fechado. Esses dados voltam para o Google Ads, e a campanha passa a ser ajustada pelo que fecha, não só pelo que gera clique. Faz sentido para quem já recebe contatos com frequência e consegue registrar cada atendimento.</p>
+      </div>
+    </div>
     <div class="ads-notas">
-      <div><b>A verba é sua, direto com o Google.</b><p>O valor dos anúncios é pago por você ao Google e não faz parte da mensalidade. Definimos o orçamento junto, de acordo com sua região.</p></div>
-      <div><b>Básico ou avançado, um dos dois.</b><p>O avançado substitui o básico. Nele, você ou sua equipe registram o resultado de cada atendimento, e é esse registro que separa contato, orçamento e serviço fechado.</p></div>
+      <div><b>O custo dos anúncios é pago direto ao Google.</b><p>O que o Google cobra pelos cliques nos anúncios (a verba) é pago por você ao Google e não faz parte da mensalidade. Definimos o orçamento junto, de acordo com sua região.</p></div>
+      <div><b>Um plano ou outro.</b><p>O avançado substitui o básico, não se soma a ele. Dá para começar no básico e passar para o avançado depois.</p></div>
       <div><b>Precisa de uma página.</b><p>A campanha leva o cliente para uma página de destino, que pode ser a sua, se estiver adequada. O Perfil da Empresa é opcional.</p></div>
     </div>
   </div>
@@ -758,7 +802,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
   <div class="wrap">
     <div class="sec-topo">
       <h2 id="t-sim">Monte sua estrutura e veja o valor.</h2>
-      <p class="lead">Escolha o que faz sentido hoje. O simulador soma a criação e a mensalidade pela tabela, sem a verba dos anúncios.</p>
+      <p class="lead">Escolha o que faz sentido hoje. O simulador soma a criação e a mensalidade pela tabela. O custo dos anúncios, pago direto ao Google, fica de fora.</p>
     </div>
     <div class="sim-grid">
       <form class="sim-form" id="sim" onsubmit="return false">
@@ -815,7 +859,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
         <h3 id="t-resumo">Sua estrutura</h3>
         <div class="totais">
           <div><span>Pagamento único<br>criação e implantação</span><strong id="tot-ini">R$&nbsp;0</strong></div>
-          <div><span>Mensal<br>serviços e hospedagem, sem a verba do Google</span><strong id="tot-mes">R$&nbsp;0</strong></div>
+          <div><span>Mensal<br>serviços e hospedagem, sem o custo dos anúncios no Google</span><strong id="tot-mes">R$&nbsp;0</strong></div>
         </div>
         <ul class="linhas" id="linhas" aria-live="polite"></ul>
         <ul class="obs" id="obs"></ul>
@@ -871,7 +915,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
         <h3>Por fora</h3>
         <dl>
           <div><dt>Domínio</dt><dd>O primeiro ano de um .com.br disponível está incluído na landing page e no institucional. A renovação anual é cobrada à parte.</dd></div>
-          <div><dt>Verba do Google Ads</dt><dd>O valor dos cliques nos anúncios. Você paga direto ao Google, e ele não entra em nenhum valor desta página.</dd></div>
+          <div><dt>Custo dos anúncios (verba do Google Ads)</dt><dd>O que o Google cobra pelos cliques nos anúncios. Você paga direto ao Google, e ele não entra em nenhum valor desta página.</dd></div>
         </dl>
       </div>
     </div>
@@ -931,7 +975,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 
 <div class="mini" id="mini" aria-hidden="true">
   <div><span>Pagamento único</span><strong id="mini-ini">R$ 0</strong></div>
-  <div><span>Mensal, sem verba</span><strong id="mini-mes">R$ 0</strong></div>
+  <div><span>Mensal, sem anúncios</span><strong id="mini-mes">R$ 0</strong></div>
   <a href="#t-resumo" tabindex="-1">Ver detalhes</a>
 </div>
 
@@ -1008,7 +1052,7 @@ function calcular() {
   if (st.upd && (st.pagina === 'landing' || st.pagina === 'inst')) add('Atualizações simples', 0, PRECO.upd);
 
   if (st.pagina === 'landing' || st.pagina === 'inst') obs.push('Inclui o primeiro ano de um domínio .com.br disponível. A renovação anual é à parte.');
-  if (st.ads !== 'nao' && st.pagina !== 'nenhuma') obs.push('A verba dos anúncios é paga por você direto ao Google e não está nestes valores.');
+  if (st.ads !== 'nao' && st.pagina !== 'nenhuma') obs.push('O custo dos anúncios (o que o Google cobra pelos cliques) é pago por você direto ao Google e não está nestes valores.');
   if (st.ads !== 'nao' && st.pagina === 'propria') obs.push('Usamos sua página se ela estiver adequada. A medição dos cliques depende de acesso ou instalação autorizada.');
   if (st.seo && st.pagina === 'inst' && !st.perfil) obs.push('O SEO divulga os artigos no Perfil da Empresa. Se você ainda não tem um perfil ativo, vale incluir a implantação.');
   if (st.pagina === 'inst' && st.ads !== 'nao' && st.m > 1) obs.push('Ter várias páginas de serviço não inclui anúncios para todas: cada serviço anunciado é somado à gestão.');
@@ -1063,7 +1107,7 @@ function render() {
   const zs = $('zap-sim');
   if (zapOk && r.linhas.length) {
     const txt = `Olá! Fiz uma simulação no site da ${CONFIG.marca}:\n` + r.linhas.map(([rot]) => '- ' + rot).join('\n') +
-      `\nPagamento único: ${brl(r.ini)}\nMensal, sem a verba do Google: ${brl(r.mes)}\n\nMeu serviço e cidade: `;
+      `\nPagamento único: ${brl(r.ini)}\nMensal, sem o custo dos anúncios no Google: ${brl(r.mes)}\n\nMeu serviço e cidade: `;
     zs.href = zapLink(txt); zs.removeAttribute('aria-disabled'); zs.textContent = 'Enviar esta simulação no WhatsApp';
     zs.target = '_blank'; zs.rel = 'noopener';
   }
