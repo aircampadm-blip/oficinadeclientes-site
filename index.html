@@ -4,8 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Cadência: clientes pelo Google para técnicos e assistências</title>
-<meta name="description" content="Landing pages, Perfil da Empresa no Google, Google Ads e SEO para técnicos e assistências técnicas. Criada por Pablo Mansur, técnico em refrigeração.">
+<title>Oficina de Clientes | Marketing para serviços técnicos</title>
+<meta name="description" content="Página, Perfil da Empresa no Google, Google Ads e SEO para técnicos e assistências técnicas. Criada por Pablo Mansur, técnico em refrigeração.">
+<link rel="canonical" href="https://www.oficinadeclientes.com.br/">
+<meta name="theme-color" content="#0F2A3D">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Oficina de Clientes">
+<meta property="og:title" content="Oficina de Clientes | Marketing para serviços técnicos">
+<meta property="og:description" content="Cliente chegando pelo Google, não só por indicação. Página, Perfil da Empresa e Google Ads para técnicos e assistências.">
+<meta property="og:url" content="https://www.oficinadeclientes.com.br/">
+<meta property="og:image" content="https://www.oficinadeclientes.com.br/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Oficina de Clientes: marketing para serviços técnicos">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -137,8 +150,6 @@ section{padding:96px 0}
 .item .valor .mensal{font-size:.92rem;color:var(--chumbo);margin-top:8px}
 .item .valor .economia{display:inline-block;margin-top:10px;background:var(--sinal);font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px}
 .item .valor a{display:inline-block;margin-top:14px;font-weight:700;font-size:.92rem}
-.item.destaque{background:var(--branco);margin:0 -24px;padding-inline:24px;border-radius:14px;border-bottom-color:transparent}
-.rodape-sec{margin-top:26px;display:grid;gap:8px}
 
 /* ads */
 .tabela{width:100%;border-collapse:collapse;font-size:1rem}
@@ -151,7 +162,7 @@ section{padding:96px 0}
 .sim{color:var(--sinal)}
 .nao{color:#6F8796}
 .tabela tr.valor td{font-stretch:var(--cond);font-weight:800;font-size:1.5rem}
-.ads-notas{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.ads-notas{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:40px}
 .ads-notas div{border-top:1px solid #2C4C63;padding-top:16px}
 .ads-notas b{display:block;color:var(--branco);margin-bottom:6px}
 .ads-notas p{font-size:.92rem;color:#B9C7CF}
@@ -222,10 +233,6 @@ legend{padding:0 6px;margin-left:-6px;font-stretch:var(--cond);font-weight:800;f
 .etapas .trilho{position:relative}
 .etapas b{display:block;font-stretch:var(--cond);font-weight:800;font-size:1.3rem;line-height:1.1;margin-bottom:8px}
 .etapas p{font-size:.94rem;color:var(--chumbo)}
-.condicoes{margin-top:56px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.condicoes div{background:var(--branco);border-radius:16px;padding:22px}
-.condicoes b{display:block;font-stretch:var(--cond);font-weight:800;font-size:1.3rem;margin-bottom:6px}
-.condicoes p{font-size:.94rem;color:var(--chumbo)}
 
 /* faq */
 .faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px;align-items:start}
@@ -281,15 +288,13 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
   .virada p{font-size:1.1rem}
   .feito{grid-template-columns:1fr}
   .item{grid-template-columns:1fr;gap:16px;padding:28px 0}
-  .item.destaque{margin:0 -16px;padding-inline:16px}
-  .adicionais{grid-template-columns:1fr}
+    .adicionais{grid-template-columns:1fr}
   .tabela{font-size:.9rem}
   .tabela th,.tabela td{padding:13px 8px}
   .tabela thead th:first-child{width:40%}
   .tabela .plano{font-size:1.3rem}
   .tabela tr.valor td{font-size:1.15rem}
-  .ads-notas,.condicoes{grid-template-columns:1fr}
-  .op span{padding:10px 11px;font-size:.9rem}
+  .ads-notas,  .op span{padding:10px 11px;font-size:.9rem}
   fieldset{padding:18px 16px}
   .resumo{padding:22px}
   .totais strong{font-size:1.8rem}
@@ -316,6 +321,85 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
   .esp b{font-size:1.15rem}
   .esp span{font-size:.84rem}
 }
+/* marca com nome mais longo */
+.marca b{white-space:nowrap}
+.rodape .marca small{display:block;font-size:.72rem;color:var(--chumbo);margin-top:3px}
+@media (max-width:420px){
+  .marca svg{width:32px;height:32px}
+  .marca b{font-size:1.32rem}
+  .menu .btn{padding:0 12px;font-size:.8rem;min-height:40px}
+}
+
+/* entrada: landing + perfil */
+.entrada{display:grid;grid-template-columns:1fr 280px;gap:40px;background:var(--branco);border:2px solid var(--noite);border-radius:22px;padding:36px;box-shadow:8px 8px 0 var(--sinal)}
+.selo{display:inline-block;background:var(--noite);color:var(--sinal);font-weight:700;font-size:.82rem;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+.entrada h3{font-size:clamp(1.9rem,3.4vw,2.6rem)}
+.entrada-lead{margin-top:14px;font-size:1.08rem;max-width:60ch}
+.entrada-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px}
+.entrada h4{margin:0 0 10px;font-size:1rem;font-weight:700}
+.entrada .inclui li{padding-left:18px;position:relative;margin-bottom:7px;font-size:.96rem}
+.entrada .inclui li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--noite)}
+.entrada-valor{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;border-left:1px solid var(--linha);padding-left:32px}
+.entrada-valor .preco{font-size:3.4rem}
+.entrada-valor .mensal{font-size:.92rem;color:var(--chumbo)}
+.entrada-valor .economia{background:var(--sinal);font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.entrada-valor .btn{margin-top:8px;width:100%}
+.link-sim{font-weight:700;font-size:.92rem}
+.outras{margin:64px 0 6px;font-size:1.5rem}
+
+/* na prática: AirCamp */
+.pratica{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.caso{display:flex;flex-direction:column}
+.caso h3{font-size:1.45rem;margin-top:20px}
+.caso p{margin-top:10px;color:var(--chumbo);font-size:.96rem}
+.caso > a{margin-top:auto;padding-top:14px;font-weight:700;font-size:.95rem}
+.caso-midia{position:relative;aspect-ratio:4/3;border-radius:16px;background:var(--nevoa);overflow:hidden}
+.telas .tela-desk{position:absolute;left:0;top:0;width:88%;height:auto;border-radius:0 0 10px 0;box-shadow:0 10px 24px -14px rgba(15,42,61,.5)}
+.telas .tela-cel{position:absolute;right:6%;bottom:-18%;width:30%;height:auto;border:4px solid var(--noite);border-radius:14px;box-shadow:0 14px 28px -12px rgba(15,42,61,.6)}
+.perfil img{width:100%;height:100%;object-fit:cover;object-position:top}
+.perfil .aguardando{display:none}
+.perfil.sem-arquivo .aguardando{display:grid;place-content:center;text-align:center;height:100%;border:2px dashed var(--linha);border-radius:16px;color:var(--chumbo);gap:4px}
+.aguardando b{color:var(--noite)}
+.medicao{display:grid;place-items:center;padding:18px;background:var(--noite)}
+.msg{background:#FFFFFF;color:var(--noite);border-radius:14px 14px 14px 4px;padding:14px 16px;max-width:300px;font-size:.9rem;line-height:1.45}
+.msg p+p{margin-top:8px}
+.msg-quem{display:block;font-size:.72rem;font-weight:700;color:var(--chumbo);margin-bottom:6px}
+.msg-nota{display:block;font-size:.7rem;color:var(--chumbo);margin-top:8px;text-align:right}
+.passos-medicao{margin-top:12px;counter-reset:pm;display:grid;gap:8px}
+.passos-medicao li{counter-increment:pm;display:grid;grid-template-columns:24px 1fr;gap:10px;font-size:.94rem;color:var(--chumbo)}
+.passos-medicao li::before{content:counter(pm);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--sinal);color:var(--noite);font-weight:800;font-size:.8rem}
+
+/* foto do Pablo */
+.foto-pablo{margin:0}
+.foto-pablo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:22px}
+.foto-pablo .monograma{display:none}
+.foto-pablo.sem-foto .monograma{display:grid}
+
+/* pagamentos */
+.pag{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pag-grupo{background:var(--nevoa);border-radius:18px;padding:26px;display:flex;flex-direction:column}
+.pag-grupo h3{font-size:1.6rem;padding-bottom:14px;border-bottom:2px solid var(--noite)}
+.pag dl{margin:0}
+.pag dl div{padding:14px 0;border-bottom:1px solid var(--linha)}
+.pag dt{font-weight:700}
+.pag dd{margin:4px 0 0;color:var(--chumbo);font-size:.94rem}
+.pag-como{margin-top:auto;padding-top:16px;font-weight:600;font-size:.94rem}
+.pag-como::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--sinal);margin-right:8px}
+
+@media (max-width:980px){
+  .entrada{grid-template-columns:1fr;padding:28px}
+  .entrada-valor{border-left:0;padding-left:0;border-top:1px solid var(--linha);padding-top:22px}
+  .pratica,.pag{grid-template-columns:1fr}
+  .pratica{gap:44px}
+  .caso-midia{max-width:560px}
+}
+@media (max-width:680px){
+  .entrada{padding:22px 18px;box-shadow:5px 5px 0 var(--sinal);border-radius:18px}
+  .entrada-cols{grid-template-columns:1fr;gap:18px}
+  .entrada-valor .preco{font-size:2.8rem}
+  .outras{margin-top:48px}
+  .pag-grupo{padding:22px 18px}
+}
 .mini{display:none}
 @media (max-width:980px){
   .mini{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--noite);color:var(--branco);border-radius:16px;padding:12px 16px;gap:16px;align-items:center;justify-content:space-between;box-shadow:0 12px 30px -10px rgba(15,42,61,.6);transform:translateY(140%);transition:transform .25s}
@@ -328,13 +412,13 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 </head>
 <body>
 
-<div class="previa"><strong>Prévia para revisão.</strong> Cadência é um nome de trabalho e o canal de atendimento ainda não está ativo.</div>
+<div class="previa"><strong>Prévia para revisão.</strong> O WhatsApp da Oficina de Clientes ainda não está conectado.</div>
 
 <header>
   <div class="wrap topo">
-    <a class="marca" href="#inicio" aria-label="Cadência, início">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0F2A3D"/><g fill="#FFC629"><rect x="6.4" y="8" width="3.6" height="16" rx="1.8"/><rect x="11.6" y="14" width="3.6" height="10" rx="1.8"/><rect x="16.8" y="8" width="3.6" height="16" rx="1.8"/><rect x="22" y="14" width="3.6" height="10" rx="1.8"/></g></svg>
-      <span><b data-marca>Cadência</b><small>Marketing para assistências técnicas</small></span>
+    <a class="marca" href="#inicio" aria-label="Oficina de Clientes, início">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0F2A3D"/><circle cx="11" cy="16" r="5.2" fill="none" stroke="#FFC629" stroke-width="3.2"/><path d="M24.6 12.3a5.2 5.2 0 1 0 0 7.4" fill="none" stroke="#FFC629" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <span><b>Oficina de Clientes</b><small>Marketing para serviços técnicos</small></span>
     </a>
     <nav class="menu" aria-label="Navegação principal">
       <a href="#solucoes">Soluções</a>
@@ -342,7 +426,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <a href="#simulador">Simulador</a>
       <a href="#quem-faz">Quem faz</a>
       <a href="#duvidas">Dúvidas</a>
-      <a class="btn" href="#contato">Falar com a gente</a>
+      <a class="btn" href="#contato" data-zap="geral">Falar com a gente</a>
     </nav>
   </div>
 </header>
@@ -407,8 +491,8 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <li><b>O cliente procura na hora do defeito.</b><p>Quando o aparelho para, a pessoa pega o celular e pesquisa. Se sua empresa não aparece, o chamado vai para outro técnico.</p></li>
     </ul>
     <div class="virada">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0F2A3D"/><g fill="#FFC629"><rect x="6.4" y="8" width="3.6" height="16" rx="1.8"/><rect x="11.6" y="14" width="3.6" height="10" rx="1.8"/><rect x="16.8" y="8" width="3.6" height="16" rx="1.8"/><rect x="22" y="14" width="3.6" height="10" rx="1.8"/></g></svg>
-      <p>A Cadência monta a estrutura para sua empresa ser encontrada nesse momento: uma página clara, o perfil no Google organizado e anúncios na região que você consegue atender. Sem promessa de cliente todo dia. Com trabalho para a procura virar contato.</p>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0F2A3D"/><circle cx="11" cy="16" r="5.2" fill="none" stroke="#FFC629" stroke-width="3.2"/><path d="M24.6 12.3a5.2 5.2 0 1 0 0 7.4" fill="none" stroke="#FFC629" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <p>A Oficina de Clientes monta a estrutura para sua empresa ser encontrada nesse momento: uma página clara, o perfil no Google organizado e anúncios na região que você consegue atender.</p>
     </div>
   </div>
 </section>
@@ -433,18 +517,70 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 <!-- QUEM FAZ -->
 <section class="escuro" id="quem-faz" aria-labelledby="t-quem">
   <div class="wrap quem-grid">
-    <div class="monograma" aria-hidden="true"><span>PM</span><em>Espaço para a foto do Pablo</em></div>
+    <figure class="foto-pablo">
+      <!-- Foto real: salvar como assets/img/pablo-mansur.jpg (retrato, de preferência 4:5). Sem o arquivo, aparece o monograma. -->
+      <img src="assets/img/pablo-mansur.jpg" width="800" height="1000" loading="lazy" alt="Pablo Mansur, técnico em refrigeração e criador da Oficina de Clientes" onerror="this.parentNode.classList.add('sem-foto');this.remove()">
+      <div class="monograma" aria-hidden="true"><span>PM</span><em>Foto do Pablo: aguardando arquivo</em></div>
+    </figure>
     <div class="quem-texto">
       <h2 id="t-quem">Criada por um técnico que anuncia a própria assistência.</h2>
       <p>Sou Pablo Mansur, técnico em refrigeração. Na AirCamp, assistência técnica em Campinas, eu mesmo cuido de tudo o que vem antes do chamado: o site, o Perfil da Empresa no Google, as campanhas no Google Ads e a medição dos cliques no WhatsApp. O Google é a principal fonte de clientes da AirCamp.</p>
-      <p>A Cadência existe para levar essa estrutura a outros técnicos, no tamanho de cada operação. Eu sei o que significa um serviço mal descrito, um anúncio aparecendo para quem não vai contratar, ou um cliente que some porque ninguém respondeu a tempo.</p>
+      <p>A Oficina de Clientes existe para levar essa estrutura a outros técnicos, no tamanho de cada operação. Eu sei o que significa um serviço mal descrito, um anúncio aparecendo para quem não vai contratar, ou um cliente que some porque ninguém respondeu a tempo.</p>
       <ul class="feito" aria-label="O que é feito na AirCamp">
         <li>Site com páginas por serviço</li>
         <li>Perfil da Empresa com avaliações reais</li>
         <li>Google Ads na Rede de Pesquisa</li>
         <li>Medição dos cliques no WhatsApp</li>
       </ul>
-      <a class="btn sinal" href="https://aircamp.com.br" target="_blank" rel="noopener">Ver o site da AirCamp</a>
+      <a class="btn sinal" href="#na-pratica">Ver a estrutura da AirCamp</a>
+    </div>
+  </div>
+</section>
+
+<!-- NA PRÁTICA: AIRCAMP -->
+<section class="claro" id="na-pratica" aria-labelledby="t-pratica">
+  <div class="wrap">
+    <div class="sec-topo">
+      <h2 id="t-pratica">A mesma estrutura, funcionando na AirCamp.</h2>
+      <p class="lead">Antes de oferecer para outros técnicos, montei tudo na minha própria assistência, em Campinas. É isto que você contrata, no tamanho da sua operação.</p>
+    </div>
+    <div class="pratica">
+      <article class="caso">
+        <div class="caso-midia telas">
+          <img class="tela-desk" src="assets/img/aircamp-site-desktop.webp" width="1200" height="750" loading="lazy" alt="Página inicial do site aircamp.com.br no computador">
+          <img class="tela-cel" src="assets/img/aircamp-site-celular.webp" width="480" height="960" loading="lazy" alt="Página inicial do site aircamp.com.br no celular">
+        </div>
+        <h3>Site com uma página por serviço</h3>
+        <p>Página inicial e páginas próprias para geladeiras, máquinas de lavar, lava e seca, micro-ondas, ar-condicionado, refrigeração comercial, câmaras frias e placas eletrônicas, além de um blog com dúvidas reais de clientes.</p>
+        <a href="https://aircamp.com.br" target="_blank" rel="noopener">Abrir aircamp.com.br</a>
+      </article>
+      <article class="caso">
+        <div class="caso-midia perfil">
+          <!-- Print do Perfil da Empresa: salvar como assets/img/aircamp-perfil.webp -->
+          <img src="assets/img/aircamp-perfil.webp" width="900" height="1100" loading="lazy" alt="Perfil da Empresa da AirCamp no Google" onerror="this.parentNode.classList.add('sem-arquivo');this.remove()">
+          <div class="aguardando" aria-hidden="true"><b>Print do Perfil da Empresa</b><span>Aguardando arquivo</span></div>
+        </div>
+        <h3>Perfil da Empresa no Google</h3>
+        <p>Perfil organizado com serviços, área de atendimento e avaliações publicadas por clientes. O site da AirCamp mostra essas avaliações com link para o Google.</p>
+        <a href="https://maps.app.goo.gl/dk4LvjSQDnTPEWaE8" target="_blank" rel="noopener">Ver o perfil no Google</a>
+      </article>
+      <article class="caso">
+        <div class="caso-midia medicao">
+          <div class="msg">
+            <span class="msg-quem">Mensagem que o site da AirCamp abre no WhatsApp</span>
+            <p>Olá! Encontrei a AirCamp pelo site e gostaria de solicitar um atendimento técnico para minha geladeira.</p>
+            <p>Código de atendimento: <b>48210937</b></p>
+            <span class="msg-nota">Código de exemplo</span>
+          </div>
+        </div>
+        <h3>Medição de cada contato</h3>
+        <ol class="passos-medicao">
+          <li>O clique no WhatsApp é registrado como conversão no Google Ads.</li>
+          <li>A mensagem já chega com o serviço e um código de atendimento.</li>
+          <li>Uma planilha liga o código à página e ao anúncio de origem.</li>
+          <li>O serviço fechado é registrado e serve de base para as conversões offline.</li>
+        </ol>
+      </article>
     </div>
   </div>
 </section>
@@ -456,36 +592,55 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <h2 id="t-solucoes">Comece pelo que sua empresa precisa.</h2>
       <p class="lead">Contrate um item só ou combine. Não existe sequência obrigatória e você não precisa anunciar para ter uma página.</p>
     </div>
+    <article class="entrada">
+      <div class="entrada-texto">
+        <p class="selo">Para começar</p>
+        <h3>Landing page + Perfil da Empresa</h3>
+        <p class="entrada-lead">Uma página para o seu principal serviço, publicada no seu domínio, e o seu perfil no Google organizado. É a base para o cliente encontrar e chamar você, e para anunciar depois, se quiser.</p>
+        <div class="entrada-cols">
+          <div>
+            <h4>Faz sentido se você</h4>
+            <ul class="inclui">
+              <li>ainda depende de indicação e não tem um endereço na internet para mandar ao cliente</li>
+              <li>tem perfil no Google incompleto, sem serviços, horários ou área de atendimento</li>
+              <li>quer começar com um valor de entrada e decidir sobre anúncios depois</li>
+            </ul>
+          </div>
+          <div>
+            <h4>O que inclui</h4>
+            <ul class="inclui">
+              <li>Logotipo, textos e layout para celular e computador</li>
+              <li>Botão de WhatsApp, cidades atendidas, dúvidas e horários</li>
+              <li>Perfil com categorias, serviços, área de atendimento e link do site</li>
+              <li>Link pronto para pedir avaliações aos clientes</li>
+              <li>Configuração inicial para o Google e primeiro ano de um domínio .com.br disponível</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="entrada-valor">
+        <div class="preco"><small>R$</small>749</div>
+        <p class="mensal">pagamento único, mais hospedagem de R$&nbsp;29/mês</p>
+        <span class="economia">R$&nbsp;149 a menos que separado</span>
+        <a class="btn sinal" href="#contato" data-produto="local">Quero começar por aqui</a>
+        <a class="link-sim" href="#simulador" data-simular="local">Ver no simulador</a>
+      </div>
+    </article>
+
+    <h3 class="outras">Outras opções</h3>
     <div class="catalogo">
       <article class="item">
-        <h3>Landing page<span class="sub">Uma página para um serviço, publicada direto no seu domínio.</span></h3>
+        <h3>Landing page<span class="sub">Só a página, para quem já tem o perfil organizado.</span></h3>
         <ul class="inclui">
-          <li>Criação do logotipo, dos textos e do layout</li>
-          <li>Botão de WhatsApp, cidades atendidas, dúvidas frequentes e horários</li>
-          <li>Funciona bem no celular e no computador</li>
-          <li>Configuração inicial para o Google, Search Console e imagem ao compartilhar no WhatsApp</li>
+          <li>Logotipo, textos e layout para celular e computador</li>
+          <li>Botão de WhatsApp, cidades atendidas, dúvidas e horários</li>
+          <li>Configuração inicial para o Google e imagem ao compartilhar no WhatsApp</li>
           <li>Primeiro ano de um domínio .com.br disponível</li>
         </ul>
         <div class="valor">
           <div class="preco"><small>R$</small>499</div>
-          <div class="mensal">criação, mais hospedagem de R$&nbsp;29/mês</div>
+          <div class="mensal">pagamento único, mais hospedagem de R$&nbsp;29/mês</div>
           <a href="#contato" data-produto="landing">Quero minha página</a>
-        </div>
-      </article>
-
-      <article class="item destaque">
-        <h3>Landing page + Perfil da Empresa<span class="sub">Sua página no ar e sua empresa organizada na busca local do Google.</span></h3>
-        <ul class="inclui">
-          <li>Tudo da landing page</li>
-          <li>Implantação ou organização do Perfil: categorias, serviços, horários, área de atendimento e link do site</li>
-          <li>Link pronto para pedir avaliações aos seus clientes</li>
-          <li>O perfil continua seu: nós recebemos acesso de gerente</li>
-        </ul>
-        <div class="valor">
-          <div class="preco"><small>R$</small>749</div>
-          <div class="mensal">implantação, mais hospedagem de R$&nbsp;29/mês</div>
-          <span class="economia">R$&nbsp;149 a menos que separado</span><br>
-          <a href="#contato" data-produto="local">Quero página e perfil</a>
         </div>
       </article>
 
@@ -495,11 +650,11 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
           <li>Diagnóstico, criação ou organização do perfil</li>
           <li>Categorias, descrição, serviços, contatos, horários e área de atendimento</li>
           <li>Orientação básica para você postar fotos e responder avaliações</li>
-          <li>O perfil é gratuito no Google; cobramos pelo trabalho</li>
+          <li>O perfil é gratuito no Google e continua seu; cobramos pelo trabalho</li>
         </ul>
         <div class="valor">
           <div class="preco"><small>R$</small>399</div>
-          <div class="mensal">implantação, sem mensalidade</div>
+          <div class="mensal">pagamento único, sem mensalidade</div>
           <a href="#contato" data-produto="perfil">Quero o perfil</a>
         </div>
       </article>
@@ -515,14 +670,10 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
         </ul>
         <div class="valor">
           <div class="preco"><small>R$</small>2.490</div>
-          <div class="mensal">criação, mais hospedagem de R$&nbsp;49/mês</div>
+          <div class="mensal">pagamento único, mais hospedagem de R$&nbsp;49/mês</div>
           <a href="#contato" data-produto="institucional">Quero o institucional</a>
         </div>
       </article>
-    </div>
-    <div class="rodape-sec">
-      <p class="nota">Fotos próprias são opcionais. Nunca usamos imagem ilustrativa como se fosse foto da sua empresa, nem criamos depoimentos.</p>
-      <p class="nota">A renovação anual do domínio é cobrada à parte. A hospedagem mantém o site no ar e não inclui alterações de conteúdo.</p>
     </div>
   </div>
 </section>
@@ -558,8 +709,8 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
     </div>
     <div class="ads-notas">
       <div><b>A verba é sua, direto com o Google.</b><p>O valor dos anúncios é pago por você ao Google e não faz parte da mensalidade. Definimos o orçamento junto, de acordo com sua região.</p></div>
-      <div><b>Clique não é venda.</b><p>No avançado, você ou sua equipe registram o resultado de cada atendimento. É com esse registro que separamos contato, orçamento e serviço fechado.</p></div>
-      <div><b>Um plano ou outro.</b><p>O avançado substitui o básico. Precisa de uma página de destino, que pode ser a sua se estiver adequada. O Perfil da Empresa é opcional.</p></div>
+      <div><b>Básico ou avançado, um dos dois.</b><p>O avançado substitui o básico. Nele, você ou sua equipe registram o resultado de cada atendimento, e é esse registro que separa contato, orçamento e serviço fechado.</p></div>
+      <div><b>Precisa de uma página.</b><p>A campanha leva o cliente para uma página de destino, que pode ser a sua, se estiver adequada. O Perfil da Empresa é opcional.</p></div>
     </div>
   </div>
 </section>
@@ -571,7 +722,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <h2 id="t-seo">Conteúdo que continua trazendo visita.</h2>
       <p class="lead" style="margin-top:20px">SEO contínuo para quem tem site e quer crescer na busca orgânica, a parte do Google que não é anúncio. Publicamos de verdade: não mandamos o texto para você postar.</p>
       <div class="preco"><small>R$</small>499<span> por mês, por site</span></div>
-      <p class="nota" style="margin-top:14px">Sem promessa de posição ou prazo. Se você cancelar, o blog e os artigos publicados continuam no seu site.</p>
+      <p class="nota" style="margin-top:14px">Se você cancelar, o blog e os artigos publicados continuam no seu site.</p>
     </div>
     <ul class="lista-check">
       <li>Dois artigos por mês, escritos sobre os serviços que mais importam para você</li>
@@ -663,8 +814,8 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <aside class="resumo" aria-labelledby="t-resumo">
         <h3 id="t-resumo">Sua estrutura</h3>
         <div class="totais">
-          <div><span>Pagamento inicial</span><strong id="tot-ini">R$&nbsp;0</strong></div>
-          <div><span>Por mês, sem a verba do Google</span><strong id="tot-mes">R$&nbsp;0</strong></div>
+          <div><span>Pagamento único<br>criação e implantação</span><strong id="tot-ini">R$&nbsp;0</strong></div>
+          <div><span>Mensal<br>serviços e hospedagem, sem a verba do Google</span><strong id="tot-mes">R$&nbsp;0</strong></div>
         </div>
         <ul class="linhas" id="linhas" aria-live="polite"></ul>
         <ul class="obs" id="obs"></ul>
@@ -689,10 +840,40 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <li><div><b>Ajustes feitos</b><p>Em até 3 dias úteis depois da sua lista.</p></div></li>
       <li><div><b>No ar</b><p>Entrega final, publicação e conferência dos botões.</p></div></li>
     </ol>
-    <div class="condicoes">
-      <div><b>Sem fidelidade</b><p>Na gestão mensal, você paga o mês e usa o mês. Pode parar quando quiser.</p></div>
-      <div><b>À vista ou no cartão</b><p>Criação e implantação podem ser pagas à vista ou parceladas no cartão.</p></div>
-      <div><b>Tudo separado e claro</b><p>Criação, hospedagem, gestão, domínio e verba de anúncios aparecem sempre em linhas diferentes.</p></div>
+  </div>
+</section>
+
+<!-- PAGAMENTOS -->
+<section class="claro" id="pagamentos" aria-labelledby="t-pag">
+  <div class="wrap">
+    <div class="sec-topo">
+      <h2 id="t-pag">O que você paga, e para quem.</h2>
+      <p class="lead">Cada valor aparece separado na proposta. Assim você sabe o que é pago uma vez, o que é mensal e o que vai direto para o Google.</p>
+    </div>
+    <div class="pag">
+      <div class="pag-grupo">
+        <h3>Uma vez</h3>
+        <dl>
+          <div><dt>Criação</dt><dd>Landing page, landing page adicional e site institucional.</dd></div>
+          <div><dt>Implantação</dt><dd>Perfil da Empresa e configuração inicial das campanhas no Google Ads.</dd></div>
+        </dl>
+        <p class="pag-como">À vista ou parcelado no cartão.</p>
+      </div>
+      <div class="pag-grupo">
+        <h3>Todo mês</h3>
+        <dl>
+          <div><dt>Mensalidade de serviço</dt><dd>Gestão do Google Ads, SEO contínuo e atualizações simples.</dd></div>
+          <div><dt>Hospedagem</dt><dd>Mantém o site no ar: R$&nbsp;29 para uma landing page, mais R$&nbsp;9 por página adicional, ou R$&nbsp;49 para o institucional. Não inclui alterações.</dd></div>
+        </dl>
+        <p class="pag-como">Pelo período contratado, sem fidelidade.</p>
+      </div>
+      <div class="pag-grupo">
+        <h3>Por fora</h3>
+        <dl>
+          <div><dt>Domínio</dt><dd>O primeiro ano de um .com.br disponível está incluído na landing page e no institucional. A renovação anual é cobrada à parte.</dd></div>
+          <div><dt>Verba do Google Ads</dt><dd>O valor dos cliques nos anúncios. Você paga direto ao Google, e ele não entra em nenhum valor desta página.</dd></div>
+        </dl>
+      </div>
     </div>
   </div>
 </section>
@@ -708,10 +889,10 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <details><summary>Preciso contratar tudo junto?</summary><p>Não. Você pode contratar só a landing page, só o Perfil da Empresa ou combinar o que precisar. Para a nossa gestão de Google Ads é necessária uma página de destino, que pode ser a sua.</p></details>
       <details><summary>Já tenho site. Vocês fazem só os anúncios?</summary><p>Sim, se a página estiver adequada para receber o cliente. Não exigimos refazer o site. Para medir os cliques no WhatsApp, precisamos de acesso ou de alguém que instale a medição no seu site com sua autorização.</p></details>
       <details><summary>O dinheiro dos anúncios está na mensalidade?</summary><p>Não. A mensalidade paga a gestão. A verba é paga por você direto ao Google, e o valor é definido junto, de acordo com sua região e sua capacidade de atender.</p></details>
-      <details><summary>Preciso ter logotipo, textos e fotos?</summary><p>Não. A criação do logotipo e dos textos faz parte da entrega. Você passa as informações do seu negócio e, se tiver, cores e referências que gosta. Fotos próprias são bem-vindas, mas opcionais.</p></details>
-      <details><summary>Vocês garantem clientes ou primeiro lugar no Google?</summary><p>Não, e desconfie de quem garante. A chegada de clientes depende de procura, concorrência, região, verba, página, preço e atendimento. O nosso trabalho é montar a estrutura certa e ajustar com base nos dados.</p></details>
+      <details><summary>Preciso ter logotipo, textos e fotos?</summary><p>Não. A criação do logotipo e dos textos faz parte da entrega. Você passa as informações do seu negócio e, se tiver, cores e referências que gosta. Fotos próprias são bem-vindas, mas opcionais. Não criamos depoimentos e não apresentamos imagem ilustrativa como se fosse da sua empresa.</p></details>
+      <details><summary>Vocês garantem clientes, vendas ou primeiro lugar no Google?</summary><p>Não, e desconfie de quem garante. A chegada de clientes depende de procura, concorrência, região, verba, página, preço e atendimento. O nosso trabalho é montar a estrutura certa e ajustar com base nos dados.</p></details>
       <details><summary>O domínio está incluído?</summary><p>O primeiro ano de um domínio .com.br disponível está incluído na landing page e no site institucional. A renovação anual é cobrada à parte.</p></details>
-      <details><summary>Tem fidelidade?</summary><p>Não na gestão mensal. Você paga pelo período e usa o período. Se cancelar o SEO, os artigos publicados continuam no seu site.</p></details>
+      <details><summary>Tem fidelidade? E se eu cancelar?</summary><p>Não na gestão mensal. Você paga pelo período e usa o período. Se cancelar o SEO, os artigos publicados continuam no seu site. A hospedagem é separada e não é cancelada junto com a gestão.</p></details>
       <details><summary>Quem cuida das fotos e avaliações no Google?</summary><p>Você publica as fotos dos seus trabalhos, pede avaliações aos clientes e responde a elas, que é o que dá mais resultado vindo do próprio técnico. Deixamos o link de avaliação pronto. Com SEO, nós divulgamos os artigos no seu perfil.</p></details>
       <details><summary>Vocês atendem minha cidade?</summary><p>Trabalhamos à distância, com foco em capitais, grandes cidades e regiões metropolitanas. Outras cidades são avaliadas caso a caso.</p></details>
     </div>
@@ -740,7 +921,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
           <option value="adicional">Incluir outro serviço no que já tenho</option>
         </select>
         <a class="btn" id="zap-contato" aria-disabled="true">WhatsApp em configuração</a>
-        <p class="nota" id="nota-contato">O WhatsApp da Cadência será conectado antes do lançamento.</p>
+        <p class="nota" id="nota-contato">O WhatsApp da Oficina de Clientes será conectado antes do lançamento.</p>
       </div>
     </div>
   </div>
@@ -749,25 +930,31 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 </main>
 
 <div class="mini" id="mini" aria-hidden="true">
-  <div><span>Inicial</span><strong id="mini-ini">R$ 0</strong></div>
-  <div><span>Por mês, sem verba</span><strong id="mini-mes">R$ 0</strong></div>
+  <div><span>Pagamento único</span><strong id="mini-ini">R$ 0</strong></div>
+  <div><span>Mensal, sem verba</span><strong id="mini-mes">R$ 0</strong></div>
   <a href="#t-resumo" tabindex="-1">Ver detalhes</a>
 </div>
 
 <footer>
   <div class="wrap rodape">
-    <a class="marca" href="#inicio" aria-label="Cadência, voltar ao início">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0F2A3D"/><g fill="#FFC629"><rect x="6.4" y="8" width="3.6" height="16" rx="1.8"/><rect x="11.6" y="14" width="3.6" height="10" rx="1.8"/><rect x="16.8" y="8" width="3.6" height="16" rx="1.8"/><rect x="22" y="14" width="3.6" height="10" rx="1.8"/></g></svg>
-      <span><b>Cadência</b></span>
+    <a class="marca" href="#inicio" aria-label="Oficina de Clientes, voltar ao início">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0F2A3D"/><circle cx="11" cy="16" r="5.2" fill="none" stroke="#FFC629" stroke-width="3.2"/><path d="M24.6 12.3a5.2 5.2 0 1 0 0 7.4" fill="none" stroke="#FFC629" stroke-width="3.2" stroke-linecap="round"/></svg>
+      <span><b>Oficina de Clientes</b><small>Marketing para serviços técnicos</small></span>
     </a>
-    <span>Marketing para técnicos e assistências. Criada por Pablo Mansur.</span>
+    <span>oficinadeclientes.com.br. Criada por Pablo Mansur, técnico em refrigeração.</span>
   </div>
 </footer>
 
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
 <script>
-/* Preencher antes do lançamento: país + DDD + número, só dígitos. Ex.: 5519999999999 */
-const AGENCY_WHATSAPP = '';
+/* ===== CONFIGURAÇÃO =====
+   WhatsApp da Oficina de Clientes: país + DDD + número, só dígitos (ex.: 5519999999999).
+   Usar somente o número confirmado para a Oficina de Clientes. Vazio = botões levam à seção de contato. */
+const CONFIG = {
+  marca: 'Oficina de Clientes',
+  whatsapp: ''
+};
+const AGENCY_WHATSAPP = CONFIG.whatsapp;
 
 const PRECO = {
   landing: 499, landingHosp: 29, landingExtra: 299, landingExtraHosp: 9,
@@ -823,7 +1010,6 @@ function calcular() {
   if (st.pagina === 'landing' || st.pagina === 'inst') obs.push('Inclui o primeiro ano de um domínio .com.br disponível. A renovação anual é à parte.');
   if (st.ads !== 'nao' && st.pagina !== 'nenhuma') obs.push('A verba dos anúncios é paga por você direto ao Google e não está nestes valores.');
   if (st.ads !== 'nao' && st.pagina === 'propria') obs.push('Usamos sua página se ela estiver adequada. A medição dos cliques depende de acesso ou instalação autorizada.');
-  if (st.ads === 'avancado' && st.pagina !== 'nenhuma') obs.push('No avançado, você ou sua equipe registram o resultado de cada atendimento.');
   if (st.seo && st.pagina === 'inst' && !st.perfil) obs.push('O SEO divulga os artigos no Perfil da Empresa. Se você ainda não tem um perfil ativo, vale incluir a implantação.');
   if (st.pagina === 'inst' && st.ads !== 'nao' && st.m > 1) obs.push('Ter várias páginas de serviço não inclui anúncios para todas: cada serviço anunciado é somado à gestão.');
 
@@ -876,8 +1062,8 @@ function render() {
 
   const zs = $('zap-sim');
   if (zapOk && r.linhas.length) {
-    const txt = 'Olá! Fiz uma simulação no site da Cadência:\n' + r.linhas.map(([rot]) => '- ' + rot).join('\n') +
-      `\nInicial: ${brl(r.ini)}\nMensal sem verba: ${brl(r.mes)}\n\nMeu serviço e cidade: `;
+    const txt = `Olá! Fiz uma simulação no site da ${CONFIG.marca}:\n` + r.linhas.map(([rot]) => '- ' + rot).join('\n') +
+      `\nPagamento único: ${brl(r.ini)}\nMensal, sem a verba do Google: ${brl(r.mes)}\n\nMeu serviço e cidade: `;
     zs.href = zapLink(txt); zs.removeAttribute('aria-disabled'); zs.textContent = 'Enviar esta simulação no WhatsApp';
     zs.target = '_blank'; zs.rel = 'noopener';
   }
@@ -889,17 +1075,31 @@ document.querySelectorAll('[data-passo]').forEach(b => b.addEventListener('click
 }));
 render();
 
-// Contato
+// Contato e botões de WhatsApp: todos usam CONFIG.whatsapp
 const sel = $('interesse'), zc = $('zap-contato');
+const produtoTexto = v => { const o = [...sel.options].find(x => x.value === v); return o ? o.text : ''; };
+const msgProduto = v => `Olá! Vim pelo site da ${CONFIG.marca}. Tenho interesse em: ${produtoTexto(v)}.\nMeu serviço e cidade: `;
+function abrirEmNovaAba(a) { a.target = '_blank'; a.rel = 'noopener'; }
 function contato() {
   if (!zapOk) return;
-  const txt = 'Olá! Vim pelo site da Cadência. Tenho interesse em: ' + sel.options[sel.selectedIndex].text + '.\nMeu serviço e cidade: ';
-  zc.href = zapLink(txt); zc.removeAttribute('aria-disabled'); zc.textContent = 'Conversar no WhatsApp';
-  zc.target = '_blank'; zc.rel = 'noopener'; $('nota-contato').hidden = true;
+  zc.href = zapLink(msgProduto(sel.value)); zc.removeAttribute('aria-disabled'); zc.textContent = 'Conversar no WhatsApp';
+  abrirEmNovaAba(zc); $('nota-contato').hidden = true;
 }
 sel.addEventListener('change', contato);
-document.querySelectorAll('[data-produto]').forEach(a => a.addEventListener('click', () => { sel.value = a.dataset.produto; contato(); }));
+document.querySelectorAll('[data-produto]').forEach(a => {
+  if (zapOk) { a.href = zapLink(msgProduto(a.dataset.produto)); abrirEmNovaAba(a); }
+  a.addEventListener('click', () => { sel.value = a.dataset.produto; contato(); });
+});
+document.querySelectorAll('[data-zap="geral"]').forEach(a => {
+  if (zapOk) { a.href = zapLink(`Olá! Vim pelo site da ${CONFIG.marca} e quero conversar sobre a minha empresa.\nMeu serviço e cidade: `); abrirEmNovaAba(a); }
+});
 contato();
+
+// "Ver no simulador": já marca landing page + Perfil
+document.querySelectorAll('[data-simular="local"]').forEach(a => a.addEventListener('click', () => {
+  document.querySelector('input[name=pagina][value=landing]').checked = true;
+  $('perfil').checked = true; st.n = 1; render();
+}));
 
 // Barra de totais no celular: aparece enquanto o formulário do simulador está na tela
 if ('IntersectionObserver' in window) {

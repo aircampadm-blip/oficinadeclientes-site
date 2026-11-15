@@ -1,31 +1,27 @@
-# Site da agência: versão 2 (Cadência, nome de trabalho)
+# Oficina de Clientes: notas de publicação
 
-Feito do zero em 15/11/2026, substitui a primeira versão do ChatGPT. HTML estático, sem dependências externas: a fonte (Archivo, licença OFL) está em `assets/`.
+Domínio: https://www.oficinadeclientes.com.br/ (HostGator, pasta oficinadeclientes.com.br, conta FTP deploy@oficinadeclientes.com.br).
+Deploy: push na `main` publica por FTPS (`.github/workflows/publicar.yml`). Revisões ficam em branches até aprovação.
 
-## Arquivos
-- `index.html`: página completa (CSS e JS embutidos).
-- `assets/archivo.woff2`: fonte variável (largura + peso).
-- `assets/favicon.svg`: ícone da marca.
-- `assets/img/`: 6 imagens ilustrativas geradas no Canva (WebP + JPG de reserva), revisadas tecnicamente pelo Pablo.
-- `assets/archivo-OFL.txt`: licença da fonte.
+## Marca
+- Nome: Oficina de Clientes. Complemento: "Marketing para serviços técnicos".
+- Símbolo: "oc" amarelo (#FFC629) em quadrado azul-noite (#0F2A3D). Arquivo: assets/favicon.svg.
+- Imagem de compartilhamento: assets/og-image.png (1200x630).
 
-## Identidade proposta (provisória até aprovação)
-- Nome de trabalho: **Cadência**, ideia de ritmo regular de clientes. Domínio agenciacadencia.com.br estava disponível em 15/11/2026 (Registro.br). Falta verificar de novo e pesquisar conflito de marca no INPI antes de registrar.
-- Cores: azul-noite #0F2A3D, amarelo-sinal #FFC629, névoa #EEF1F0, branco #FFFFFF, chumbo #56636B.
-- Tipografia: Archivo. Títulos condensados (largura 68%, peso 800); texto em largura normal.
-- Marca: quadrado azul-noite com quatro barras amarelas alternando alto/baixo (um compasso).
-- Para trocar o nome: buscar "Cadência" no index.html (cabeçalho, título, rodapé, mensagens de WhatsApp).
+## Configuração única
+- WhatsApp: `CONFIG.whatsapp` no script do index.html (55 + DDD + número). Vazio = botões levam à seção de contato.
+  Usar somente o número confirmado para a Oficina de Clientes; nunca o da AirCamp.
 
-## Estado
-- Prévia com noindex e faixa "Prévia para revisão". Não publicada na HostGator.
-- WhatsApp vazio: `AGENCY_WHATSAPP` no script. Com o número no formato 55DDDNÚMERO, os botões do simulador e do contato passam a abrir o WhatsApp com a mensagem pronta.
-- Simulador conferido em 12 combinações contra a tabela do briefing (seção 21), todas corretas.
-- Testado em 390px (celular) e 1366px (desktop): sem rolagem lateral e sem erros de JavaScript.
+## Arquivos aguardados (basta salvar com o nome indicado)
+- assets/img/pablo-mansur.jpg: foto real do Pablo (retrato 4:5). Sem ela aparece o monograma "PM".
+- assets/img/aircamp-perfil.webp: print do Perfil da Empresa da AirCamp. Sem ele aparece "aguardando arquivo".
 
 ## Antes do lançamento
-1. Aprovar nome e domínio; trocar o nome se for outro.
-2. Preencher `AGENCY_WHATSAPP` e testar cada botão.
-3. Foto do Pablo no lugar do monograma "PM" (seção Quem faz).
-4. Criar imagem de compartilhamento (og:image) e canonical com o domínio final.
-5. Remover a faixa de prévia e o noindex só no lançamento.
-6. Publicar primeiro em subdomínio/pasta de teste autorizada, sem tocar em aircamp.com.br.
+1. Preencher o WhatsApp e testar todos os botões.
+2. Incluir os arquivos acima ou remover os blocos de espera.
+3. Remover a faixa "Prévia para revisão" e trocar `noindex, nofollow` por `index, follow`.
+
+## Pendências comerciais (não escrever no site sem decisão)
+- Quando começa a primeira mensalidade (gestão e hospedagem).
+- Número de parcelas, juros e descontos semestrais/anuais.
+- Valor da renovação anual do domínio.
