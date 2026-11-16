@@ -453,6 +453,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 @media (max-width:1060px){.menu{gap:16px;font-size:.9rem}}
 @media (max-width:980px){.artigos{grid-template-columns:1fr 1fr}}
 @media (max-width:680px){.artigos{grid-template-columns:1fr;gap:32px}}
+.zap-numero{margin-top:12px;font-weight:700;text-align:center}
 .mini{display:none}
 @media (max-width:980px){
   .mini{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--noite);color:var(--branco);border-radius:16px;padding:12px 16px;gap:16px;align-items:center;justify-content:space-between;box-shadow:0 12px 30px -10px rgba(15,42,61,.6);transform:translateY(140%);transition:transform .25s}
@@ -1028,6 +1029,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
         </select>
         <a class="btn" id="zap-contato" aria-disabled="true">WhatsApp em configuração</a>
         <p class="nota" id="nota-contato">O WhatsApp da Oficina de Clientes será conectado antes do lançamento.</p>
+        <p class="zap-numero" id="zap-numero" hidden></p>
       </div>
     </div>
   </div>
@@ -1051,14 +1053,10 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 </footer>
 
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
+<script src="assets/config.js"></script>
 <script>
-/* ===== CONFIGURAÇÃO =====
-   WhatsApp da Oficina de Clientes: país + DDD + número, só dígitos (ex.: 5519999999999).
-   Usar somente o número confirmado para a Oficina de Clientes. Vazio = botões levam à seção de contato. */
-const CONFIG = {
-  marca: 'Oficina de Clientes',
-  whatsapp: ''
-};
+/* Número e marca ficam em assets/config.js (um lugar só para todas as páginas). */
+const CONFIG = Object.assign({marca: 'Oficina de Clientes', whatsapp: ''}, window.OC_CONFIG || {});
 const AGENCY_WHATSAPP = CONFIG.whatsapp;
 
 const PRECO = {
@@ -1190,6 +1188,8 @@ function contato() {
   if (!zapOk) return;
   zc.href = zapLink(msgProduto(sel.value)); zc.removeAttribute('aria-disabled'); zc.textContent = 'Conversar no WhatsApp';
   abrirEmNovaAba(zc); $('nota-contato').hidden = true;
+  const d = CONFIG.whatsapp.slice(2);
+  $('zap-numero').textContent = `WhatsApp (${d.slice(0,2)}) ${d.slice(2,-4)}-${d.slice(-4)}`; $('zap-numero').hidden = false;
 }
 sel.addEventListener('change', contato);
 document.querySelectorAll('[data-produto]').forEach(a => {

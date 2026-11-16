@@ -9,15 +9,15 @@ Deploy: push na `main` publica por FTPS (`.github/workflows/publicar.yml`). Revi
 - Imagem de compartilhamento: assets/og-image.png (1200x630).
 
 ## Configuração única
-- WhatsApp: `CONFIG.whatsapp` no script do index.html (55 + DDD + número). Vazio = botões levam à seção de contato.
-  Usar somente o número confirmado para a Oficina de Clientes; nunca o da AirCamp.
+- WhatsApp: `assets/config.js` (55 + DDD + número), usado pela página inicial e pelo blog. Número atual: (19) 99594-2304, confirmado pelo Pablo em 15/11/2026.
+  Nunca usar o número da AirCamp.
 
 ## Arquivos aguardados (basta salvar com o nome indicado)
 - assets/img/pablo-mansur.jpg: foto real do Pablo (retrato 4:5). Sem ela aparece o monograma "PM".
 - assets/img/aircamp-perfil.webp: print do Perfil da Empresa da AirCamp. Sem ele aparece "aguardando arquivo".
 
 ## Antes do lançamento
-1. Preencher o WhatsApp e testar todos os botões.
+1. WhatsApp configurado em 15/11/2026.
 2. Incluir os arquivos acima ou remover os blocos de espera.
 3. Trocar `noindex, nofollow` por `index, follow` (a faixa de prévia já foi retirada em 15/11/2026).
 

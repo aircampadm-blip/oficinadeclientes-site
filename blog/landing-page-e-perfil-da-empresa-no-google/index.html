@@ -35,7 +35,7 @@
       <a href="../../#simulador">Simulador</a>
       <a href="../../blog/">Blog</a>
       <a href="../../#duvidas">Dúvidas</a>
-      <a class="btn" href="../../#contato">Falar com a gente</a>
+      <a class="btn" href="../../#contato" data-zap="geral">Falar com a gente</a>
     </nav>
   </div>
 </header>
@@ -118,5 +118,17 @@
     </a>
   </div>
 </footer>
+<script src="../../assets/config.js"></script>
+<script>
+(() => {
+  const c = window.OC_CONFIG || {};
+  if (!/^55\d{10,11}$/.test(c.whatsapp || '')) return;
+  const txt = `Olá! Vim pelo blog da ${c.marca} e quero conversar sobre a minha empresa.
+Meu serviço e cidade: `;
+  document.querySelectorAll('[data-zap="geral"]').forEach(a => {
+    a.href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(txt); a.target = '_blank'; a.rel = 'noopener';
+  });
+})();
+</script>
 </body>
 </html>
