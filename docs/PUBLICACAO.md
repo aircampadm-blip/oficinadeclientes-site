@@ -14,7 +14,7 @@ Deploy: push na `main` publica por FTPS (`.github/workflows/publicar.yml`). Revi
 
 ## Arquivos aguardados (basta salvar com o nome indicado)
 - assets/img/pablo-mansur.jpg: foto real do Pablo (retrato 4:5). Sem ela aparece o monograma "PM".
-- assets/img/aircamp-perfil.webp: print do Perfil da Empresa da AirCamp. Sem ele aparece "aguardando arquivo".
+- assets/img/aircamp-perfil.webp: capa do Perfil da Empresa no Google da AirCamp (dados reais de 15/11/2026: nota 5,0, 82 avaliações). Atualizar quando a nota ou o número de avaliações mudar.
 
 ## Antes do lançamento
 1. WhatsApp configurado em 15/11/2026.
