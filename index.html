@@ -347,7 +347,16 @@ details p{padding:0 40px 22px 0;color:var(--chumbo)}
 .entrada-valor .btn{margin-top:8px;width:100%}
 .link-sim{font-weight:700;font-size:.92rem}
 .outras{margin:64px 0 6px;font-size:1.5rem}
-.ver-sites{margin:28px 0 0;color:var(--chumbo)}.ver-sites a{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.servicos{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px}
+.serv{display:flex;flex-direction:column;gap:10px;background:var(--branco);border:1px solid var(--linha);border-radius:18px;padding:24px;text-decoration:none;color:var(--noite);transition:border-color .15s,transform .15s}
+.serv:hover{border-color:var(--noite);transform:translateY(-2px)}
+.serv b{font-stretch:var(--cond);font-weight:800;font-size:1.55rem;line-height:1.05}
+.serv span{color:var(--chumbo);font-size:.95rem;flex:1}
+.serv strong{font-stretch:var(--cond);font-weight:800;font-size:1.45rem;line-height:1.1}
+.serv strong small{display:block;font-stretch:100%;font-weight:500;font-size:.82rem;color:var(--chumbo);margin-top:4px}
+.serv em{font-style:normal;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1060px){.servicos{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.servicos{grid-template-columns:1fr}}
 
 /* na prática: AirCamp */
 .pratica{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
@@ -496,13 +505,12 @@ body.mini-on .zap-flut{bottom:100px}
       <span><b>Oficina de Clientes</b><small>Marketing para serviços técnicos</small></span>
     </a>
     <nav class="menu" aria-label="Navegação principal">
-      <a href="#solucoes">Soluções</a>
-      <a href="#anuncios">Google Ads</a>
-      <a href="#busca-organica">SEO</a>
+      <a href="criacao-de-sites/">Sites</a>
+      <a href="perfil-da-empresa-no-google/">Perfil no Google</a>
+      <a href="gestao-de-google-ads/">Google Ads</a>
+      <a href="seo/">SEO</a>
       <a href="#simulador">Simulador</a>
-      <a href="#quem-faz">Quem faz</a>
       <a href="blog/">Blog</a>
-      <a href="#duvidas">Dúvidas</a>
       <a class="btn" href="#contato" data-zap="geral">Falar com a gente</a>
     </nav>
   </div>
@@ -706,150 +714,33 @@ body.mini-on .zap-flut{bottom:100px}
       </div>
     </article>
 
-    <h3 class="outras">Outras opções</h3>
-    <div class="catalogo">
-      <article class="item">
-        <h3>Landing page<span class="sub">Só a página, para quem já tem o perfil organizado.</span></h3>
-        <ul class="inclui">
-          <li>Logotipo, textos e layout para celular e computador</li>
-          <li>Botão de WhatsApp, cidades atendidas, dúvidas e horários</li>
-          <li>Configuração inicial para o Google e imagem ao compartilhar no WhatsApp</li>
-          <li>Primeiro ano de um domínio .com.br disponível</li>
-        </ul>
-        <div class="valor">
-          <div class="preco"><small>R$</small>499</div>
-          <div class="mensal">pagamento único, mais hospedagem de R$&nbsp;29/mês</div>
-          <a href="#contato" data-produto="landing">Quero minha página</a>
-        </div>
-      </article>
-
-      <article class="item">
-        <h3>Perfil da Empresa no Google<span class="sub">Para quem já tem site, ou ainda não quer um.</span></h3>
-        <ul class="inclui">
-          <li>Diagnóstico, criação ou organização do perfil</li>
-          <li>Categorias, descrição, serviços, contatos, horários e área de atendimento</li>
-          <li>Orientação básica para você postar fotos e responder avaliações</li>
-          <li>O perfil é gratuito no Google e continua seu; cobramos pelo trabalho</li>
-        </ul>
-        <div class="valor">
-          <div class="preco"><small>R$</small>299</div>
-          <div class="mensal">pagamento único, sem mensalidade</div>
-          <a href="#contato" data-produto="perfil">Quero o perfil</a>
-        </div>
-      </article>
-
-      <article class="item">
-        <h3>Site institucional<span class="sub">A empresa completa, com uma página para cada serviço.</span></h3>
-        <ul class="inclui">
-          <li>Início, Sobre, Contato e Trabalhe conosco</li>
-          <li>Até dez páginas de serviços, pelo mesmo preço para dois ou dez</li>
-          <li>Avaliações reais do Google, quando houver</li>
-          <li>Logotipo e primeiro ano de um domínio .com.br disponível</li>
-          <li>Blog com três artigos iniciais quando contratado com SEO</li>
-        </ul>
-        <div class="valor">
-          <div class="preco"><small>R$</small>2.490</div>
-          <div class="mensal">pagamento único, mais hospedagem de R$&nbsp;49/mês</div>
-          <a href="#contato" data-produto="institucional">Quero o institucional</a>
-        </div>
-      </article>
+    <h3 class="outras">Ou escolha um serviço</h3>
+    <div class="servicos">
+      <a class="serv" href="criacao-de-sites/">
+        <b>Criação de sites</b>
+        <span>Landing page ou site institucional, com logotipo, textos e botão de WhatsApp.</span>
+        <strong>a partir de R$&nbsp;499<small>+ hospedagem a partir de R$&nbsp;29/mês</small></strong>
+        <em>Ver detalhes</em>
+      </a>
+      <a class="serv" href="perfil-da-empresa-no-google/">
+        <b>Perfil da Empresa no Google</b>
+        <span>A ficha do Maps e da busca completa, com área de atendimento, e no seu nome.</span>
+        <strong>R$&nbsp;299<small>pagamento único, sem mensalidade</small></strong>
+        <em>Ver detalhes</em>
+      </a>
+      <a class="serv" href="gestao-de-google-ads/">
+        <b>Gestão de Google Ads</b>
+        <span>Anúncios na Pesquisa só na região que você atende, com revisão toda semana.</span>
+        <strong>a partir de R$&nbsp;399/mês<small>sem taxa de implantação</small></strong>
+        <em>Ver detalhes</em>
+      </a>
+      <a class="serv" href="seo/">
+        <b>SEO</b>
+        <span>Dois artigos por mês publicados no seu blog para aparecer na busca orgânica.</span>
+        <strong>R$&nbsp;499/mês<small>por site, sem fidelidade</small></strong>
+        <em>Ver detalhes</em>
+      </a>
     </div>
-    <p class="ver-sites">Quer ver os sites em detalhe, com exemplos e prazos? <a href="criacao-de-sites/">Criação de site para prestadores de serviço</a>.</p>
-  </div>
-</section>
-
-<!-- GOOGLE ADS -->
-<section class="escuro" id="anuncios" aria-labelledby="t-ads">
-  <div class="wrap">
-    <div class="sec-topo">
-      <h2 id="t-ads">Anúncios no Google, com acompanhamento toda semana.</h2>
-      <p class="lead">Campanhas de Pesquisa para quem procura o seu serviço, na região que você consegue atender. Já tem uma página adequada? Usamos a sua.</p>
-    </div>
-    <div style="overflow-x:auto">
-    <table class="tabela">
-      <thead>
-        <tr>
-          <th scope="col"><span class="sr">Item</span></th>
-          <th scope="col"><span class="plano">Básico<small>Para começar</small></span></th>
-          <th scope="col"><span class="plano">Avançado<small>Para medir o que fecha</small></span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr class="valor"><td>Mensalidade</td><td>R$&nbsp;399</td><td>R$&nbsp;799</td></tr>
-        <tr><td>Implantação</td><td class="sim">Sem custo</td><td class="sim">Sem custo</td></tr>
-        <tr><td>Serviços anunciados</td><td>Até 4 incluídos</td><td>Até 4 incluídos</td></tr>
-        <tr><td>A partir do 5º serviço, cada um</td><td>+ R$&nbsp;49/mês</td><td>+ R$&nbsp;99/mês</td></tr>
-        <tr><td>Campanha na área que você atende</td><td class="sim">Incluído</td><td class="sim">Incluído</td></tr>
-        <tr><td>Revisão semanal de palavras, anúncios e termos negativos</td><td class="sim">Incluído</td><td class="sim">Incluído</td></tr>
-        <tr><td>Medição dos cliques no WhatsApp</td><td class="sim">Incluído</td><td class="sim">Incluído</td></tr>
-        <tr><td>Resumo mensal</td><td class="sim">Incluído</td><td class="sim">Incluído</td></tr>
-        <tr><td>Acompanhamento dos serviços fechados que você registra</td><td class="nao">Não</td><td class="sim">Incluído</td></tr>
-        <tr><td>Conversões offline enviadas ao Google, quando houver viabilidade técnica</td><td class="nao">Não</td><td class="sim">Incluído</td></tr>
-      </tbody>
-    </table>
-    </div>
-    <div class="niveis">
-      <h3>Básico ou avançado: até onde vai a medição</h3>
-      <div class="progresso" role="img" aria-label="Caminho do cliente em 5 etapas: busca no Google, clique no WhatsApp, conversa, orçamento e serviço fechado. O básico mede as 2 primeiras etapas, até o clique no WhatsApp. O avançado mede as 5 etapas, até o serviço fechado.">
-        <span class="pg-vazio"></span>
-        <span class="pg-etapa">Busca no Google</span>
-        <span class="pg-etapa">Clique no WhatsApp</span>
-        <span class="pg-etapa">Conversa</span>
-        <span class="pg-etapa">Orçamento</span>
-        <span class="pg-etapa">Serviço fechado</span>
-        <div class="pg-nome"><b>Básico</b><span>até o clique</span></div>
-        <div class="pg-barra" style="--ate:2"><span class="pg-fill"></span><i class="ok"></i><i class="ok"></i><i class=""></i><i class=""></i><i class=""></i></div>
-        <div class="pg-nome"><b>Avançado</b><span>até o serviço fechado</span></div>
-        <div class="pg-barra" style="--ate:5"><span class="pg-fill"></span><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i></div>
-      </div>
-      <div class="niveis-txt">
-        <p><b>Básico.</b> A campanha aprende com os cliques no WhatsApp. Você sabe quantos contatos o anúncio trouxe, mas não quais viraram serviço. É o ponto de partida para quem está começando a anunciar.</p>
-        <p><b>Avançado.</b> Você ou sua equipe registram numa planilha o que virou orçamento e serviço fechado. Esses dados voltam para o Google Ads, e a campanha passa a ser ajustada pelo que fecha, não só pelo que gera clique. Faz sentido para quem já recebe contatos com frequência e consegue registrar cada atendimento.</p>
-      </div>
-    </div>
-    <div class="ads-notas">
-      <div><b>O custo dos anúncios é pago direto ao Google.</b><p>O que o Google cobra pelos cliques nos anúncios (a verba) é pago por você ao Google e não faz parte da mensalidade. Definimos o orçamento junto, de acordo com sua região.</p></div>
-      <div><b>Um plano ou outro.</b><p>O avançado substitui o básico, não se soma a ele. Dá para começar no básico e passar para o avançado depois.</p></div>
-      <div><b>Precisa de uma página.</b><p>A campanha leva o cliente para uma página de destino, que pode ser a sua, se estiver adequada. O Perfil da Empresa no Google é opcional.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- SEO -->
-<section class="claro" id="busca-organica" aria-labelledby="t-seo">
-  <div class="wrap seo-grid">
-    <div>
-      <h2 id="t-seo">Conteúdo que continua trazendo visita.</h2>
-      <p class="lead" style="margin-top:20px">SEO contínuo para quem tem site e quer crescer na busca orgânica, a parte do Google que não é anúncio. Publicamos de verdade: não mandamos o texto para você postar.</p>
-      <div class="preco"><small>R$</small>499<span> por mês, por site</span></div>
-      <p class="nota" style="margin-top:14px">Se você cancelar, o blog e os artigos publicados continuam no seu site.</p>
-    </div>
-    <ul class="lista-check">
-      <li>Dois artigos por mês, escritos sobre os serviços que mais importam para você</li>
-      <li>Artigo publicado completo no blog, com formatação e imagens</li>
-      <li>Resumo e link de cada artigo no seu Perfil da Empresa no Google</li>
-      <li>Revisão e melhoria de uma página existente por mês</li>
-      <li>Análise do Search Console e verificação de indexação</li>
-      <li>Resumo mensal do que foi feito e do que mudou</li>
-    </ul>
-  </div>
-</section>
-
-<!-- ADICIONAIS -->
-<section aria-labelledby="t-adicionais">
-  <div class="wrap">
-    <div class="sec-topo">
-      <h2 id="t-adicionais">Para crescer depois.</h2>
-      <p class="lead">Começou com um serviço e quer incluir outro? Você paga só o trabalho novo, sem refazer o que já existe.</p>
-    </div>
-    <ul class="adicionais">
-      <li><span><b>Landing page de outro serviço</b>Na mesma estrutura</span><strong>R$&nbsp;299 + R$&nbsp;9/mês</strong></li>
-      <li><span><b>Serviço a mais no Ads básico</b>A partir do 5º serviço anunciado</span><strong>+ R$&nbsp;49/mês</strong></li>
-      <li><span><b>Serviço a mais no Ads avançado</b>A partir do 5º serviço anunciado</span><strong>+ R$&nbsp;99/mês</strong></li>
-      <li><span><b>Atualizações simples</b>Até 1 hora por mês de textos, fotos, contatos e horários, sem acúmulo</span><strong>R$&nbsp;99/mês</strong></li>
-      <li><span><b>Cartão de visita e uniforme</b>Com criação da arte e produção</span><strong>Sob orçamento</strong></li>
-      <li><span><b>Páginas extras, artigos extras e integrações</b>Fora dos limites dos pacotes</span><strong>Sob orçamento</strong></li>
-    </ul>
   </div>
 </section>
 
@@ -926,23 +817,6 @@ body.mini-on .zap-flut{bottom:100px}
   </div>
 </section>
 
-<!-- PROCESSO -->
-<section aria-labelledby="t-processo">
-  <div class="wrap">
-    <div class="sec-topo">
-      <h2 id="t-processo">Do pedido à página no ar.</h2>
-      <p class="lead">O mesmo caminho para landing page e site institucional, com prazo definido e uma rodada de ajustes incluída.</p>
-    </div>
-    <ol class="etapas">
-      <li><div><b>Você conta como trabalha</b><p>Serviços, região que atende, contatos, horários e o que diferencia sua empresa. Com o pagamento combinado, começamos.</p></div></li>
-      <li><div><b>Primeira versão</b><p>Em até 7 dias úteis depois de recebermos as informações completas.</p></div></li>
-      <li><div><b>Sua lista de ajustes</b><p>Você revisa tudo e junta os pedidos em uma lista só.</p></div></li>
-      <li><div><b>Ajustes feitos</b><p>Em até 3 dias úteis depois da sua lista.</p></div></li>
-      <li><div><b>No ar</b><p>Entrega final, publicação e conferência dos botões.</p></div></li>
-    </ol>
-  </div>
-</section>
-
 <!-- PAGAMENTOS -->
 <section class="claro" id="pagamentos" aria-labelledby="t-pag">
   <div class="wrap">
@@ -1016,14 +890,11 @@ body.mini-on .zap-flut{bottom:100px}
       <p class="lead" style="margin-top:18px">Não achou a sua? Pergunte direto na conversa.</p>
     </div>
     <div>
+      <details><summary>Por onde começar?</summary><p>Quem ainda não tem página nem perfil organizado pode começar pelo conjunto Landing page + Perfil da Empresa no Google, de R$&nbsp;699. Se já tem alguma coisa, conte o que tem na conversa e a gente indica o próximo passo.</p></details>
       <details><summary>Preciso contratar tudo junto?</summary><p>Não. Você pode contratar só a landing page, só o Perfil da Empresa no Google ou combinar o que precisar. Para a nossa gestão de Google Ads é necessária uma página de destino, que pode ser a sua.</p></details>
-      <details><summary>Já tenho site. Vocês fazem só os anúncios?</summary><p>Sim, se a página estiver adequada para receber o cliente. Não exigimos refazer o site. Para medir os cliques no WhatsApp, precisamos de acesso ou de alguém que instale a medição no seu site com sua autorização.</p></details>
-      <details><summary>O dinheiro dos anúncios está na mensalidade?</summary><p>Não. A mensalidade paga a gestão. A verba é paga por você direto ao Google, e o valor é definido junto, de acordo com sua região e sua capacidade de atender.</p></details>
-      <details><summary>Preciso ter logotipo, textos e fotos?</summary><p>Não. A criação do logotipo e dos textos faz parte da entrega. Você passa as informações do seu negócio e, se tiver, cores e referências que gosta. Fotos próprias são bem-vindas, mas opcionais. Não criamos depoimentos.</p></details>
+      <details><summary>Já tenho site. Vocês fazem só os anúncios ou só o SEO?</summary><p>Sim. Não exigimos refazer o site, desde que a página esteja adequada para receber o cliente. Os detalhes estão nas páginas de <a href="gestao-de-google-ads/">Google Ads</a> e de <a href="seo/">SEO</a>.</p></details>
       <details><summary>Vocês garantem clientes, vendas ou primeiro lugar no Google?</summary><p>Não, e desconfie de quem garante. A chegada de clientes depende de procura, concorrência, região, verba, página, preço e atendimento. O nosso trabalho é montar a estrutura certa e ajustar com base nos dados.</p></details>
-      <details><summary>O domínio está incluído?</summary><p>O primeiro ano de um domínio .com.br disponível está incluído na landing page e no site institucional. A renovação anual é cobrada à parte.</p></details>
       <details><summary>Tem fidelidade? E se eu cancelar?</summary><p>Não na gestão mensal. Você paga pelo período e usa o período. Se cancelar o SEO, os artigos publicados continuam no seu site. A hospedagem é separada e não é cancelada junto com a gestão.</p></details>
-      <details><summary>Quem cuida das fotos e avaliações no Google?</summary><p>Você publica as fotos dos seus trabalhos, pede avaliações aos clientes e responde a elas, que é o que dá mais resultado vindo do próprio técnico. Deixamos o link de avaliação pronto. Com SEO, nós divulgamos os artigos no seu perfil.</p></details>
       <details><summary>Vocês atendem minha cidade?</summary><p>Trabalhamos à distância, com foco em capitais, grandes cidades e regiões metropolitanas. Outras cidades são avaliadas caso a caso.</p></details>
     </div>
   </div>
@@ -1076,7 +947,7 @@ body.mini-on .zap-flut{bottom:100px}
       <p>Página, Perfil da Empresa no Google, Google Ads e SEO para técnicos e assistências.</p>
       <a class="rod-zap" href="#contato" data-zap="geral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 8.4c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .6.5l.7 1.6c.1.2.1.4 0 .6l-.5.7c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .9-.6 1.8-1.6 1.9-.8.1-2.4-.2-4.3-1.9-1.6-1.4-2.6-3.1-2.8-4.1-.2-.9.1-1.5.4-2.1Z" fill="currentColor"/></svg><span data-zap-num>Falar no WhatsApp</span></a>
     </div>
-    <nav aria-labelledby="rod-nav"><h2 id="rod-nav">Navegação</h2><ul><li><a href="#solucoes">Soluções</a></li><li><a href="criacao-de-sites/">Criação de site</a></li><li><a href="#anuncios">Google Ads</a></li><li><a href="#busca-organica">SEO</a></li><li><a href="#simulador">Simulador</a></li><li><a href="#quem-faz">Quem faz</a></li><li><a href="#pagamentos">Pagamentos</a></li><li><a href="#duvidas">Dúvidas</a></li></ul></nav>
+    <nav aria-labelledby="rod-nav"><h2 id="rod-nav">Serviços e site</h2><ul><li><a href="criacao-de-sites/">Criação de sites</a></li><li><a href="perfil-da-empresa-no-google/">Perfil da Empresa no Google</a></li><li><a href="gestao-de-google-ads/">Gestão de Google Ads</a></li><li><a href="seo/">SEO</a></li><li><a href="#simulador">Simulador</a></li><li><a href="#quem-faz">Quem faz</a></li><li><a href="#pagamentos">Pagamentos</a></li><li><a href="#duvidas">Dúvidas</a></li></ul></nav>
     <nav aria-labelledby="rod-art"><h2 id="rod-art">Artigos</h2><ul><li><a href="blog/google-ads-para-assistencia-tecnica/">Google Ads para assistência técnica</a></li><li><a href="blog/seo-para-tecnicos/">SEO para técnicos</a></li><li><a href="blog/landing-page-e-perfil-da-empresa-no-google/">Landing page e Perfil da Empresa no Google</a></li><li><a href="blog/">Ver o blog</a></li></ul></nav>
   </div>
   <div class="wrap rod-base">© 2026 Oficina de Clientes</div>
