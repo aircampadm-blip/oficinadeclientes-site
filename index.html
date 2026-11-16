@@ -383,7 +383,8 @@ details p{padding:0 40px 22px 0;color:var(--chumbo)}
 
 /* foto do Pablo */
 .foto-pablo{margin:0}
-.foto-pablo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:22px}
+.foto-pablo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:22px;outline:1px solid rgba(255,255,255,.12);outline-offset:-1px}
+.foto-pablo picture{display:block}
 .foto-pablo .monograma{display:none}
 .foto-pablo.sem-foto .monograma{display:grid}
 
@@ -612,8 +613,10 @@ body.mini-on .zap-flut{bottom:100px}
 <section class="escuro" id="quem-faz" aria-labelledby="t-quem">
   <div class="wrap quem-grid">
     <figure class="foto-pablo">
-      <!-- Foto real: salvar como assets/img/pablo-mansur.jpg (retrato, de preferência 4:5). Sem o arquivo, aparece o monograma. -->
-      <img src="assets/img/pablo-mansur.jpg" width="800" height="1000" loading="lazy" alt="Pablo Mansur, técnico em refrigeração e criador da Oficina de Clientes" onerror="this.parentNode.classList.add('sem-foto');this.remove()">
+      <picture>
+        <source srcset="assets/img/pablo-mansur.webp" type="image/webp">
+        <img src="assets/img/pablo-mansur.jpg" width="800" height="1000" loading="lazy" alt="Pablo Mansur, técnico em refrigeração e criador da Oficina de Clientes" onerror="this.closest('.foto-pablo').classList.add('sem-foto');this.remove()">
+      </picture>
       <div class="monograma" aria-hidden="true"><span>PM</span></div>
     </figure>
     <div class="quem-texto">
