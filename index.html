@@ -260,11 +260,6 @@ details p{padding:0 40px 22px 0;color:var(--chumbo)}
 .contato .btn{width:100%;margin-top:14px}
 .contato .nota{color:var(--noite);margin-top:12px}
 
-footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
-.rodape{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
-.rodape .marca svg{width:30px;height:30px}
-.rodape .marca{color:var(--noite)}.rodape .marca b{font-size:1.3rem}
-
 /* responsivo */
 @media (max-width:980px){
   .menu a:not(.btn){display:none}
@@ -330,7 +325,6 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 }
 /* marca com nome mais longo */
 .marca b{white-space:nowrap}
-.rodape .marca small{display:block;font-size:.72rem;color:var(--chumbo);margin-top:3px}
 @media (max-width:420px){
   .marca svg{width:32px;height:32px}
   .marca b{font-size:1.32rem}
@@ -454,6 +448,25 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
 @media (max-width:980px){.artigos{grid-template-columns:1fr 1fr}}
 @media (max-width:680px){.artigos{grid-template-columns:1fr;gap:32px}}
 .zap-numero{margin-top:12px;font-weight:700;text-align:center}
+/* rodapé */
+.rod{background:var(--noite);color:#C9D4DA;border-top:3px solid var(--sinal);padding:56px 0 0;font-size:.95rem}
+.rod-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px}
+.rod .marca{color:var(--branco)}
+.rod .marca svg{width:38px;height:38px}
+.rod .marca svg rect{fill:#173A52}
+.rod .marca b{font-size:1.5rem}
+.rod .marca small{display:block;color:#B9C7CF}
+.rod-marca p{margin-top:16px;max-width:34ch}
+.rod-zap{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:var(--sinal);color:var(--noite);font-weight:700;text-decoration:none;padding:10px 18px;border-radius:999px}
+.rod-zap svg{width:22px;height:22px}
+.rod-zap:hover{background:var(--sinal-escuro)}
+.rod nav h2{font-size:1.15rem;color:var(--branco);margin:0 0 12px}
+.rod nav ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rod nav a{color:#C9D4DA;text-decoration:none}
+.rod nav a:hover{color:var(--sinal);text-decoration:underline;text-underline-offset:3px}
+.rod-base{margin-top:44px;padding:20px 0 28px;border-top:1px solid #2C4C63;font-size:.85rem;color:#8FA5B2}
+@media (max-width:980px){.rod-grid{grid-template-columns:1fr 1fr}.rod-marca{grid-column:1/-1}}
+@media (max-width:680px){.rod{padding-top:40px}.rod-grid{gap:28px}.rod-base{padding-bottom:90px}}
 .mini{display:none}
 @media (max-width:980px){
   .mini{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--noite);color:var(--branco);border-radius:16px;padding:12px 16px;gap:16px;align-items:center;justify-content:space-between;box-shadow:0 12px 30px -10px rgba(15,42,61,.6);transform:translateY(140%);transition:transform .25s}
@@ -1043,13 +1056,20 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
   <a href="#t-resumo" tabindex="-1">Ver detalhes</a>
 </div>
 
-<footer>
-  <div class="wrap rodape">
-    <a class="marca" href="#inicio" aria-label="Oficina de Clientes, voltar ao início">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0F2A3D"/><circle cx="11" cy="16" r="5.2" fill="none" stroke="#FFC629" stroke-width="3.2"/><path d="M24.6 12.3a5.2 5.2 0 1 0 0 7.4" fill="none" stroke="#FFC629" stroke-width="3.2" stroke-linecap="round"/></svg>
-      <span><b>Oficina de Clientes</b><small>Marketing para serviços técnicos</small></span>
-    </a>
+<footer class="rod">
+  <div class="wrap rod-grid">
+    <div class="rod-marca">
+      <a class="marca" href="./" aria-label="Oficina de Clientes, página inicial">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0F2A3D"/><circle cx="11" cy="16" r="5.2" fill="none" stroke="#FFC629" stroke-width="3.2"/><path d="M24.6 12.3a5.2 5.2 0 1 0 0 7.4" fill="none" stroke="#FFC629" stroke-width="3.2" stroke-linecap="round"/></svg>
+        <span><b>Oficina de Clientes</b><small>Marketing para serviços técnicos</small></span>
+      </a>
+      <p>Página, Perfil da Empresa no Google, Google Ads e SEO para técnicos e assistências.</p>
+      <a class="rod-zap" href="#contato" data-zap="geral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 8.4c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .6.5l.7 1.6c.1.2.1.4 0 .6l-.5.7c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .9-.6 1.8-1.6 1.9-.8.1-2.4-.2-4.3-1.9-1.6-1.4-2.6-3.1-2.8-4.1-.2-.9.1-1.5.4-2.1Z" fill="currentColor"/></svg><span data-zap-num>Falar no WhatsApp</span></a>
+    </div>
+    <nav aria-labelledby="rod-nav"><h2 id="rod-nav">Navegação</h2><ul><li><a href="#solucoes">Soluções</a></li><li><a href="#anuncios">Google Ads</a></li><li><a href="#busca-organica">SEO</a></li><li><a href="#simulador">Simulador</a></li><li><a href="#quem-faz">Quem faz</a></li><li><a href="#pagamentos">Pagamentos</a></li><li><a href="#duvidas">Dúvidas</a></li></ul></nav>
+    <nav aria-labelledby="rod-art"><h2 id="rod-art">Artigos</h2><ul><li><a href="blog/google-ads-para-assistencia-tecnica/">Google Ads para assistência técnica</a></li><li><a href="blog/seo-para-tecnicos/">SEO para técnicos</a></li><li><a href="blog/landing-page-e-perfil-da-empresa-no-google/">Landing page e Perfil da Empresa no Google</a></li><li><a href="blog/">Ver o blog</a></li></ul></nav>
   </div>
+  <div class="wrap rod-base">© 2026 Oficina de Clientes</div>
 </footer>
 
 <style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
@@ -1196,6 +1216,7 @@ document.querySelectorAll('[data-produto]').forEach(a => {
   if (zapOk) { a.href = zapLink(msgProduto(a.dataset.produto)); abrirEmNovaAba(a); }
   a.addEventListener('click', () => { sel.value = a.dataset.produto; contato(); });
 });
+if (zapOk) { const d = CONFIG.whatsapp.slice(2); document.querySelectorAll('[data-zap-num]').forEach(e => e.textContent = `(${d.slice(0,2)}) ${d.slice(2,-4)}-${d.slice(-4)}`); }
 document.querySelectorAll('[data-zap="geral"]').forEach(a => {
   if (zapOk) { a.href = zapLink(`Olá! Vim pelo site da ${CONFIG.marca} e quero conversar sobre a minha empresa.\nMeu serviço e cidade: `); abrirEmNovaAba(a); }
 });
