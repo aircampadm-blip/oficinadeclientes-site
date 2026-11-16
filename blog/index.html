@@ -19,6 +19,8 @@
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/blog.css">
+<link rel="stylesheet" href="../assets/menu.css">
+<script src="../assets/menu.js" defer></script>
 </head>
 <body>
 <header>
@@ -28,12 +30,17 @@
       <span><b>Oficina de Clientes</b><small>Marketing para serviços técnicos</small></span>
     </a>
     <nav class="menu" aria-label="Navegação principal">
-      <a href="../criacao-de-sites/">Sites</a>
-      <a href="../perfil-da-empresa-no-google/">Perfil no Google</a>
-      <a href="../gestao-de-google-ads/">Google Ads</a>
-      <a href="../seo/">SEO</a>
-      <a href="../#simulador">Simulador</a>
-      <a href="../blog/" aria-current="page">Blog</a>
+      <button class="menu-abre" type="button" aria-expanded="false" aria-controls="menu-links"><span class="ic" aria-hidden="true"></span><span class="t">Menu</span></button>
+      <div class="menu-links" id="menu-links">
+        <a href="../criacao-de-sites/">Sites</a>
+        <a href="../perfil-da-empresa-no-google/">Perfil no Google</a>
+        <a href="../gestao-de-google-ads/">Google Ads</a>
+        <a href="../seo/">SEO</a>
+        <a href="../#simulador">Simulador</a>
+        <a href="../#quem-faz">Quem faz</a>
+        <a href="../blog/" aria-current="page">Blog</a>
+        <a href="../#duvidas">Dúvidas</a>
+      </div>
       <a class="btn" href="../#contato" data-zap="geral">Falar com a gente</a>
     </nav>
   </div>
@@ -68,7 +75,7 @@
       <p>Página, Perfil da Empresa no Google, Google Ads e SEO para técnicos e assistências.</p>
       <a class="rod-zap" href="../#contato" data-zap="geral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 8.4c.2-.5.5-.5.8-.5h.5c.2 0 .4 0 .6.5l.7 1.6c.1.2.1.4 0 .6l-.5.7c-.1.2-.1.4 0 .5.6 1 1.4 1.8 2.4 2.4.2.1.4.1.5 0l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .9-.6 1.8-1.6 1.9-.8.1-2.4-.2-4.3-1.9-1.6-1.4-2.6-3.1-2.8-4.1-.2-.9.1-1.5.4-2.1Z" fill="currentColor"/></svg><span data-zap-num>Falar no WhatsApp</span></a>
     </div>
-    <nav aria-labelledby="rod-nav"><h2 id="rod-nav">Serviços e site</h2><ul><li><a href="../criacao-de-sites/">Criação de sites</a></li><li><a href="../perfil-da-empresa-no-google/">Perfil da Empresa no Google</a></li><li><a href="../gestao-de-google-ads/">Gestão de Google Ads</a></li><li><a href="../seo/">SEO</a></li><li><a href="../#simulador">Simulador</a></li><li><a href="../#quem-faz">Quem faz</a></li><li><a href="../#pagamentos">Pagamentos</a></li><li><a href="../#duvidas">Dúvidas</a></li></ul></nav>
+    <nav aria-labelledby="rod-nav"><h2 id="rod-nav">Navegação</h2><ul><li><a href="../criacao-de-sites/">Sites</a></li><li><a href="../perfil-da-empresa-no-google/">Perfil no Google</a></li><li><a href="../gestao-de-google-ads/">Google Ads</a></li><li><a href="../seo/">SEO</a></li><li><a href="../#simulador">Simulador</a></li><li><a href="../#quem-faz">Quem faz</a></li><li><a href="../blog/">Blog</a></li><li><a href="../#duvidas">Dúvidas</a></li></ul></nav>
     <nav aria-labelledby="rod-art"><h2 id="rod-art">Artigos</h2><ul><li><a href="../blog/google-ads-para-assistencia-tecnica/">Google Ads para assistência técnica</a></li><li><a href="../blog/seo-para-tecnicos/">SEO para técnicos</a></li><li><a href="../blog/landing-page-e-perfil-da-empresa-no-google/">Landing page e Perfil da Empresa no Google</a></li><li><a href="../blog/">Ver o blog</a></li></ul></nav>
   </div>
   <div class="wrap rod-base">© 2026 Oficina de Clientes</div>
