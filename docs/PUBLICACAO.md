@@ -32,3 +32,9 @@ Deploy: push na `main` publica por FTPS (`.github/workflows/publicar.yml`). Revi
 - Site institucional R$ 2.490 (+ R$ 49/mês de hospedagem).
 - Google Ads, só mensalidade, sem implantação: básico R$ 399/mês e avançado R$ 799/mês, com até 4 serviços anunciados incluídos; a partir do 5º serviço, + R$ 49/mês (básico) ou + R$ 99/mês (avançado).
 - SEO contínuo R$ 499/mês por site, sem implantação. Atualizações simples R$ 99/mês.
+
+## Blog (15/11/2026)
+- blog/index.html e 3 artigos em blog/<slug>/index.html, com estilo em assets/blog.css.
+- Artigos: google-ads-para-assistencia-tecnica, seo-para-tecnicos, landing-page-e-perfil-da-empresa-no-google.
+- Cada artigo lista as fontes oficiais do Google usadas. Sem preços da agência nos artigos (só links para as seções do site).
+- No lançamento, trocar `noindex, nofollow` também nas páginas do blog.

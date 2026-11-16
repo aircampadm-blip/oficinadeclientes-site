@@ -442,6 +442,17 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
   .pg-nome{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;margin-top:8px}
   .pg-barra{grid-column:1/-1}
 }
+/* chamada do blog */
+.artigos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.art{display:flex;flex-direction:column;gap:8px;text-decoration:none}
+.art img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:16px;margin-bottom:8px}
+.art-tema{font-size:.82rem;font-weight:700;color:var(--chumbo)}
+.art b{font-stretch:var(--cond);font-weight:800;font-size:1.45rem;line-height:1.1}
+.art:hover b{text-decoration:underline;text-underline-offset:4px}
+.art-res{color:var(--chumbo);font-size:.95rem}
+@media (max-width:1060px){.menu{gap:16px;font-size:.9rem}}
+@media (max-width:980px){.artigos{grid-template-columns:1fr 1fr}}
+@media (max-width:680px){.artigos{grid-template-columns:1fr;gap:32px}}
 .mini{display:none}
 @media (max-width:980px){
   .mini{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;background:var(--noite);color:var(--branco);border-radius:16px;padding:12px 16px;gap:16px;align-items:center;justify-content:space-between;box-shadow:0 12px 30px -10px rgba(15,42,61,.6);transform:translateY(140%);transition:transform .25s}
@@ -464,8 +475,10 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
     <nav class="menu" aria-label="Navegação principal">
       <a href="#solucoes">Soluções</a>
       <a href="#anuncios">Google Ads</a>
+      <a href="#busca-organica">SEO</a>
       <a href="#simulador">Simulador</a>
       <a href="#quem-faz">Quem faz</a>
+      <a href="blog/">Blog</a>
       <a href="#duvidas">Dúvidas</a>
       <a class="btn" href="#contato" data-zap="geral">Falar com a gente</a>
     </nav>
@@ -486,7 +499,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       </div>
     </div>
 
-    <div class="cena" aria-label="Cena ilustrativa: uma pessoa pesquisa conserto de geladeira no Google, encontra a assistência e manda mensagem pelo WhatsApp">
+    <div class="cena" aria-label="Uma pessoa pesquisa conserto de geladeira no Google, encontra a assistência e manda mensagem pelo WhatsApp">
       <picture class="foto-hero">
         <source srcset="assets/img/geladeira-servico.webp" type="image/webp">
         <img src="assets/img/geladeira-servico.jpg" width="1400" height="933" alt="Técnico de uniforme azul trabalhando no compressor, na parte traseira de uma geladeira" fetchpriority="high">
@@ -508,7 +521,6 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
         <p>Boa tarde! Achei vocês no Google. Minha geladeira parou de gelar embaixo, vocês atendem no meu bairro?</p>
         <span class="hora">14:32</span>
       </div>
-      <p class="legenda">Imagem e cena ilustrativas, não são de cliente real.</p>
     </div>
   </div>
 </div>
@@ -555,7 +567,6 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <span>Também para quem trabalha com</span>
       <ul><li>Câmaras frias</li><li>Placas eletrônicas</li><li>Lava e seca</li><li>Micro-ondas</li></ul>
     </div>
-    <p class="nota esp-nota">Imagens ilustrativas.</p>
   </div>
 </section>
 
@@ -943,6 +954,36 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
   </div>
 </section>
 
+<!-- BLOG -->
+<section id="artigos" aria-labelledby="t-blog">
+  <div class="wrap">
+    <div class="sec-topo">
+      <h2 id="t-blog">Para entender antes de contratar.</h2>
+      <p class="lead">Artigos curtos sobre Google Ads, SEO e presença no Google, escritos para quem conserta. <a href="blog/">Ver o blog</a></p>
+    </div>
+    <div class="artigos">
+      <a class="art" href="blog/google-ads-para-assistencia-tecnica/">
+        <picture><source srcset="assets/img/geladeira-servico.webp" type="image/webp"><img src="assets/img/geladeira-servico.jpg" width="1400" height="933" loading="lazy" alt="Técnico trabalhando no compressor de uma geladeira, com a maleta de ferramentas aberta"></picture>
+        <span class="art-tema">Google Ads</span>
+        <b>Google Ads para assistência técnica: como funciona e o que medir</b>
+        <span class="art-res">Leilão, orçamento, palavras-chave, região e o que medir antes de investir em anúncios.</span>
+      </a>
+      <a class="art" href="blog/seo-para-tecnicos/">
+        <picture><source srcset="assets/img/tecnico-van.webp" type="image/webp"><img src="assets/img/tecnico-van.jpg" width="1200" height="800" loading="lazy" alt="Técnico na van olhando o celular, com a agenda aberta no painel"></picture>
+        <span class="art-tema">SEO</span>
+        <b>SEO para técnicos: como aparecer no Google sem pagar por clique</b>
+        <span class="art-res">O que é SEO, como o Google encontra o seu site e por que artigos ajudam quem conserta.</span>
+      </a>
+      <a class="art" href="blog/landing-page-e-perfil-da-empresa-no-google/">
+        <picture><source srcset="assets/img/geladeira.webp" type="image/webp"><img src="assets/img/geladeira.jpg" width="800" height="533" loading="lazy" alt="Técnico com maleta amarela olhando o celular ao lado de uma geladeira"></picture>
+        <span class="art-tema">Presença local</span>
+        <b>Landing page e Perfil da Empresa no Google: a base de quem atende na região</b>
+        <span class="art-res">Como o Google escolhe quem aparece na busca local e por que o perfil precisa de uma página.</span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <!-- DÚVIDAS -->
 <section class="claro" id="duvidas" aria-labelledby="t-faq">
   <div class="wrap faq-grid">
@@ -954,7 +995,7 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <details><summary>Preciso contratar tudo junto?</summary><p>Não. Você pode contratar só a landing page, só o Perfil da Empresa no Google ou combinar o que precisar. Para a nossa gestão de Google Ads é necessária uma página de destino, que pode ser a sua.</p></details>
       <details><summary>Já tenho site. Vocês fazem só os anúncios?</summary><p>Sim, se a página estiver adequada para receber o cliente. Não exigimos refazer o site. Para medir os cliques no WhatsApp, precisamos de acesso ou de alguém que instale a medição no seu site com sua autorização.</p></details>
       <details><summary>O dinheiro dos anúncios está na mensalidade?</summary><p>Não. A mensalidade paga a gestão. A verba é paga por você direto ao Google, e o valor é definido junto, de acordo com sua região e sua capacidade de atender.</p></details>
-      <details><summary>Preciso ter logotipo, textos e fotos?</summary><p>Não. A criação do logotipo e dos textos faz parte da entrega. Você passa as informações do seu negócio e, se tiver, cores e referências que gosta. Fotos próprias são bem-vindas, mas opcionais. Não criamos depoimentos e não apresentamos imagem ilustrativa como se fosse da sua empresa.</p></details>
+      <details><summary>Preciso ter logotipo, textos e fotos?</summary><p>Não. A criação do logotipo e dos textos faz parte da entrega. Você passa as informações do seu negócio e, se tiver, cores e referências que gosta. Fotos próprias são bem-vindas, mas opcionais. Não criamos depoimentos.</p></details>
       <details><summary>Vocês garantem clientes, vendas ou primeiro lugar no Google?</summary><p>Não, e desconfie de quem garante. A chegada de clientes depende de procura, concorrência, região, verba, página, preço e atendimento. O nosso trabalho é montar a estrutura certa e ajustar com base nos dados.</p></details>
       <details><summary>O domínio está incluído?</summary><p>O primeiro ano de um domínio .com.br disponível está incluído na landing page e no site institucional. A renovação anual é cobrada à parte.</p></details>
       <details><summary>Tem fidelidade? E se eu cancelar?</summary><p>Não na gestão mensal. Você paga pelo período e usa o período. Se cancelar o SEO, os artigos publicados continuam no seu site. A hospedagem é separada e não é cancelada junto com a gestão.</p></details>
@@ -1006,7 +1047,6 @@ footer{padding:40px 0 48px;font-size:.88rem;color:var(--chumbo)}
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0F2A3D"/><circle cx="11" cy="16" r="5.2" fill="none" stroke="#FFC629" stroke-width="3.2"/><path d="M24.6 12.3a5.2 5.2 0 1 0 0 7.4" fill="none" stroke="#FFC629" stroke-width="3.2" stroke-linecap="round"/></svg>
       <span><b>Oficina de Clientes</b><small>Marketing para serviços técnicos</small></span>
     </a>
-    <span>oficinadeclientes.com.br. Criada por Pablo Mansur, técnico em refrigeração.</span>
   </div>
 </footer>
 
