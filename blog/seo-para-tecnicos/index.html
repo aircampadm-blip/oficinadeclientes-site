@@ -118,7 +118,7 @@
 (() => {
   const c = window.OC_CONFIG || {};
   if (!/^55\d{10,11}$/.test(c.whatsapp || '')) return;
-  const txt = `Olá! Vim pelo blog da ${c.marca} e quero conversar sobre a minha empresa.\nMeu serviço e cidade: `;
+  const txt = `Olá! Vim pelo site da ${c.marca} e quero saber como vocês podem ajudar minha empresa a conquistar mais clientes.`;
   document.querySelectorAll('[data-zap="geral"]').forEach(a => {
     a.href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(txt); a.target = '_blank'; a.rel = 'noopener';
   });

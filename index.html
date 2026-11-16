@@ -1218,7 +1218,7 @@ document.querySelectorAll('[data-produto]').forEach(a => {
 });
 if (zapOk) { const d = CONFIG.whatsapp.slice(2); document.querySelectorAll('[data-zap-num]').forEach(e => e.textContent = `(${d.slice(0,2)}) ${d.slice(2,-4)}-${d.slice(-4)}`); }
 document.querySelectorAll('[data-zap="geral"]').forEach(a => {
-  if (zapOk) { a.href = zapLink(`Olá! Vim pelo site da ${CONFIG.marca} e quero conversar sobre a minha empresa.\nMeu serviço e cidade: `); abrirEmNovaAba(a); }
+  if (zapOk) { a.href = zapLink(`Olá! Vim pelo site da ${CONFIG.marca} e quero saber como vocês podem ajudar minha empresa a conquistar mais clientes.`); abrirEmNovaAba(a); }
 });
 contato();
 
