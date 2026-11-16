@@ -102,6 +102,15 @@ header .marca svg rect{fill:#173A52}
 @media (max-width:980px){.rod-grid{grid-template-columns:1fr 1fr}.rod-marca{grid-column:1/-1}}
 @media (max-width:680px){.rod{padding-top:40px}.rod-grid{gap:28px}.rod-base{padding-bottom:90px}}
 
+/* botão flutuante do WhatsApp */
+.zap-flut{position:fixed;right:20px;bottom:20px;z-index:40;width:60px;height:60px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);transition:bottom .25s}
+.zap-flut svg{width:32px;height:32px}
+.zap-flut:hover{background:#1EBE5B}
+.zap-flut:focus-visible{outline:3px solid var(--sinal-escuro);outline-offset:3px}
+body.mini-on .zap-flut{bottom:100px}
+@media (max-width:680px){.zap-flut{right:14px;bottom:14px;width:56px;height:56px}}
+@media print{.zap-flut{display:none}}
+
 @media (max-width:1060px){.menu{gap:16px;font-size:.9rem}}
 @media (max-width:980px){
   .menu a:not(.btn){display:none}
