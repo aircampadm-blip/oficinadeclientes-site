@@ -26,21 +26,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   instagram:
-    if: github.event_name == 'workflow_dispatch' || (github.event.head_commit.message == 'Testar publicação Instagram 04 Oficina 20261117' && github.run_attempt == 1)
+    if: github.event_name == 'workflow_dispatch' || (github.event.head_commit.message == 'Publicar posts 05 a 09 Oficina 20261117' && github.run_attempt == 1)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     env:
       META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
       MODO: ${{ github.event_name == 'push' && 'publicar' || inputs.modo }}
-      IMAGEM: ${{ github.event_name == 'push' && 'https://www.oficinadeclientes.com.br/midia/instagram/04-site-profissional.jpg' || inputs.imagem }}
+      IMAGEM: ${{ inputs.imagem }}
       LEGENDA: ${{ inputs.legenda }}
       EVENTO: ${{ github.event_name }}
-      LEGENDA_TESTE: |-
-        Seu site é a vitrine digital do seu negócio. Uma presença profissional ajuda a transmitir confiança, apresentar seus serviços e transformar visitantes em oportunidades de contato.
-        
-        A Oficina de Clientes desenvolve sites pensados para quem quer conquistar novos clientes.
-        
-        #OficinaDeClientes #SiteProfissional #MarketingDigital #PresençaDigital #CaptaçãoDeClientes
     steps:
       - name: Consultar ou publicar no Instagram
         shell: bash
@@ -73,25 +67,31 @@ jobs:
           if os.environ['MODO'] == 'testar':
               print('Teste concluído. Nenhuma publicação criada.')
               raise SystemExit(0)
-          image = os.environ['IMAGEM']
-          caption = os.environ['LEGENDA_TESTE'] if os.environ['EVENTO'] == 'push' else os.environ['LEGENDA']
-          u = urllib.parse.urlparse(image)
-          if u.scheme != 'https' or u.netloc != 'www.oficinadeclientes.com.br' or not u.path.startswith('/midia/instagram/') or not caption.strip():
-              raise SystemExit('Informe uma imagem da Oficina e uma legenda.')
+          def publish(image, caption):
+              u = urllib.parse.urlparse(image)
+              if u.scheme != 'https' or u.netloc != 'www.oficinadeclientes.com.br' or not u.path.startswith('/midia/instagram/') or not caption.strip():
+                  raise SystemExit('Informe uma imagem da Oficina e uma legenda.')
+              if os.environ['EVENTO'] == 'push':
+                  recent = api(account + '/media', {'fields':'caption', 'limit':50})
+                  if any(m.get('caption') == caption for m in recent.get('data', [])):
+                      print('Já publicado; ignorando:', image)
+                      return
+              container = api(account + '/media', {'image_url': image, 'caption': caption}, True)['id']
+              for _ in range(20):
+                  state = api(container, {'fields':'status_code'}).get('status_code')
+                  if state == 'FINISHED':
+                      break
+                  if state in ('ERROR', 'EXPIRED', 'PUBLISHED'):
+                      raise SystemExit('Contêiner: ' + state)
+                  time.sleep(5)
+              else:
+                  raise SystemExit('Tempo de processamento excedido')
+              media = api(account + '/media_publish', {'creation_id': container}, True)['id']
+              print('Publicação criada. ID:', media)
           if os.environ['EVENTO'] == 'push':
-              recent = api(account + '/media', {'fields':'caption', 'limit':50})
-              if any(m.get('caption') == caption for m in recent.get('data', [])):
-                  raise SystemExit('Publicação de teste já existe; nenhuma duplicação.')
-          container = api(account + '/media', {'image_url': image, 'caption': caption}, True)['id']
-          for _ in range(20):
-              state = api(container, {'fields':'status_code'}).get('status_code')
-              if state == 'FINISHED':
-                  break
-              if state in ('ERROR', 'EXPIRED', 'PUBLISHED'):
-                  raise SystemExit('Contêiner: ' + state)
-              time.sleep(5)
+              posts = [["05-landing-page.jpg","Uma landing page tem um objetivo: transformar o interesse de quem visita em uma oportunidade de contato. Com uma mensagem clara e um caminho simples até o WhatsApp, sua empresa pode aproveitar melhor cada visita.\n\n#OficinaDeClientes #LandingPage #MarketingDigital #CaptaçãoDeClientes"],["06-google-ads.jpg","Apareça quando alguém estiver procurando pelo seu serviço. Com Google Ads, sua empresa pode alcançar pessoas com intenção de contratar e acompanhar os resultados de cada campanha.\n\n#OficinaDeClientes #GoogleAds #TráfegoPago #MarketingDigital"],["07-meta-ads.jpg","Facebook e Instagram podem ajudar sua empresa a alcançar novos públicos, apresentar seus serviços e gerar oportunidades de negócio. Na Oficina de Clientes, estratégia e criatividade caminham juntas.\n\n#OficinaDeClientes #MetaAds #InstagramAds #FacebookAds #MarketingDigital"],["08-seo.jpg","Ser encontrado no Google também faz parte de uma estratégia de crescimento. SEO ajuda a construir presença digital, melhorar a visibilidade e conquistar oportunidades de forma orgânica ao longo do tempo.\n\n#OficinaDeClientes #SEO #Google #PresençaDigital"],["09-captacao-previsivel.jpg","Seu negócio não precisa depender apenas de indicações. Site, tráfego pago e presença digital podem trabalhar juntos para construir uma captação de clientes mais previsível e consistente.\n\n#OficinaDeClientes #CaptaçãoDeClientes #MarketingDigital #Empreendedorismo"]]
+              for filename, caption in posts:
+                  publish('https://www.oficinadeclientes.com.br/midia/instagram/' + filename, caption)
           else:
-              raise SystemExit('Tempo de processamento excedido')
-          media = api(account + '/media_publish', {'creation_id': container}, True)['id']
-          print('Publicação criada. ID:', media)
+              publish(os.environ['IMAGEM'], os.environ['LEGENDA'])
           PY
