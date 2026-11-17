@@ -1,0 +1,66 @@
+name: Oficina - Teste de narracao
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/teste-narracao.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  narracao:
+    if: github.event_name == 'workflow_dispatch' || (github.event.head_commit.message == 'Testar narracao Oficina PT-BR' && github.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Instalar cliente
+        run: pip install websocket-client==1.9.0
+      - name: Gerar amostra de voz
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, json, base64, wave, hashlib, websocket
+          key = os.environ.get('OPENAI_API_KEY')
+          if not key:
+              raise SystemExit('Secret OPENAI_API_KEY ausente.')
+          try:
+              ws = websocket.create_connection('wss://api.openai.com/v1/realtime?model=gpt-realtime-2.1-mini', header=['Authorization: Bearer '+key, 'OpenAI-Safety-Identifier: '+hashlib.sha256(b'oficina-de-clientes').hexdigest()], timeout=60)
+          except websocket.WebSocketBadStatusException as e:
+              raise SystemExit('Conexão recusada: HTTP '+str(e.status_code))
+          def recv():
+              event = json.loads(ws.recv())
+              if event['type'] == 'error':
+                  raise SystemExit('API: '+str(event.get('error',{}).get('code')))
+              return event
+          def send(event):
+              ws.send(json.dumps(event))
+          try:
+              while recv()['type'] != 'session.created':
+                  pass
+              send({'type':'session.update','session':{'type':'realtime','output_modalities':['audio'],'instructions':'Você é locutor publicitário brasileiro. Leia exatamente o roteiro, sem introdução ou comentários. Português brasileiro natural, voz calorosa, clara, profissional, ritmo moderado.','audio':{'output':{'format':{'type':'audio/pcm','rate':24000},'voice':'marin'}}}})
+              while recv()['type'] != 'session.updated':
+                  pass
+              send({'type':'conversation.item.create','item':{'type':'message','role':'user','content':[{'type':'input_text','text':'Seu próximo cliente pode estar procurando por você no Google. Mas será que ele encontra sua empresa? A Oficina de Clientes ajuda você a estruturar sua presença digital.'}]}})
+              send({'type':'response.create'})
+              chunks=[]
+              while True:
+                  event=recv()
+                  if event['type']=='response.output_audio.delta':
+                      chunks.append(base64.b64decode(event['delta']))
+                  elif event['type']=='response.done':
+                      if event['response']['status']!='completed':
+                          raise SystemExit('Geração não concluída: '+str(event['response']['status_details']))
+                      print('Uso:', json.dumps(event['response'].get('usage',{})))
+                      break
+              if not chunks:
+                  raise SystemExit('Nenhum áudio recebido')
+              with wave.open('narracao-oficina.wav','wb') as f:
+                  f.setnchannels(1); f.setsampwidth(2); f.setframerate(24000); f.writeframes(b''.join(chunks))
+              print('Amostra gerada. Nenhuma publicação realizada.')
+          finally:
+              ws.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narracao-oficina
+          path: narracao-oficina.wav
+          retention-days: 7
