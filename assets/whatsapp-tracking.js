@@ -3,6 +3,8 @@
   "use strict";
   if (w.__ocWhatsAppTrackingInstalled) return;
   w.__ocWhatsAppTrackingInstalled = true;
+  w.dataLayer = w.dataLayer || [];
+  w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
   var seen = new WeakSet();
   function onActivation(event) {
     if (event.type === "auxclick" && event.button !== 1) return;
@@ -31,7 +33,13 @@
       cta_text: (link.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120)
     });
     // Não impedir navegação nem transmitir href, telefone ou mensagem.
-    // Vincular UMA conversão Ads no GTM somente após confirmar seu rótulo.
+    // Uma conversão direta; não duplicar com uma tag de conversão no GTM.
+    w.gtag("event", "conversion", {
+      send_to: "AW-18580548143/iI6MCNihjLodEK_U8ptF",
+      value: 1.0,
+      currency: "BRL",
+      transport_type: "beacon"
+    });
   }
   d.addEventListener("click", onActivation, false);
   d.addEventListener("auxclick", onActivation, false);

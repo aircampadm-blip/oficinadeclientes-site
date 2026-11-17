@@ -1,25 +1,11 @@
-# Rastreamento da Oficina de Clientes
-Atualização: 17/11/2026.
+# Rastreamento — 17/11/2026
 
-## Auditoria
-Sem GTM, gtag ou conversão no HTML/JS anterior. Home, /criacao-de-sites/ e /perfil-da-empresa-no-google/ públicas também sem tags.
-ID fornecido por texto: GTM-TJB9ZRHP. Versão pública observada: 1, destino AW-18580548143. Isso não confirma propriedade da conta. Não foi encontrado rótulo WhatsApp na configuração publicada.
-O número de cliente 802-005-6060 não é o identificador da tag.
+GTM-TJB9ZRHP instalado uma vez em nove páginas públicas; prévia antiga excluída. A tag Google AW-18580548143 já é carregada pelo contêiner. Não há segundo gtag.js.
 
-## Instalação
-Snippet GTM padrão no head, noscript após body, em nove páginas públicas. Sem segundo gtag.js. Prévia antiga sem rastreamento.
-Script comum assets/whatsapp-tracking.js com inicialização única e listener delegado de click/auxclick.
-Evento oc_whatsapp_click, origem website. Uma entrada por ativação. Cobre links dinâmicos, SVG, teclado, simulador, menu, rodapé e flutuante.
-Não envia href, query, telefone ou mensagem ao dataLayer. Não intercepta navegação.
+O usuário forneceu por texto o send_to AW-18580548143/iI6MCNihjLodEK_U8ptF da ação Contato. assets/whatsapp-tracking.js envia uma chamada gtag conversion por ativação real de link WhatsApp, além do evento diagnóstico oc_whatsapp_click. Não cria conversão em carregamento. Inicialização única e proteção contra processamento repetido do mesmo evento.
 
-## Pendente: conversão Ads
-Obter ID e rótulo confirmados da ação (ou send_to completo do Google).
-Nome recomendado: Clique no WhatsApp — Site; nunca mensagem recebida nem venda.
-No GTM, usar UMA tag de conversão Google Ads com ID e rótulo confirmados; disparar somente no evento personalizado exato oc_whatsapp_click.
-Não usar também Just Links, cliques genéricos, conversion inline ou importação GA4 da mesma ação como segunda conversão principal.
-Revisar tag base/vinculação existentes antes de acrescentar algo. Não duplicar a tag Google presente no contêiner.
-Não inventar valor monetário ou transação. Revisar contagem Uma no Ads para leads com o titular.
-Validar disparo único em Tag Assistant na home e /criacao-de-sites/ em todos os tipos de CTA.
-Sem rótulo e publicação da conversão no GTM, o evento de clique está preparado, mas a conversão Ads não está concluída.
-Mensagem pelo recurso do próprio anúncio deve ser acompanhada separadamente no Google Ads.
-Um evento por clique não impede duplicação se outra tag for configurada depois; conferir o contêiner final e a requisição de conversão.
+Não configurar outra conversão GTM para oc_whatsapp_click nem importar a mesma ação como segunda conversão principal. A conversão é enviada diretamente pela API gtag, com a tag base do contêiner. Abrangência: menu, hero, planos, simulador, rodapé, flutuante, links dinâmicos e SVG, inclusive /criacao-de-sites/.
+
+Mantidos value 1.0 e currency BRL do snippet fornecido: valor convencional de um clique, não receita de venda. Não há transaction_id. Nenhuma mensagem é enviada pelo teste. Cliques são intenção de contato, não mensagem recebida nem contratação. Recurso de mensagem do anúncio é acompanhado separadamente no Google Ads.
+
+Não altera navegação, layout ou conteúdo dos links. Não envia texto pré-preenchido, telefone ou href no evento personalizado. Testar disparo de requisição com label confirmado na home e criação de sites. Contagem/atribuição final depende do Google Ads e de clique elegível no anúncio; teste direto não prova atribuição.
