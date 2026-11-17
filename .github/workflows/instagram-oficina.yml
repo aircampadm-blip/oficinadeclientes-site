@@ -1,0 +1,82 @@
+name: Instagram - Oficina de Clientes
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "Testar conexão ou publicar"
+        type: choice
+        options:
+          - testar
+          - publicar
+        default: testar
+      imagem:
+        description: "URL HTTPS da imagem no site da Oficina"
+        type: string
+        required: false
+      legenda:
+        description: "Legenda da publicação"
+        type: string
+        required: false
+permissions: {}
+concurrency:
+  group: instagram-oficina
+  cancel-in-progress: false
+jobs:
+  instagram:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      MODO: ${{ inputs.modo }}
+      IMAGEM: ${{ inputs.imagem }}
+      LEGENDA: ${{ inputs.legenda }}
+    steps:
+      - name: Consultar ou publicar no Instagram
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, time, urllib.request, urllib.parse, urllib.error
+          token = os.environ.get('META_ACCESS_TOKEN')
+          if not token:
+              raise SystemExit('Segredo META_ACCESS_TOKEN ausente')
+          base = 'https://graph.facebook.com/v27.0/'
+          account = '17841475352672752'
+          def api(path, params, post=False):
+              data = urllib.parse.urlencode(params).encode()
+              url = base + path
+              req = urllib.request.Request(url if post else url + '?' + data.decode(), data=data if post else None, headers={'Authorization': 'Bearer ' + token}, method='POST' if post else 'GET')
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      result = json.load(r)
+              except urllib.error.HTTPError as e:
+                  try:
+                      err = json.load(e).get('error', {})
+                  except Exception:
+                      err = {}
+                  raise SystemExit(f"Meta recusou a solicitação: HTTP {e.code}; código {err.get('code')}; subcódigo {err.get('error_subcode')}")
+              return result
+          profile = api(account, {'fields': 'id,username,media_count'})
+          if profile.get('username') != 'oficinadeclientes':
+              raise SystemExit('Conta inesperada; operação interrompida')
+          print('Conta verificada: @oficinadeclientes; publicações:', profile.get('media_count'))
+          if os.environ['MODO'] == 'testar':
+              print('Teste concluído. Nenhuma publicação criada.')
+              raise SystemExit(0)
+          image = os.environ['IMAGEM']
+          caption = os.environ['LEGENDA']
+          u = urllib.parse.urlparse(image)
+          if u.scheme != 'https' or u.netloc != 'www.oficinadeclientes.com.br' or not u.path.startswith('/midia/instagram/') or not caption.strip():
+              raise SystemExit('Informe uma imagem da Oficina e uma legenda.')
+          container = api(account + '/media', {'image_url': image, 'caption': caption}, True)['id']
+          for _ in range(20):
+              state = api(container, {'fields':'status_code'}).get('status_code')
+              if state == 'FINISHED':
+                  break
+              if state in ('ERROR', 'EXPIRED', 'PUBLISHED'):
+                  raise SystemExit('Contêiner: ' + state)
+              time.sleep(5)
+          else:
+              raise SystemExit('Tempo de processamento excedido')
+          media = api(account + '/media_publish', {'creation_id': container}, True)['id']
+          print('Publicação criada. ID:', media)
+          PY
