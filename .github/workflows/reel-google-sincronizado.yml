@@ -1,0 +1,78 @@
+name: Reel Google - previa sincronizada
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/reel-google-sincronizado.yml']
+permissions:
+  contents: read
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Instalar Kokoro e FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng ffmpeg
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile
+      - name: Sincronizar as quatro cenas com Alex
+        run: |
+          python - <<'PY'
+          from kokoro import KPipeline
+          import numpy as np
+          import soundfile as sf
+          import subprocess as sp
+          import math
+          from pathlib import Path
+          src = Path('midia/instagram/reel-google-oficina.mp4')
+          work = Path('reel-sync')
+          work.mkdir(exist_ok=True)
+          pipeline = KPipeline(lang_code='p', repo_id='hexgrad/Kokoro-82M', device='cpu')
+          scenes = [
+              (0, "Seu próximo cliente está procurando por você no Google."),
+              (5, "Mas será que a sua empresa aparece?"),
+              (10, "Ser encontrado é só o começo. Tenha um perfil no Google, um site profissional e um WhatsApp acessível."),
+              (15, "Mais oportunidades, mais previsibilidade. Conheça a Oficina de Clientes.")
+          ]
+          sr=24000
+          fps=30
+          clips=[]
+          for i,(start,text) in enumerate(scenes):
+              chunks=[a.detach().cpu().numpy() if hasattr(a,'detach') else np.asarray(a) for _,_,a in pipeline(text,voice='pm_alex',speed=1.0) if a is not None]
+              if not chunks:
+                  raise RuntimeError('Narracao ausente')
+              voice=np.concatenate(chunks)
+              active=np.flatnonzero(np.abs(voice)>0.008)
+              if len(active):
+                  voice=voice[max(0,active[0]-720):min(len(voice),active[-1]+1440)]
+              voice=np.concatenate([np.zeros(3600),voice,np.zeros(14400 if i==3 else 4800)])
+              frames=math.ceil(len(voice)/sr*fps)
+              samples=frames*sr//fps
+              voice=np.pad(voice,(0,samples-len(voice)))
+              duration=frames/fps
+              wav=work/f'cena-{i}.wav'
+              clip=work/f'cena-{i}.mp4'
+              sf.write(wav,voice,sr)
+              sp.run(['ffmpeg','-v','error','-y','-ss',str(start),'-i',str(src),'-i',str(wav),'-filter_complex',f'[0:v]trim=duration=5,setpts=(PTS-STARTPTS)*{duration/5:.9f},fps=30,tpad=stop_mode=clone:stop_duration=1[v]','-map','[v]','-map','1:a:0','-frames:v',str(frames),'-t',str(duration),'-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-ar','48000','-ac','2',str(clip)],check=True)
+              clips.append(clip)
+              print(f'Scene {i+1}: {duration:.2f}s | {text}')
+          manifest=work/'concat.txt'
+          manifest.write_text(''.join(f"file '{clip.name}'\n" for clip in clips))
+          out=work/'reel-google-alex-sincronizado.mp4'
+          sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(manifest),'-c:v','copy','-af','loudnorm=I=-16:TP=-1.5:LRA=11','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(out)],check=True)
+          sp.run(['ffprobe','-v','error','-show_entries','stream=codec_type,duration','-of','json',str(out)],check=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel-google-sincronizado
+          path: reel-sync/reel-google-alex-sincronizado.mp4
+          if-no-files-found: error
+          retention-days: 7
