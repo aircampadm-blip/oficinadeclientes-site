@@ -1,5 +1,8 @@
 name: Instagram - Oficina de Clientes
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/instagram-oficina.yml']
   workflow_dispatch:
     inputs:
       modo:
@@ -23,13 +26,21 @@ concurrency:
   cancel-in-progress: false
 jobs:
   instagram:
+    if: github.event_name == 'workflow_dispatch' || (github.event.head_commit.message == 'Testar publicação Instagram 04 Oficina 20261117' && github.run_attempt == 1)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
-      MODO: ${{ inputs.modo }}
-      IMAGEM: ${{ inputs.imagem }}
+      MODO: ${{ github.event_name == 'push' && 'publicar' || inputs.modo }}
+      IMAGEM: ${{ github.event_name == 'push' && 'https://www.oficinadeclientes.com.br/midia/instagram/04-site-profissional.jpg' || inputs.imagem }}
       LEGENDA: ${{ inputs.legenda }}
+      EVENTO: ${{ github.event_name }}
+      LEGENDA_TESTE: |-
+        Seu site é a vitrine digital do seu negócio. Uma presença profissional ajuda a transmitir confiança, apresentar seus serviços e transformar visitantes em oportunidades de contato.
+        
+        A Oficina de Clientes desenvolve sites pensados para quem quer conquistar novos clientes.
+        
+        #OficinaDeClientes #SiteProfissional #MarketingDigital #PresençaDigital #CaptaçãoDeClientes
     steps:
       - name: Consultar ou publicar no Instagram
         shell: bash
@@ -63,10 +74,14 @@ jobs:
               print('Teste concluído. Nenhuma publicação criada.')
               raise SystemExit(0)
           image = os.environ['IMAGEM']
-          caption = os.environ['LEGENDA']
+          caption = os.environ['LEGENDA_TESTE'] if os.environ['EVENTO'] == 'push' else os.environ['LEGENDA']
           u = urllib.parse.urlparse(image)
           if u.scheme != 'https' or u.netloc != 'www.oficinadeclientes.com.br' or not u.path.startswith('/midia/instagram/') or not caption.strip():
               raise SystemExit('Informe uma imagem da Oficina e uma legenda.')
+          if os.environ['EVENTO'] == 'push':
+              recent = api(account + '/media', {'fields':'caption', 'limit':50})
+              if any(m.get('caption') == caption for m in recent.get('data', [])):
+                  raise SystemExit('Publicação de teste já existe; nenhuma duplicação.')
           container = api(account + '/media', {'image_url': image, 'caption': caption}, True)['id']
           for _ in range(20):
               state = api(container, {'fields':'status_code'}).get('status_code')
