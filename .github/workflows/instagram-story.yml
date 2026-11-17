@@ -1,0 +1,90 @@
+name: Instagram - Teste Story Oficina
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/instagram-story.yml']
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: instagram-oficina
+  cancel-in-progress: false
+jobs:
+  story:
+    if: github.event.head_commit.message == 'Publicar Story teste Alex Oficina 20261117' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel-google-sincronizado
+          run-id: '44177343089'
+          github-token: ${{ github.token }}
+          path: story
+      - name: Publicar e verificar Story
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          MODO: publicar
+        run: |
+          python3 - <<'PY'
+          import os, json, time, urllib.request, urllib.parse, urllib.error
+          token = os.environ.get('META_ACCESS_TOKEN')
+          if not token:
+              raise SystemExit('Segredo META_ACCESS_TOKEN ausente')
+          base = 'https://graph.facebook.com/v27.0/'
+          account = '17841475352672752'
+          def api(path, params, post=False):
+              data = urllib.parse.urlencode(params).encode()
+              url = base + path
+              req = urllib.request.Request(url if post else url + '?' + data.decode(), data=data if post else None, headers={'Authorization': 'Bearer ' + token}, method='POST' if post else 'GET')
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      result = json.load(r)
+              except urllib.error.HTTPError as e:
+                  try:
+                      err = json.load(e).get('error', {})
+                  except Exception:
+                      err = {}
+                  raise SystemExit(f"Meta recusou a solicitação: HTTP {e.code}; código {err.get('code')}; subcódigo {err.get('error_subcode')}")
+              return result
+          profile = api(account, {'fields': 'id,username,media_count'})
+          if profile.get('username') != 'oficinadeclientes':
+              raise SystemExit('Conta inesperada; operação interrompida')
+          print('Conta verificada: @oficinadeclientes; publicações:', profile.get('media_count'))
+          if os.environ['MODO'] == 'testar':
+              print('Teste concluído. Nenhuma publicação criada.')
+              raise SystemExit(0)
+          def wait_ready(container):
+              for _ in range(50):
+                  status = api(container, {'fields':'status_code'}).get('status_code')
+                  if status == 'FINISHED':
+                      return
+                  if status in ('ERROR','EXPIRED','PUBLISHED'):
+                      raise SystemExit('Contêiner: ' + status)
+                  time.sleep(10)
+              raise SystemExit('Tempo de processamento excedido')
+          from pathlib import Path
+          data = Path('story/reel-google-alex-sincronizado.mp4').read_bytes()
+          if data[4:8] != b'ftyp':
+              raise SystemExit('MP4 invalido')
+          created = api(account + '/media', {'media_type':'STORIES','upload_type':'resumable'}, True)
+          parent = created['id']
+          uri = created.get('uri') or 'https://rupload.facebook.com/ig-api-upload/v27.0/' + parent
+          parsed = urllib.parse.urlparse(uri)
+          if parsed.scheme != 'https' or parsed.netloc != 'rupload.facebook.com':
+              raise SystemExit('Destino de upload inesperado')
+          req = urllib.request.Request(uri, data=data, headers={'Authorization':'OAuth ' + token,'offset':'0','file_size':str(len(data)),'Content-Type':'application/octet-stream'}, method='POST')
+          try:
+              with urllib.request.urlopen(req, timeout=120) as response:
+                  result = json.load(response)
+          except urllib.error.HTTPError as e:
+              raise SystemExit('Upload direto recusado: HTTP ' + str(e.code))
+          if not result.get('success'):
+              raise SystemExit('Meta nao confirmou upload')
+          wait_ready(parent)
+          media = api(account + '/media_publish', {'creation_id':parent}, True)['id']
+          verified = api(media, {'fields':'id,media_type,media_product_type'})
+          if verified.get('media_product_type') != 'STORY':
+              raise SystemExit('Publicado, mas verificacao incompleta; confira manualmente.')
+          print('Story verificado: ' + media)
+          PY
