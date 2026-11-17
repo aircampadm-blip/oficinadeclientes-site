@@ -1,8 +1,7 @@
 /* Contato social comum a todas as páginas da Oficina de Clientes. */
 body footer .footer-social{width:min(1160px,calc(100% - 48px));margin:30px auto 0;padding:24px 0 0;border-top:1px solid #3a5565;display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap}
 body footer .footer-instagram{display:inline-flex;align-items:center;gap:10px;min-height:44px;max-width:100%;color:#fff;text-decoration:none;font-family:Archivo,system-ui,sans-serif;font-size:15px;font-weight:600;line-height:1.4}
-body footer .footer-instagram svg{display:block;width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
-body footer .footer-instagram .instagram-dot{fill:currentColor;stroke:none}
+body footer .footer-instagram svg{display:block;width:26px;height:26px;flex:none;fill:none;stroke:none}
 body footer .footer-instagram:hover{color:#FFC629;text-decoration:none}
 body footer .footer-instagram:focus-visible{outline:2px solid #FFC629;outline-offset:5px;border-radius:3px}
 body footer .instagram-arrow{font-size:17px;color:#FFC629}
