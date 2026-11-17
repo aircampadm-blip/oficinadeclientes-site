@@ -71,7 +71,7 @@ footer{background:var(--navy);color:#fff;padding:48px 0 20px}.footer-grid{displa
 .projects .project:active{transform:scale(.98);box-shadow:0 3px 10px #0f2a3d33}.projects .project:active .project-open{background:var(--yellow);color:var(--navy);transform:scale(.93)}
 @media(max-width:800px){.projects{gap:28px}.projects .project-shot{aspect-ratio:1.7}}
 @media(prefers-reduced-motion:reduce){.projects .project,.projects .project-shot img,.project-open{transition:none}.projects .project:hover,.projects .project:active,.projects .project:hover img,.projects .project:hover .project-open{transform:none}}
-.projects .project:active{transform:scale(.985);box-shadow:0 3px 12px -5px #0f2a3d55}.projects .project:active .project-open{background:var(--yellow);color:var(--navy)}@media(prefers-reduced-motion:reduce){.projects .project:active{transform:none}}</style>
+.projects .project:active{transform:scale(.985);box-shadow:0 3px 12px -5px #0f2a3d55}.projects .project:active .project-open{background:var(--yellow);color:var(--navy)}@media(prefers-reduced-motion:reduce){.projects .project:active{transform:none}}.estimate-bar{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:40;width:min(760px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 24px;border-radius:18px;background:var(--navy);color:#fff;box-shadow:0 9px 32px #0f2a3d55;border:1px solid #36556b}.estimate-bar span{display:block;font-size:.75rem;color:#bed0d9;line-height:1.3}.estimate-bar strong{display:block;font-stretch:68%;font-weight:800;font-size:1.7rem;line-height:1.2;color:var(--yellow);margin-top:3px}.estimate-bar a{font-size:.86rem;font-weight:700;text-underline-offset:4px;white-space:nowrap}#simulador{padding-bottom:140px}#simulador input,#simulador select{scroll-margin-bottom:130px}#estimate-details{scroll-margin-top:120px;scroll-margin-bottom:130px}@media(max-width:480px){.estimate-bar{gap:10px;padding:13px 15px;border-radius:16px}.estimate-bar span{font-size:.65rem}.estimate-bar strong{font-size:1.5rem}.estimate-bar a{font-size:.76rem}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -172,8 +172,9 @@ footer{background:var(--navy);color:#fff;padding:48px 0 20px}.footer-grid{displa
 <label class="field full" id="special-field"><span class="checkline"><input id="special" name="special" type="checkbox"><span>Preciso de integração, sistema, pagamento ou outra função especial.</span></span></label>
 </div>
 <label class="checkline"><input id="profile" name="profile" type="checkbox"><span>Incluir criação ou organização do Perfil da Empresa no Google.<br><small class="muted">A partir de R$ 200 junto com um site ou R$ 299 avulso. Sujeito à elegibilidade.</small></span></label>
+<label class="checkline" id="support-field"><input id="support" name="support" type="checkbox"><span>Incluir atualizações simples no site por R$ 99/mês.<br><small class="muted">Troca de fotos, ajustes em textos, serviços e contatos. Até uma hora por mês, sem acúmulo. Não inclui gestão de anúncios nem produção de artigos.</small></span></label>
 </fieldset>
-<fieldset><legend>3. Divulgação e continuidade</legend><div class="form-grid">
+<fieldset><legend>3. Divulgação</legend><div class="form-grid">
 <label class="field full">Google Ads<select id="ads" name="ads"><option value="none">Decidir depois</option><option value="basic">Básico: campanhas e medição das ações no site</option><option value="advanced">Avançado: também acompanhar resultados comerciais</option></select></label>
 <div id="ads-fields" class="full" hidden><div class="form-grid">
 <label class="field">Frentes de divulgação<input id="fronts" name="fronts" type="number" min="1" max="100" value="1" inputmode="numeric"><small>Ofertas que precisam de estratégias próprias; não é uma cobrança por serviço listado.</small></label>
@@ -182,11 +183,11 @@ footer{background:var(--navy);color:#fff;padding:48px 0 20px}.footer-grid{displa
 </div></div>
 <label class="field full">SEO: conteúdo e melhorias para busca orgânica<select id="seo" name="seo"><option value="none">Decidir depois</option><option value="essential">Essencial · a partir de R$ 599/mês</option><option value="expanded">Ampliado · a partir de R$ 899/mês</option><option value="complex">Mais elaborado · a partir de R$ 1.499/mês</option></select><small>Em landing page ou site existente, a estrutura precisa de avaliação antes de confirmar o serviço.</small></label>
 </div>
-<label class="checkline"><input id="support" name="support" type="checkbox"><span>Incluir atualizações simples por R$ 99/mês.<br><small class="muted">Até uma hora por mês, sem acúmulo.</small></span></label>
+
 </fieldset>
 <p class="helper">Não sabe qual formato escolher? <a href="#contato">Converse com nossa equipe</a>. As informações desta simulação só são encaminhadas quando você escolhe enviar pelo WhatsApp.</p>
 </form>
-<aside class="summary" aria-label="Resumo da simulação"><span class="eyebrow">Estimativa do seu projeto</span><h3>Sua estrutura, item por item.</h3><div id="estimate-live" aria-live="polite" aria-atomic="true"><ul class="summary-lines" id="summary-lines"></ul><dl class="summary-totals"><div><dt>Criação e configuração</dt><dd id="initial-total">R$ 499</dd></div><div><dt>Mensalidade da Oficina</dt><dd id="monthly-total">R$ 29</dd></div></dl></div><p class="helper" id="estimate-note">Valor de referência. A proposta final depende da avaliação do escopo.</p><p class="warning" id="estimate-warning" hidden></p><p class="helper" id="budget-summary">Verba de anúncios à parte, quando contratada.</p><a id="send-estimate" class="btn yellow" href="#contato">Enviar simulação pelo WhatsApp <span aria-hidden="true">↗</span></a><noscript><p class="warning">Ative o JavaScript para calcular a estimativa. Você também pode solicitar uma proposta pelo contato no fim da página.</p></noscript></aside>
+<aside id="estimate-details" tabindex="-1" class="summary" aria-label="Resumo da simulação"><span class="eyebrow">Estimativa do seu projeto</span><h3>Sua estrutura, item por item.</h3><div id="estimate-live" aria-live="polite" aria-atomic="true"><ul class="summary-lines" id="summary-lines"></ul><dl class="summary-totals"><div><dt>Criação e configuração</dt><dd id="initial-total">R$ 499</dd></div><div><dt>Mensalidade da Oficina</dt><dd id="monthly-total">R$ 29</dd></div></dl></div><p class="helper" id="estimate-note">Valor de referência. A proposta final depende da avaliação do escopo.</p><p class="warning" id="estimate-warning" hidden></p><p class="helper" id="budget-summary">Verba de anúncios à parte, quando contratada.</p><a id="send-estimate" class="btn yellow" href="#contato">Enviar simulação pelo WhatsApp <span aria-hidden="true">↗</span></a><noscript><p class="warning">Ative o JavaScript para calcular a estimativa. Você também pode solicitar uma proposta pelo contato no fim da página.</p></noscript></aside>
 </div>
 </div>
 </section>
@@ -231,6 +232,7 @@ footer{background:var(--navy);color:#fff;padding:48px 0 20px}.footer-grid{displa
 <div class="footer-contact"><h3>Contato</h3><ul><li><a href="https://wa.me/5519995942304" data-wa="Olá! Quero conhecer as soluções da Oficina de Clientes." target="_blank" rel="noopener noreferrer">WhatsApp (19) 99594-2304</a></li><li>Atendimento à distância</li><li><a href="#duvidas">Dúvidas frequentes</a></li></ul></div>
 </div><div class="footer-bottom"><span>© 2026 Oficina de Clientes</span><span><a href="#privacy-dialog" id="privacy-open">Privacidade desta página</a> · <a href="/">Site atual</a></span></div></div></footer>
 <dialog class="privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-title"><h2 id="privacy-title">Privacidade</h2><p>O simulador calcula os valores no seu navegador e não grava suas escolhas em uma base de dados. Ao clicar para enviar a simulação, as opções são incluídas em uma mensagem no WhatsApp; você escolhe se deseja enviá-la.</p><p>Os links para projetos e para o WhatsApp abrem serviços externos, sujeitos às políticas de privacidade desses serviços. Não há ferramenta de Analytics ou anúncio instalada nesta prévia.</p><button type="button" class="btn" id="privacy-close">Fechar</button></dialog>
+<div class="estimate-bar" id="estimate-bar" hidden aria-label="Valores da simulação"><div><span>Pagamento único</span><strong id="bar-initial">R$ 499</strong></div><div><span>Mensal, sem anúncios</span><strong id="bar-monthly">R$ 29</strong></div><a href="#estimate-details" id="bar-details">Ver detalhes</a></div>
 <script src="/assets/config.js"></script>
 <script>
 "use strict";
@@ -266,7 +268,7 @@ function estimateProject(v) {
     add("SEO "+names[idx]+(seoConditional?" · sujeito à avaliação do site":""),0,[599,899,1499][idx]);
     if(seoConditional)needsReview=true;
   }
-  if(v.support&&hasDestination)add("Atualizações simples · até 1 hora/mês",0,99);
+  if(v.support&&hasDestination)add("Atualizações simples no site · até 1 hora/mês",0,99);
   const noSelection=lines.length===0;
   return {lines,initial,monthly,newSite,needsReview,adsBlocked,seoBlocked:seoRequested&&!hasDestination,seoConditional,noSelection,siteLevel,adsLevel};
 }
@@ -287,6 +289,7 @@ var list=q("summary-lines");list.replaceChildren();
 r.lines.forEach(function(line){var li=document.createElement("li");li.appendChild(document.createTextNode(line.label));var detail=document.createElement("span");var parts=[];if(line.once)parts.push(money(line.once)+" uma vez");if(line.recurring)parts.push(money(line.recurring)+"/mês");detail.textContent=parts.join(" + ");li.appendChild(detail);list.appendChild(li);});
 if(r.noSelection){var li=document.createElement("li");li.textContent="Escolha um site, perfil ou serviço de divulgação para montar sua estimativa.";list.appendChild(li);}
 q("initial-total").textContent=money(r.initial);q("monthly-total").textContent=money(r.monthly);
+q("bar-initial").textContent=money(r.initial);q("bar-monthly").textContent=money(r.monthly);q("support-field").hidden=v.site==="none";q("support").disabled=v.site==="none";
 var notes=[];
 if(r.adsBlocked)notes.push("Para estimar Google Ads, selecione um site novo ou informe que já tem uma página.");
 if(r.seoBlocked)notes.push("Para estimar SEO, precisamos avaliar ou preparar uma estrutura de site.");
@@ -323,6 +326,11 @@ q("privacy-open").addEventListener("click",function(e){e.preventDefault();if(typ
 q("privacy-close").addEventListener("click",function(){if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");});
 dialog.addEventListener("click",function(e){if(e.target===dialog){var box=dialog.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close();}});
 render();
+var simSection=q("simulador"),bar=q("estimate-bar");
+function syncBar(){var rect=simSection.getBoundingClientRect();bar.hidden=!(rect.top<window.innerHeight-150&&rect.bottom>160);}
+var barFrame=0;function queueBar(){if(barFrame)return;barFrame=requestAnimationFrame(function(){barFrame=0;syncBar();});}
+window.addEventListener("scroll",queueBar,{passive:true});window.addEventListener("resize",queueBar);syncBar();
+q("bar-details").addEventListener("click",function(){q("estimate-details").focus({preventScroll:true});});
 })();
 </script>
 </body>
