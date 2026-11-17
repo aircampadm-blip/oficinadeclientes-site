@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   instagram:
-    if: github.event_name == 'workflow_dispatch' || (github.event.head_commit.message == 'Publicar posts 05 a 09 Oficina 20261117' && github.run_attempt == 1)
+    if: github.event_name == 'workflow_dispatch' || (github.event.head_commit.message == 'Publicar lote automatico 10 a 12 Oficina 20261117' && github.run_attempt == 1)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -76,6 +76,16 @@ jobs:
                   if any(m.get('caption') == caption for m in recent.get('data', [])):
                       print('Já publicado; ignorando:', image)
                       return
+              for _ in range(30):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(image, method='HEAD'), timeout=10) as response:
+                          if response.status == 200 and response.headers.get_content_type() == 'image/jpeg':
+                              break
+                  except Exception:
+                      pass
+                  time.sleep(5)
+              else:
+                  raise SystemExit('Imagem indisponível na hospedagem')
               container = api(account + '/media', {'image_url': image, 'caption': caption}, True)['id']
               for _ in range(20):
                   state = api(container, {'fields':'status_code'}).get('status_code')
@@ -87,9 +97,12 @@ jobs:
               else:
                   raise SystemExit('Tempo de processamento excedido')
               media = api(account + '/media_publish', {'creation_id': container}, True)['id']
-              print('Publicação criada. ID:', media)
+              verified = api(media, {'fields':'id,permalink,caption'})
+              if verified.get('caption') != caption:
+                  raise SystemExit('Publicação criada, mas legenda não corresponde; conferir manualmente')
+              print('Publicação verificada:', verified.get('permalink'), 'ID:', media)
           if os.environ['EVENTO'] == 'push':
-              posts = [["05-landing-page.jpg","Uma landing page tem um objetivo: transformar o interesse de quem visita em uma oportunidade de contato. Com uma mensagem clara e um caminho simples até o WhatsApp, sua empresa pode aproveitar melhor cada visita.\n\n#OficinaDeClientes #LandingPage #MarketingDigital #CaptaçãoDeClientes"],["06-google-ads.jpg","Apareça quando alguém estiver procurando pelo seu serviço. Com Google Ads, sua empresa pode alcançar pessoas com intenção de contratar e acompanhar os resultados de cada campanha.\n\n#OficinaDeClientes #GoogleAds #TráfegoPago #MarketingDigital"],["07-meta-ads.jpg","Facebook e Instagram podem ajudar sua empresa a alcançar novos públicos, apresentar seus serviços e gerar oportunidades de negócio. Na Oficina de Clientes, estratégia e criatividade caminham juntas.\n\n#OficinaDeClientes #MetaAds #InstagramAds #FacebookAds #MarketingDigital"],["08-seo.jpg","Ser encontrado no Google também faz parte de uma estratégia de crescimento. SEO ajuda a construir presença digital, melhorar a visibilidade e conquistar oportunidades de forma orgânica ao longo do tempo.\n\n#OficinaDeClientes #SEO #Google #PresençaDigital"],["09-captacao-previsivel.jpg","Seu negócio não precisa depender apenas de indicações. Site, tráfego pago e presença digital podem trabalhar juntos para construir uma captação de clientes mais previsível e consistente.\n\n#OficinaDeClientes #CaptaçãoDeClientes #MarketingDigital #Empreendedorismo"]]
+              posts = [["10-google-perfil-empresa.jpg","Quando alguém procura um serviço no Google, seu perfil pode ser o primeiro contato com a sua empresa. 📍\n\nMantenha seus horários, serviços, fotos e formas de contato atualizados. Incentive avaliações genuínas de clientes e responda às dúvidas que chegam.\n\nQuer fortalecer sua presença local? A Oficina de Clientes pode ajudar. Conheça nossas soluções no link da bio.\n\n#OficinaDeClientes #GoogleMeuNegocio #PerfilDaEmpresa #MarketingLocal #PresencaDigital"],["11-whatsapp-atendimento.jpg","Atrair visitantes é só o começo. O próximo passo é facilitar a conversa com quem está interessado no seu serviço. 💬\n\nUm botão de WhatsApp visível, uma mensagem inicial clara e um atendimento organizado ajudam a reduzir obstáculos entre o clique e o orçamento.\n\nTransforme sua presença digital em oportunidades de contato. Saiba mais no link da bio.\n\n#OficinaDeClientes #WhatsAppBusiness #AtendimentoAoCliente #MarketingDigital #CaptacaoDeClientes"],["12-resultados-marketing.jpg","Marketing não é só publicar ou anunciar. É entender o que funciona e melhorar a cada etapa. 📊\n\nAcompanhe os contatos recebidos, o custo por oportunidade e quantos orçamentos se tornam vendas. Esses indicadores ajudam a tomar decisões mais conscientes sobre o investimento.\n\nNa Oficina de Clientes, estratégia e acompanhamento caminham juntos. Conheça nossas soluções pelo link da bio.\n\n#OficinaDeClientes #MarketingDeResultados #GestaoDeTrafego #MarketingDigital #Empreendedorismo"]]
               for filename, caption in posts:
                   publish('https://www.oficinadeclientes.com.br/midia/instagram/' + filename, caption)
           else:
