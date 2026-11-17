@@ -1,0 +1,117 @@
+name: Instagram - Carrossel Oficina
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/instagram-carrossel.yml']
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "Testar conexão ou publicar"
+        type: choice
+        options:
+          - testar
+          - publicar
+        default: testar
+      imagem:
+        description: "URLs JPEG da Oficina separadas por vírgula"
+        type: string
+        required: false
+      legenda:
+        description: "Legenda da publicação"
+        type: string
+        required: false
+permissions: {}
+concurrency:
+  group: instagram-oficina
+  cancel-in-progress: false
+jobs:
+  instagram:
+    if: github.event_name == 'workflow_dispatch' || (github.event.head_commit.message == 'Publicar carrossel educativo Oficina 20261117' && github.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      MODO: ${{ github.event_name == 'push' && 'publicar' || inputs.modo }}
+      IMAGEM: ${{ inputs.imagem }}
+      LEGENDA: ${{ inputs.legenda }}
+      EVENTO: ${{ github.event_name }}
+    steps:
+      - name: Consultar ou publicar no Instagram
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, time, urllib.request, urllib.parse, urllib.error
+          token = os.environ.get('META_ACCESS_TOKEN')
+          if not token:
+              raise SystemExit('Segredo META_ACCESS_TOKEN ausente')
+          base = 'https://graph.facebook.com/v27.0/'
+          account = '17841475352672752'
+          def api(path, params, post=False):
+              data = urllib.parse.urlencode(params).encode()
+              url = base + path
+              req = urllib.request.Request(url if post else url + '?' + data.decode(), data=data if post else None, headers={'Authorization': 'Bearer ' + token}, method='POST' if post else 'GET')
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      result = json.load(r)
+              except urllib.error.HTTPError as e:
+                  try:
+                      err = json.load(e).get('error', {})
+                  except Exception:
+                      err = {}
+                  raise SystemExit(f"Meta recusou a solicitação: HTTP {e.code}; código {err.get('code')}; subcódigo {err.get('error_subcode')}")
+              return result
+          profile = api(account, {'fields': 'id,username,media_count'})
+          if profile.get('username') != 'oficinadeclientes':
+              raise SystemExit('Conta inesperada; operação interrompida')
+          print('Conta verificada: @oficinadeclientes; publicações:', profile.get('media_count'))
+          if os.environ['MODO'] == 'testar':
+              print('Teste concluído. Nenhuma publicação criada.')
+              raise SystemExit(0)
+          def wait_ready(container):
+              for _ in range(30):
+                  status = api(container, {'fields':'status_code'}).get('status_code')
+                  if status == 'FINISHED':
+                      return
+                  if status in ('ERROR','EXPIRED','PUBLISHED'):
+                      raise SystemExit('Contêiner: ' + status)
+                  time.sleep(5)
+              raise SystemExit('Tempo de processamento excedido')
+          if os.environ['EVENTO'] == 'push':
+              images = ['https://www.oficinadeclientes.com.br/midia/instagram/carrossel-site-%02d.jpg' % i for i in range(1,6)]
+              caption = "Seu site facilita ou dificulta a chegada de novos clientes? 📱\n\nNeste carrossel, destacamos três pontos para revisar: velocidade, facilidade de contato e clareza da mensagem.\n\nAbra seu site pelo celular e faça esse teste hoje. Salve o carrossel para consultar depois.\n\nQuer estruturar melhor sua presença digital? Conheça a Oficina de Clientes pelo link da bio.\n\n#OficinaDeClientes #CriacaoDeSites #MarketingDigital #CaptacaoDeClientes #PresencaDigital"
+          else:
+              images = [i.strip() for i in os.environ['IMAGEM'].split(',') if i.strip()]
+              caption = os.environ['LEGENDA']
+          if not 2 <= len(images) <= 10 or not caption.strip() or len(set(images)) != len(images):
+              raise SystemExit('Informe 2 a 10 URLs distintas e uma legenda.')
+          recent = api(account + '/media', {'fields':'caption', 'limit':50})
+          if any(m.get('caption') == caption for m in recent.get('data', [])):
+              print('Carrossel já publicado; ignorando.')
+              raise SystemExit(0)
+          for image in images:
+              u = urllib.parse.urlparse(image)
+              if u.scheme != 'https' or u.netloc != 'www.oficinadeclientes.com.br' or not u.path.startswith('/midia/instagram/'):
+                  raise SystemExit('URL não autorizada')
+              for _ in range(30):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(image, headers={'User-Agent':'Mozilla/5.0','Accept':'image/jpeg'}), timeout=15) as response:
+                          if response.status == 200 and response.read(3) == bytes.fromhex('ffd8ff'):
+                              break
+                  except Exception:
+                      pass
+                  time.sleep(5)
+              else:
+                  raise SystemExit('Imagem indisponível na hospedagem: ' + image)
+          children = []
+          for image in images:
+              child = api(account + '/media', {'image_url':image,'is_carousel_item':'true'}, True)['id']
+              wait_ready(child)
+              children.append(child)
+          parent = api(account + '/media', {'media_type':'CAROUSEL','children':','.join(children),'caption':caption}, True)['id']
+          wait_ready(parent)
+          media = api(account + '/media_publish', {'creation_id':parent}, True)['id']
+          verified = api(media, {'fields':'id,permalink,caption,media_type,children.limit(10){id}'})
+          if verified.get('caption') != caption or verified.get('media_type') != 'CAROUSEL_ALBUM' or len(verified.get('children',{}).get('data',[])) != len(images):
+              raise SystemExit('Publicado, mas verificação incompleta; conferir manualmente.')
+          print('Carrossel verificado:', verified.get('permalink'), 'Slides:', len(images))
+          PY
