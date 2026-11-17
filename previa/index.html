@@ -60,7 +60,7 @@ footer{background:var(--navy);color:#fff;padding:48px 0 20px}.footer-grid{displa
 @media(prefers-reduced-motion:reduce){.blink-cursor{animation:none}}
 
 .site-solution{overflow:hidden}.solution-grid{display:grid;grid-template-columns:1.1fr 1fr;column-gap:60px;align-items:center}.solution-intro{grid-column:1;grid-row:1}.solution-intro h2{max-width:23ch}.solution-intro>p{margin-top:24px;color:#c4d2da;line-height:1.65}.solution-devices{grid-column:2;grid-row:1/3;position:relative;padding:25px 30px 65px 10px;min-width:0}.solution-screen{overflow:hidden;border:9px solid #091823;border-radius:15px 15px 3px 3px;background:#091823;box-shadow:0 20px 45px #0004}.solution-screen img{width:100%;aspect-ratio:1.46;object-fit:cover;object-position:top}.solution-base{height:14px;width:109%;margin-left:-4.5%;background:linear-gradient(#d8dee1,#7f909a);border-radius:2px 2px 50% 50%}.solution-phone{position:absolute;right:0;bottom:18px;width:28%;border:6px solid #091823;border-radius:23px;overflow:hidden;background:#091823;box-shadow:0 15px 25px #0006}.solution-phone img{width:100%;aspect-ratio:.49;object-fit:cover;object-position:top}.solution-benefits{grid-column:1;grid-row:2;margin-top:28px}.solution-lead{font-weight:700;color:var(--yellow)}.solution-benefits ul{display:grid;gap:22px;margin:25px 0 30px}.solution-benefits li{display:flex;align-items:flex-start;gap:15px}.solution-icon{color:var(--yellow);border:1px solid #456073;width:35px;height:35px;display:grid;place-items:center;flex-shrink:0;border-radius:9px;font-size:1.3rem}.solution-benefits h3{font-size:1.4rem;line-height:1.15}.solution-benefits li p{color:#c4d2da;margin-top:8px;font-size:.9rem;line-height:1.6}@media(max-width:800px){.solution-grid{grid-template-columns:1fr;gap:0}.solution-intro,.solution-devices,.solution-benefits{grid-column:1;grid-row:auto}.solution-devices{width:min(560px,100%);margin:25px auto 0;padding-bottom:60px}.solution-benefits{margin-top:15px}.solution-intro h2{max-width:25ch}}@media(max-width:480px){.solution-devices{padding-left:0;padding-right:25px}.solution-screen{border-width:6px}.solution-phone{border-width:4px;border-radius:16px;width:29%}.solution-benefits .btn{width:100%}}
-</style>
+.rhythm-top #rhythm-title{font-size:clamp(2.4rem,3.8vw,3.6rem);max-width:20ch}.hero .offer-title{font-size:clamp(2.65rem,5.8vw,5.35rem);max-width:12.8ch}@media(max-width:1050px){.hero .offer-title{font-size:4.4rem}}@media(max-width:800px){.hero .offer-title{font-size:clamp(3.1rem,8vw,4.8rem);max-width:18ch}}@media(max-width:480px){.rhythm-top #rhythm-title{font-size:2.7rem}.hero .offer-title{font-size:3.05rem;max-width:15ch}}</style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -73,10 +73,15 @@ footer{background:var(--navy);color:#fff;padding:48px 0 20px}.footer-grid{displa
 </div>
 </header>
 <main id="conteudo">
-<section class="hero" id="inicio">
+<section class="white" id="inicio" aria-labelledby="rhythm-title">
+<div class="wrap">
+<div class="rhythm-top"><div><span class="eyebrow">Sites para profissionais e empresas de serviços</span><h1 id="rhythm-title">Cansado de não saber quando o próximo cliente vai chegar?</h1><p>Quem presta serviços conhece esse ritmo. Uma semana com a agenda cheia, outra esperando o próximo contato. Trabalhar bem é essencial, mas sua empresa também precisa ser encontrada por quem procura o que você faz.</p></div>
+<figure class="rhythm-photo rhythm-salon" aria-label="Profissional em um salão vazio, com horários disponíveis na agenda"><img src="/previa/assets/salao-agenda.webp" width="1536" height="1024" fetchpriority="high" alt="Profissional conferindo o celular ao lado de uma cadeira vazia em seu salão de beleza"><div class="quiet-agenda" aria-label="Agenda ilustrativa com horários livres"><div class="quiet-agenda-head"><span aria-hidden="true">▦</span><strong>Sua agenda</strong><small>Hoje</small></div><div class="quiet-slot"><time>09:00</time><span>Horário disponível</span></div><div class="quiet-slot"><time>11:00</time><span>Horário disponível</span></div><div class="quiet-slot"><time>14:00</time><span>Horário disponível</span></div></div></figure></div>
+</div></section>
+<section class="hero" id="apresentacao">
 <div class="wrap hero-grid">
 <div><span class="eyebrow">Sites para profissionais e empresas de serviços</span>
-<h1>Um site profissional para apresentar sua empresa e facilitar novos contatos.</h1>
+<h2 class="offer-title">Um site profissional para apresentar sua empresa e facilitar novos contatos.</h2>
 <p class="intro">Criamos sites e landing pages para profissionais liberais e empresas de serviços. Nossa equipe cuida dos textos, do visual e da publicação para apresentar seu negócio com clareza e facilitar o contato com seus clientes.</p>
 <div class="actions"><a class="btn yellow" href="#simulador">Quero meu site <span aria-hidden="true">↗</span></a><a class="btn outline" href="#projetos">Ver projetos e valores</a></div>
 </div>
@@ -91,11 +96,6 @@ footer{background:var(--navy);color:#fff;padding:48px 0 20px}.footer-grid{displa
 </figure>
 </div>
 </section>
-<section class="white" id="previsibilidade" aria-labelledby="rhythm-title">
-<div class="wrap">
-<div class="rhythm-top"><div><span class="eyebrow">Mais regularidade para o seu negócio</span><h2 id="rhythm-title">Cansado de não saber quando o próximo cliente vai chegar?</h2><p>Quem presta serviços conhece esse ritmo. Uma semana com a agenda cheia, outra esperando o próximo contato. Trabalhar bem é essencial, mas sua empresa também precisa ser encontrada por quem procura o que você faz.</p></div>
-<figure class="rhythm-photo rhythm-salon" aria-label="Profissional em um salão vazio, com horários disponíveis na agenda"><img src="/previa/assets/salao-agenda.webp" width="1536" height="1024" loading="lazy" alt="Profissional conferindo o celular ao lado de uma cadeira vazia em seu salão de beleza"><div class="quiet-agenda" aria-label="Agenda ilustrativa com horários livres"><div class="quiet-agenda-head"><span aria-hidden="true">▦</span><strong>Sua agenda</strong><small>Hoje</small></div><div class="quiet-slot"><time>09:00</time><span>Horário disponível</span></div><div class="quiet-slot"><time>11:00</time><span>Horário disponível</span></div><div class="quiet-slot"><time>14:00</time><span>Horário disponível</span></div></div></figure></div>
-</div></section>
 <section class="site-solution dark" id="seu-site" aria-labelledby="solution-title"><div class="wrap solution-grid">
 <div class="solution-intro"><h2 id="solution-title">Seu trabalho merece uma apresentação que ajude a conquistar clientes.</h2><p>Quando alguém recebe uma indicação ou procura pelos seus serviços, precisa entender o que você faz e por que escolher sua empresa. Um site profissional reúne essas respostas e facilita o próximo passo: conversar com você.</p></div>
 <div class="solution-devices" aria-label="Site real da AirCamp apresentado em computador e celular"><div class="solution-laptop"><div class="solution-screen"><img src="/previa/assets/aircamp-captura-real.webp" width="1348" height="926" loading="lazy" alt="Captura real da página inicial do site AirCamp no computador"></div><div class="solution-base"></div></div><div class="solution-phone"><img src="/assets/img/aircamp-site-celular.webp" width="390" height="844" loading="lazy" alt="Captura do site AirCamp no celular"></div></div>
