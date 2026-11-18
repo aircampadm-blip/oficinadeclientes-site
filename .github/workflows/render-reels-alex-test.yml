@@ -1,0 +1,64 @@
+name: Renderizar narracoes Alex (somente teste)
+on:
+  push:
+    branches: [reels-narracao-alex-20261118]
+    paths: ['.github/workflows/render-reels-alex-test.yml']
+permissions:
+  contents: write
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng ffmpeg
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install kokoro==0.9.4 soundfile
+      - name: Sintetizar seis narracoes
+        run: |
+          python - <<'PY'
+          from kokoro import KPipeline
+          import numpy as np, soundfile as sf, subprocess as sp
+          from pathlib import Path
+          p=KPipeline(lang_code='p',repo_id='hexgrad/Kokoro-82M',device='cpu')
+          scripts=[
+            ["Seu dia está cheio. E o mês que vem?", "Indicações ajudam, mas não são previsíveis.", "Crie novos caminhos para ser encontrada."],
+            ["Como um novo cliente encontra você?", "Ele busca, compara e procura confiança.", "Facilite o próximo passo: o contato."],
+            ["Três erros que afastam clientes do seu site.", "Texto confuso e contato escondido.", "Página lenta também custa oportunidades."],
+            ["Você não precisa esperar o próximo cliente.", "Alguém pode estar buscando seu serviço agora.", "Esteja presente quando a busca acontecer."],
+            ["O que uma landing page precisa ter?", "Uma oferta clara e uma ação principal.", "Prova de confiança e contato fácil."],
+            ["Presença digital que trabalha em conjunto.", "Seja encontrado. Apresente seu serviço.", "Transforme interesse em oportunidades de contato."]
+          ]
+          out=Path('reels-audio-teste');out.mkdir(exist_ok=True)
+          for i,lines in enumerate(scripts,1):
+              segments=[]
+              for j,line in enumerate(lines):
+                  a=np.concatenate([np.asarray(x.detach().cpu() if hasattr(x,'detach') else x) for _,_,x in p(line,voice='pm_alex',speed=1.04) if x is not None])
+                  temp=out/'temp.wav'; sf.write(temp,a,24000)
+                  if len(a)>24000*4.35:
+                      factor=len(a)/(24000*4.25)
+                      sp.run(['ffmpeg','-y','-loglevel','error','-i',str(temp),'-af',f'atempo={factor:.5f}',str(out/'fast.wav')],check=True)
+                      a,_=sf.read(out/'fast.wav')
+                  assert len(a)>6000 and len(a)<=24000*4.55, (i,j,len(a))
+                  start=7200; seg=np.zeros(120000);seg[start:start+len(a)]=a;segments.append(seg)
+                  print(i,j,len(a)/24000,flush=True)
+              sf.write(out/f'{i:02d}-alex.wav',np.concatenate(segments),24000)
+          for f in [out/'temp.wav',out/'fast.wav']:
+              if f.exists(): f.unlink()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seis-narracoes-alex
+          path: reels-audio-teste/*.wav
+      - name: Disponibilizar audio somente na branch de teste
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reels-audio-teste
+          git commit -m 'Gerar seis narracoes Alex sem publicar'
+          git push origin HEAD:reels-narracao-alex-20261118
