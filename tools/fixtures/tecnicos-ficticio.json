@@ -1,0 +1,40 @@
+{
+  "geradoEm": "2026-12-02T20:00:00Z",
+  "cidade": { "slug": "campinas", "nome": "Campinas" },
+  "tecnicos": [
+    {
+      "codigo": "4821", "slug": "marcos-4821", "primeiroNome": "Marcos", "fotoUrl": null,
+      "nota": 4.9, "avaliacoes": 23, "servicosFeitos": 62,
+      "servicos": ["geladeiras", "maquinas-de-lavar", "ar-condicionado"],
+      "regioes": ["Campinas", "Valinhos"],
+      "selos": { "verificado": true, "empresaVerificada": true },
+      "fotosTrabalho": [],
+      "opinioes": [
+        { "nome": "Fernanda", "estrelas": 5, "texto": "Pontual e explicou tudo. Recomendo!", "mes": "2026-11", "servico": "micro-ondas" },
+        { "nome": "Roberto", "estrelas": 5, "texto": "Resolveu o vazamento do split na primeira visita.", "mes": "2026-11", "servico": "ar-condicionado" }
+      ]
+    },
+    {
+      "codigo": "3310", "slug": "joao-paulo-3310", "primeiroNome": "João Paulo", "fotoUrl": null,
+      "nota": 4.8, "avaliacoes": 41, "servicosFeitos": 80,
+      "servicos": ["ar-condicionado", "camara-fria"],
+      "regioes": ["Campinas"],
+      "selos": { "verificado": true, "empresaVerificada": false },
+      "fotosTrabalho": [],
+      "opinioes": [
+        { "nome": "Ana", "estrelas": 5, "texto": "Instalou o split no mesmo dia, tudo limpo.", "mes": "2026-10", "servico": "ar-condicionado" }
+      ]
+    },
+    {
+      "codigo": "7702", "slug": "renata-7702", "primeiroNome": "Renata", "fotoUrl": null,
+      "nota": 5, "avaliacoes": 2, "servicosFeitos": 4,
+      "servicos": ["maquinas-de-lavar", "lava-e-seca"],
+      "regioes": ["Valinhos"],
+      "selos": { "verificado": true, "empresaVerificada": false },
+      "fotosTrabalho": [],
+      "opinioes": [
+        { "nome": "Carla", "estrelas": 5, "texto": "Resolveu o erro que outro técnico não achou.", "mes": "2026-11", "servico": "lava-e-seca" }
+      ]
+    }
+  ]
+}
