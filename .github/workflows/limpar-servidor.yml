@@ -1,0 +1,33 @@
+name: Limpar arquivos antigos do servidor
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/limpar-servidor.yml']
+
+concurrency:
+  group: publicar-hostgator
+  cancel-in-progress: false
+
+jobs:
+  limpar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Instalar lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Apagar arquivos que saíram da V12
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_SERVER" <<'L'
+          set ftp:ssl-force true
+          set ssl:verify-certificate no
+          set cmd:fail-exit no
+          rm -r cadastro
+          rm LEIA-ME.txt OG-VERIFICACAO.txt referencia-home.png indice-servicos.html parceiros/LEIA-ME.txt .ftp-deploy-sync-state.json
+          echo "--- raiz depois ---"
+          ls
+          bye
+          L
