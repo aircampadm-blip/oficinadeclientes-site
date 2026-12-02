@@ -13,6 +13,6 @@ jobs:
         with:
           node-version: 22
       - name: Gerador de /tecnicos/ (dados fictícios)
-        run: node --test tools/
+        run: node --test tools/gerar-tecnicos.test.mjs
       - name: Gerar páginas de exemplo a partir do JSON fictício
         run: node tools/gerar-tecnicos.mjs --arquivo tools/fixtures/tecnicos-ficticio.json --saida "$RUNNER_TEMP/previa"

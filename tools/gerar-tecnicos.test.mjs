@@ -1,4 +1,4 @@
-// Testes do gerador de /tecnicos/ (dados fictícios). Rodar: node --test tools/
+// Testes do gerador de /tecnicos/ (dados fictícios). Rodar: node --test tools/gerar-tecnicos.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, existsSync } from 'node:fs';
