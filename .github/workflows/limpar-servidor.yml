@@ -25,8 +25,7 @@ jobs:
           set ftp:ssl-force true
           set ssl:verify-certificate no
           set cmd:fail-exit no
-          rm -r cadastro
-          rm LEIA-ME.txt OG-VERIFICACAO.txt referencia-home.png indice-servicos.html parceiros/LEIA-ME.txt .ftp-deploy-sync-state.json
+          rm Oficina-Home-V11.zip
           echo "--- raiz depois ---"
           ls
           bye
