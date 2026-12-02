@@ -1,0 +1,18 @@
+name: Testes
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gerador de /tecnicos/ (dados fictícios)
+        run: node --test tools/gerar-tecnicos.test.mjs
+      - name: Gerar páginas de exemplo a partir do JSON fictício
+        run: node tools/gerar-tecnicos.mjs --arquivo tools/fixtures/tecnicos-ficticio.json --saida "$RUNNER_TEMP/previa"
