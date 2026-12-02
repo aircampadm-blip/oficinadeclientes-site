@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="robots" content="noindex,nofollow">
+ <meta name="theme-color" content="#10233A">
+ <link rel="icon" type="image/svg+xml" href="icon.svg">
+ <title>Oficina de Clientes | Demonstração</title>
+ <meta name="description" content="Explore a área do parceiro com oportunidades, serviços e carteira simulados. Demonstração da Oficina de Clientes.">
+ <link rel="canonical" href="https://oficinadeclientes.com.br/aplicativo/">
+ <meta property="og:type" content="website">
+ <meta property="og:locale" content="pt_BR">
+ <meta property="og:site_name" content="Oficina de Clientes">
+ <meta property="og:title" content="Oficina de Clientes | Demonstração">
+ <meta property="og:description" content="Veja como um parceiro encontra oportunidades, acompanha serviços e usa a carteira em um ambiente demonstrativo.">
+ <meta property="og:url" content="https://oficinadeclientes.com.br/aplicativo/">
+ <meta property="og:image" content="https://oficinadeclientes.com.br/aplicativo/assets/og-oficina-demo-compacta.png">
+ <meta property="og:image:type" content="image/png">
+ <meta property="og:image:width" content="640">
+ <meta property="og:image:height" content="336">
+ <meta property="og:image:alt" content="Demonstração da Oficina de Clientes">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+ <link rel="stylesheet" href="theme.css">
+ <link rel="stylesheet" href="styles.css?v=desktop-sidebar">
+ <script src="demo-data.js" defer></script>
+ <script src="app.js?v=desktop-sidebar" defer></script>
+</head>
+<body>
+ <a href="#main" class="skip">Ir para o conteúdo</a>
+ <header class="topbar"><div class="bar-inner">
+  <span class="brand"><strong>Oficina de Clientes</strong><small>Área do parceiro</small></span>
+  <span class="compact-brand" role="img" aria-label="Oficina de Clientes"></span>
+  <div class="header-actions" id="header-actions" hidden>
+   <button id="quick-wallet" class="quick-wallet" type="button" aria-label="Ver saldo e recarregar"><span>Saldo</span><strong id="balance">—</strong></button>
+   <button id="notifications" class="icon-button" type="button" aria-label="Notificações" aria-controls="panel-notifications"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg><span id="unread-count" class="unread-count" aria-hidden="true" hidden></span></button>
+  </div>
+ </div>
+   <nav class="top-nav" id="partner-nav" hidden aria-label="Navegação do parceiro">
+    <div class="desktop-nav-controls">
+     <span class="desktop-nav-logo" role="img" aria-label="Oficina de Clientes"></span>
+     <button type="button" id="partner-nav-toggle" class="icon-button" aria-controls="partner-nav-items" aria-expanded="true" aria-label="Recolher menu lateral"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/></svg></button>
+    </div>
+    <div class="nav-inner" id="partner-nav-items">
+    <button type="button" data-tab="offers" aria-current="page"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span class="horizontal-nav-label">Início</span><span class="desktop-nav-label">Oportunidades</span></button>
+    <button type="button" data-tab="statement"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg><span>Carteira</span></button>
+    <button type="button" data-tab="purchases"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /><path d="M3 6h18" /><path d="M16 10a4 4 0 0 1-8 0" /></svg><span class="horizontal-nav-label">Compras</span><span class="desktop-nav-label">Meus serviços</span></button>
+    <button type="button" id="sidebar-notifications" aria-controls="panel-notifications" aria-label="Notificações"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg><span>Notificações</span><span id="sidebar-unread-count" class="sidebar-unread-count" aria-hidden="true" hidden></span></button>
+    <button type="button" data-tab="profile"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></svg><span>Perfil</span></button>
+   </div></nav>
+ </header>
+ <main id="main" class="shell" tabindex="-1">
+  <div id="dashboard" hidden>
+   <p id="status" class="status" role="status"></p>
+   <p id="connection-status" class="status error" role="status" hidden>Sem conexão. Compras e contatos exigem acesso à internet.</p>
+   <section id="panel-offers" aria-labelledby="offers-title">
+    <div class="page-head"><div><h1 id="offers-title">Oportunidades</h1><span class="demo-kicker">Demonstração gratuita</span><p>Encontre contatos na sua área de atendimento.</p></div>
+     <button id="refresh" class="icon-button" type="button" aria-label="Atualizar oportunidades"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg></button>
+    </div>
+    <div class="panel filter-bar">
+     <button id="area-button" type="button" class="plain"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg><span id="area-label">Definir localização</span></button>
+     <button id="filter-button" type="button" class="secondary"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4" /><line x1="10" x2="3" y1="4" y2="4" /><line x1="21" x2="12" y1="12" y2="12" /><line x1="8" x2="3" y1="12" y2="12" /><line x1="21" x2="16" y1="20" y2="20" /><line x1="12" x2="3" y1="20" y2="20" /><line x1="14" x2="14" y1="2" y2="6" /><line x1="8" x2="8" y1="10" y2="14" /><line x1="16" x2="16" y1="18" y2="22" /></svg>Filtros<span id="filter-count" hidden></span></button>
+    </div>
+    <div class="section-head"><h2>Disponíveis agora</h2><span class="hint" id="offer-sort"></span></div>
+    <div id="offers-list" class="cards"></div>
+    <p class="compact-test-note hint" id="compact-test-note" hidden>Demonstração gratuita · dados e operações simulados</p>
+   </section>
+   <section id="panel-statement" aria-labelledby="wallet-title" hidden>
+    <div class="page-head"><div><h1 id="wallet-title">Carteira</h1><p>Acompanhe seus créditos e movimentações.</p></div></div>
+    <div class="wallet-hero"><span>Saldo disponível</span><strong id="wallet-balance">—</strong><button id="fund" class="secondary" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg> Recarregar créditos</button></div>
+    <div class="wallet-grid">
+     <section class="panel block"><h2>Recargas</h2><div id="topups-list"></div><button id="more-topups" class="secondary" type="button" hidden>Ver mais recargas</button></section>
+     <section class="panel block"><h2>Extrato</h2>
+      <form id="period-form" class="period"><label>De<input type="date" id="period-from"></label><label>Até<input type="date" id="period-to"></label><button type="submit" class="secondary">Filtrar</button></form>
+      <div id="statement-list"></div><button id="more-entries" class="secondary" type="button" hidden>Ver mais lançamentos</button>
+     </section>
+    </div>
+    <button id="return-offer" class="secondary" type="button" hidden>Voltar à oportunidade</button>
+   </section>
+   <section id="panel-purchases" aria-labelledby="purchases-title" hidden>
+    <div class="page-head"><div><h1 id="purchases-title"><span class="desktop-only">Minhas compras</span><span class="mobile-only">Meus serviços</span></h1><p>Consulte os contatos adquiridos por você.</p></div></div>
+    <div class="service-toolbar"><label class="search"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input type="search" id="purchase-search" aria-label="Pesquisar compras" placeholder="Buscar por serviço ou localização"></label>
+    <button class="secondary mobile-only" type="button" id="service-filters" aria-haspopup="dialog">Filtros</button></div>
+    <div id="purchases-list" class="cards"></div>
+    <button id="more-purchases" class="secondary" type="button" hidden>Ver compras anteriores</button>
+    <details id="archived-services" class="panel mobile-only">
+     <summary id="archived-summary">Arquivados (0)</summary>
+     <div class="cards" id="archived-list"></div>
+     <button id="more-archived" class="secondary" type="button" hidden>Ver mais arquivados</button>
+    </details>
+    <p class="compact-test-note hint" id="purchase-test-note" hidden>Demonstração gratuita · dados e operações simulados</p>
+   </section>
+   <section id="panel-profile" aria-labelledby="profile-title" hidden>
+    <div class="page-head"><div><h1 id="profile-title">Perfil</h1><p>Gerencie suas preferências neste aparelho.</p></div></div>
+    <div class="profile-grid">
+     <section class="panel block profile" aria-labelledby="profile-data-title">
+      <div class="card-data"><h2 id="profile-data-title">Dados cadastrais</h2><span class="badge" id="account-badge" hidden></span></div>
+      <dl class="profile-data" id="profile-data"></dl>
+     </section>
+     <section class="panel block profile" aria-labelledby="profile-area-title">
+      <h2 id="profile-area-title">Área de atendimento</h2><dl class="profile-data" id="profile-coverage"></dl>
+      <button class="secondary" id="profile-area" type="button">Editar localização, raio e equipamentos</button>
+      <p class="hint">As preferências ajustam os filtros neste aparelho. As especialidades e a cobertura do cadastro definem as ofertas elegíveis.</p>
+     </section>
+     <section class="panel block profile mobile-only" aria-labelledby="profile-equipment-title">
+      <h2 id="profile-equipment-title">Equipamentos atendidos</h2><dl class="profile-data" id="profile-equipment"></dl>
+      <button class="secondary" id="profile-equipment-filter" type="button">Editar equipamentos no filtro</button>
+     </section>
+     <section class="panel block profile" aria-labelledby="profile-doc-title">
+      <h2 id="profile-doc-title">Documentos e verificações</h2><dl class="profile-data" id="profile-verification"></dl>
+     </section>
+     <section class="panel block profile" aria-labelledby="notification-preference-title">
+      <h2 id="notification-preference-title">Preferências de notificações</h2>
+      <form id="notification-settings" class="stack">
+       <fieldset id="notification-settings-fields" disabled><legend>Exibir no aplicativo</legend>
+        <label><input type="checkbox" id="notify-offers"> Novas oportunidades</label>
+        <label><input type="checkbox" id="notify-wallet"> Compras e recargas</label>
+       </fieldset>
+       <button class="secondary" type="submit" disabled>Salvar preferências</button>
+       <p class="hint">Avisos da conta e sobre restituições ficam visíveis.</p><p class="status" id="settings-status" role="status"></p>
+      </form>
+     </section>
+     <section class="panel block profile" aria-labelledby="help-title">
+      <h2 id="help-title">Ajuda e suporte</h2>
+      <details><summary>Como atualizo meu cadastro?</summary><p>O perfil e seus documentos são fictícios nesta demonstração. Você pode ajustar a área, o raio e os equipamentos nos filtros.</p></details>
+      <details><summary>Por que não vejo uma oportunidade?</summary><p>Confira os equipamentos, o raio e a validade. A distribuição também considera a cobertura aprovada no cadastro.</p></details>
+      <details><summary>Onde acompanho minha recarga?</summary><p>O status do pagamento aparece em Recargas. Consulte o crédito no extrato da Carteira.</p></details>
+     </section>
+     <section class="panel block profile" aria-labelledby="security-title">
+      <h2 id="security-title">Privacidade e segurança</h2>
+      <p class="hint">A demonstração é gratuita. As interações ficam neste navegador. Reinicie para voltar à carteira e às oportunidades iniciais.</p>
+      <button class="secondary" id="reset-demo" type="button">Reiniciar demonstração</button>
+     </section>
+    </div>
+   </section>
+   <section id="panel-notifications" aria-labelledby="notification-title" hidden>
+    <div class="page-head"><div><h1 id="notification-title">Notificações</h1><p id="notification-summary">Veja novidades da sua conta neste aplicativo.</p></div></div>
+    <div class="notification-controls"><button class="secondary" id="read-all" type="button" disabled>Marcar todas como lidas</button><button class="plain" id="notification-preferences" type="button">Preferências</button></div>
+    <div id="notification-list" class="cards notification-list"></div>
+   </section>
+   <p class="compact-test-note hint" id="compact-global-note" hidden>Demonstração gratuita · dados e operações simulados</p>
+  </div>
+ </main>
+ <dialog id="filters" aria-labelledby="filter-title"><div class="dialog-body">
+  <div class="dialog-head"><h2 id="filter-title">Área e filtros</h2><form method="dialog"><button class="secondary" autofocus>Fechar</button></form></div>
+  <button class="secondary" id="geolocate" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12" /><line x1="19" x2="22" y1="12" y2="12" /><line x1="12" x2="12" y1="2" y2="5" /><line x1="12" x2="12" y1="19" y2="22" /><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="3" /></svg> Usar Centro como referência</button>
+  <p class="hint" id="geo-status" role="status"></p>
+  <label id="demo-centers" hidden>Local de referência<select id="center-select"><option value="">Selecionar área</option></select></label>
+  <details id="manual-area"><summary>Definir ponto manualmente</summary>
+   <form id="coordinate-form" class="stack"><div class="period"><label>Latitude<input id="latitude" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input id="longitude" type="number" step="any" min="-180" max="180" required></label></div><button type="submit" class="secondary">Usar este ponto</button></form>
+  </details>
+  <button class="plain" id="clear-location" type="button">Remover localização salva</button>
+  <label for="radius">Raio de atendimento</label>
+  <select id="radius"><option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option></select>
+  <fieldset id="equipment"><legend>Tipos de equipamento</legend></fieldset>
+  <p class="hint">Preferências salvas neste aparelho. Sem coordenadas da oferta, a distância fica indisponível.</p>
+ </div></dialog>
+ <dialog id="purchase-dialog" aria-labelledby="confirm-title"><form method="dialog" class="dialog-body">
+  <h2 id="confirm-title">Comprar contato exclusivo</h2><p id="confirm-copy"></p>
+  <div class="dialog-actions"><button class="secondary" value="cancel" autofocus>Cancelar</button><button id="confirm-buy" class="primary" value="confirm">Confirmar compra</button></div>
+ </form></dialog>
+ <dialog id="fund-dialog" aria-labelledby="fund-title"><div class="dialog-body">
+  <div class="dialog-head"><h2 id="fund-title">Recarregar créditos</h2><form method="dialog"><button class="secondary">Fechar</button></form></div>
+  <p id="fund-note" class="hint">Demonstração gratuita. Nenhum pagamento será efetuado.</p>
+  <form id="fund-form" class="stack">
+   <div class="suggestions" aria-label="Valores sugeridos">
+    <button type="button" class="secondary" data-amount="50">R$ 50</button><button type="button" class="secondary" data-amount="100">R$ 100</button>
+    <button type="button" class="secondary" data-amount="200">R$ 200</button><button type="button" class="secondary" data-amount="500">R$ 500</button>
+   </div>
+   <label>Valor em reais<input id="amount" type="number" min="1" max="1000000" step="0.01" inputmode="decimal" required></label>
+   <label>Forma de pagamento<select id="payment-method"><option value="PIX">Pix</option><option value="CARTAO">Cartão de crédito</option></select></label>
+   <button class="primary" type="submit">Criar recarga simulada</button><p id="fund-status" class="status" role="status"></p>
+  </form>
+ </div></dialog>
+ <dialog id="gallery" aria-labelledby="gallery-title"><div class="dialog-body">
+  <div class="dialog-head"><h2 id="gallery-title">Fotos do equipamento</h2><form method="dialog"><button class="secondary" autofocus>Fechar</button></form></div>
+  <div id="gallery-images"></div>
+ </div></dialog>
+ <dialog id="service-filter-dialog" aria-labelledby="service-filter-title"><div class="dialog-body">
+  <div class="dialog-head"><h2 id="service-filter-title">Filtros de serviços</h2><form method="dialog"><button class="secondary" autofocus>Fechar</button></form></div>
+  <fieldset id="service-equipment"><legend>Equipamentos</legend></fieldset>
+  <button class="plain" id="clear-service-filters" type="button">Limpar seleção</button>
+ </div></dialog>
+</body>
+</html>

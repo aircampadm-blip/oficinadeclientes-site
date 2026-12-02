@@ -27,6 +27,7 @@ jobs:
           security: loose
           local-dir: ./
           server-dir: ./
+          state-name: .ftp-deploy-sync-state-oficina-v12.json
           exclude: |
             **/.git*
             **/.git*/**

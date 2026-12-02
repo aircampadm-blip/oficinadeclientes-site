@@ -1,0 +1,26 @@
+:root {
+  --color-brand: #10233A;
+  --color-action: #2563B8;
+  --color-soft: #EAF2FF;
+  --color-bg: #F1F5F9;
+  --color-surface: #FFFFFF;
+  --color-border: #DCE4ED;
+  --color-text: #14283F;
+  --color-muted: #64748B;
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --color-error: #DC2626;
+  --color-inactive: #64748B;
+  --sidebar-width: 256px;
+  --sidebar-collapsed: 72px;
+  --header-height: 64px;
+  --content-margin: 24px;
+  --card-gap: 16px;
+  --card-radius: 12px;
+  --button-radius: 8px;
+  --field-height: 44px;
+  --text-title: 28px;
+  --text-section: 20px;
+  --text-body: 14px;
+  --text-small: 12px;
+}
