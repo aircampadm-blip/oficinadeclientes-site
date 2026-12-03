@@ -93,7 +93,8 @@ test('com ao menos 1 técnico, o link entra no rodapé das 13 páginas e da list
     assert.ok(f.includes(pg), pg);
     assert.equal(ler(p, pg).split(link).length, 2, pg);
   }
-  assert.ok(ler(p, 'index.html').includes('\r\n'), 'mantém CRLF');
+  const original = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(ler(p, 'index.html'), original.replace('Dúvidas frequentes</a>', 'Dúvidas frequentes</a>' + link), 'só acrescenta o link');
   assert.equal(comLinkTecnicos(ler(p, 'index.html'), 'campinas').split(link).length, 2, 'não duplica');
 });
 
