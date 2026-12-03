@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *' # de hora em hora: atualiza /tecnicos/ com avaliações novas
 
 concurrency:
   group: publicar-hostgator
@@ -15,6 +17,17 @@ jobs:
     steps:
       - name: Baixar o site
         uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Se o portal falhar, o site publica o resto e /tecnicos/ + sitemap.xml
+      # ficam fora do FTP: o servidor mantém a última versão boa (nada é apagado).
+      - name: Gerar /tecnicos/ a partir do portal
+        id: gerar
+        continue-on-error: true
+        run: node tools/gerar-tecnicos.mjs --permitir-vazio
 
       - name: Enviar arquivos alterados por FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -35,3 +48,5 @@ jobs:
             README.md
             docs/**
             tools/**
+            ${{ steps.gerar.outcome != 'success' && 'tecnicos/**' || '' }}
+            ${{ steps.gerar.outcome != 'success' && 'sitemap.xml' || '' }}
