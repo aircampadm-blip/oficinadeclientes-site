@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { gerar, validar, destaque, linkPedido } from './gerar-tecnicos.mjs';
+import { gerar, validar, destaque, linkPedido, PAGINAS_RODAPE, comLinkTecnicos } from './gerar-tecnicos.mjs';
 
 const base = () => JSON.parse(readFileSync(new URL('./fixtures/tecnicos-ficticio.json', import.meta.url), 'utf8'));
 const pasta = () => mkdtempSync(join(tmpdir(), 'tec-'));
@@ -80,6 +80,21 @@ test('contrato real: zero técnicos, cidade.nome null — gera "em breve" sem qu
   const sm = ler(p, 'sitemap.xml');
   assert.ok(!sm.includes('/tecnicos/'));
   assert.ok(sm.includes('oficinadeclientes.com.br/geladeiras/'));
+  // Lista vazia: link "Técnicos avaliados" escondido e páginas fixas não são tocadas.
+  assert.ok(!lista.includes('Técnicos avaliados</a>'));
+  for (const pg of PAGINAS_RODAPE) assert.equal(existsSync(join(p, pg)), false, pg);
+});
+
+test('com ao menos 1 técnico, o link entra no rodapé das 13 páginas e da lista, uma vez só', () => {
+  const p = pasta(); const f = gerar(base(), p);
+  const link = '<a href="/tecnicos/campinas/">Técnicos avaliados</a>';
+  assert.equal(PAGINAS_RODAPE.length, 13);
+  for (const pg of [...PAGINAS_RODAPE, 'tecnicos/campinas/index.html']) {
+    assert.ok(f.includes(pg), pg);
+    assert.equal(ler(p, pg).split(link).length, 2, pg);
+  }
+  assert.ok(ler(p, 'index.html').includes('\r\n'), 'mantém CRLF');
+  assert.equal(comLinkTecnicos(ler(p, 'index.html'), 'campinas').split(link).length, 2, 'não duplica');
 });
 
 test('contrato real: nota null sem avaliação e opinião com nulos', () => {

@@ -101,6 +101,19 @@ export function destaque(tecnicos) {
 }
 
 // Cabeçalho, rodapé e GTM vêm da página /entrar/, para não duplicar código do site.
+// Link "Técnicos avaliados" no rodapé: só entra quando a cidade tem ao menos 1 técnico (decisão do coordenador, 03/12).
+// Nas páginas fixas o link não está no repo; o gerador põe na cópia publicada.
+export const PAGINAS_RODAPE = ['index.html', 'entrar/index.html', 'parceiros/index.html', 'geladeiras/index.html', 'refrigeracao-comercial/index.html',
+  'camara-fria/index.html', 'maquinas-de-lavar/index.html', 'lava-e-seca/index.html', 'micro-ondas/index.html', 'adegas/index.html',
+  'bebedouros/index.html', 'ar-condicionado/index.html', 'climatizadores/index.html'];
+const MARCA_RODAPE = 'Dúvidas frequentes</a>';
+export function comLinkTecnicos(html, cidade) {
+  const link = `<a href="/tecnicos/${cidade}/">Técnicos avaliados</a>`;
+  if (html.includes(link)) return html;
+  if (html.split(MARCA_RODAPE).length !== 2) throw new Error('rodapé sem o marcador "' + MARCA_RODAPE + '"');
+  return html.replace(MARCA_RODAPE, MARCA_RODAPE + link);
+}
+
 function moldura() {
   const s = readFileSync(join(RAIZ, 'entrar/index.html'), 'utf8').replace(/\r\n/g, '\n');
   const corte = (a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('moldura: ' + a); return s.slice(i, j + b.length); };
@@ -221,9 +234,12 @@ export function gerar(d, saida, { permitirVazio = false, avisos = [] } = {}) {
   if (recebidos && !d.tecnicos.length) falha('todos os técnicos foram rejeitados: ' + avisos.join('; '));
   if (!d.tecnicos.length && !permitirVazio) falha('lista vazia (use --permitir-vazio para publicar "em breve")');
   const m = moldura();
+  const comTecnicos = d.tecnicos.length > 0;
+  if (comTecnicos) m.rodape = comLinkTecnicos(m.rodape, d.cidade.slug);
   const arquivos = new Map();
   arquivos.set(`tecnicos/${d.cidade.slug}/index.html`, paginaLista(m, d));
   for (const t of d.tecnicos) arquivos.set(`tecnicos/${d.cidade.slug}/${t.slug}/index.html`, paginaPerfil(m, d, t));
+  if (comTecnicos) for (const p of PAGINAS_RODAPE) arquivos.set(p, comLinkTecnicos(readFileSync(join(RAIZ, p), 'utf8'), d.cidade.slug));
   arquivos.set('sitemap.xml', sitemap(readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8'), d));
   // Só grava depois de tudo gerado: erro no meio não deixa pasta pela metade.
   rmSync(join(saida, 'tecnicos', d.cidade.slug), { recursive: true, force: true });
