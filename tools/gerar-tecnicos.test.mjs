@@ -50,11 +50,55 @@ test('campo fora da lista branca derruba a geração e nada é gravado', () => {
   assert.throws(() => validar(d), /campo não permitido/);
 });
 
-test('nome com sobrenome longo ou foto fora do portal são rejeitados', () => {
-  const d = base(); d.tecnicos[0].primeiroNome = 'Marcos da Silva Souza';
-  assert.throws(() => validar(d), /primeiro nome/);
-  const d2 = base(); d2.tecnicos[0].fotoUrl = 'https://exemplo.com/f.jpg';
-  assert.throws(() => validar(d2), /fora do portal/);
+test('técnico com nome longo ou foto fora do portal sai da geração, com aviso', () => {
+  for (const [campo, valor, erro] of [['primeiroNome', 'Marcos da Silva Souza', /primeiro nome/], ['fotoUrl', 'https://exemplo.com/f.jpg', /fora do portal/]]) {
+    const d = base(); d.tecnicos[0][campo] = valor; const avisos = [];
+    validar(d, avisos);
+    assert.equal(d.tecnicos.some(t => t.slug === 'marcos-4821'), false);
+    assert.equal(d.tecnicos.length, 2);
+    assert.match(avisos[0], erro);
+  }
+});
+
+test('todos os técnicos rejeitados derruba a geração (não troca perfis por "em breve")', () => {
+  const d = base(); d.tecnicos.forEach(t => { t.servicos = []; });
+  const p = pasta();
+  assert.throws(() => gerar(d, p, { permitirVazio: true }), /todos os técnicos foram rejeitados/);
+  assert.equal(existsSync(join(p, 'tecnicos')), false);
+});
+
+// Formato do endpoint real (PR #111 do portal) com os dados de hoje.
+test('contrato real: zero técnicos, cidade.nome null — gera "em breve" sem quebrar rodapé nem sitemap', () => {
+  const d = { geradoEm: '2026-12-03T07:00:00.000Z', cidade: { slug: 'campinas', nome: null }, tecnicos: [] };
+  const p = pasta(); gerar(d, p, { permitirVazio: true });
+  const lista = ler(p, 'tecnicos/campinas/index.html');
+  assert.match(lista, /Técnicos avaliados em Campinas/);
+  assert.match(lista, /Em breve/);
+  assert.match(lista, /content="noindex,follow"/);
+  assert.match(lista, /<footer class="oc-footer">/);
+  assert.match(lista, /GTM-TJB9ZRHP/);
+  const sm = ler(p, 'sitemap.xml');
+  assert.ok(!sm.includes('/tecnicos/'));
+  assert.ok(sm.includes('oficinadeclientes.com.br/geladeiras/'));
+});
+
+test('contrato real: nota null sem avaliação e opinião com nulos', () => {
+  const d = base();
+  Object.assign(d.tecnicos[2], { nota: null, avaliacoes: 0, opinioes: [] });
+  d.tecnicos[0].opinioes = [{ nome: null, estrelas: 4, texto: null, mes: '2026-12', servico: null }, { nome: 'J.', estrelas: 5, texto: 'Ótimo.', mes: '2026-12', servico: 'geladeiras' }];
+  const p = pasta(); gerar(d, p);
+  const renata = ler(p, 'tecnicos/campinas/renata-7702/index.html');
+  assert.match(renata, /Novo na Oficina/);
+  assert.match(renata, /Ainda sem avaliações publicadas/);
+  assert.doesNotMatch(renata, /NaN|null|undefined/);
+  const marcos = ler(p, 'tecnicos/campinas/marcos-4821/index.html');
+  assert.ok(marcos.includes('<b>Cliente</b>'));
+  assert.ok(!marcos.includes('<b>J.</b>'));
+  assert.doesNotMatch(marcos, /null|undefined/);
+  assert.doesNotMatch(ler(p, 'tecnicos/campinas/index.html'), /NaN|null|undefined/);
+  const n = { ...base().tecnicos[0], nota: null }; // nota null com avaliações é incoerente
+  const av = []; validar({ ...base(), tecnicos: [n] }, av);
+  assert.ok(av[0].includes('.nota'));
 });
 
 test('lista vazia aborta, a não ser com permitirVazio', () => {

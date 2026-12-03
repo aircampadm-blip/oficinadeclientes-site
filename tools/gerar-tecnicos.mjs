@@ -1,6 +1,7 @@
 // Gera /tecnicos/<cidade>/ e os perfis públicos a partir do endpoint do portal.
 // Uso: node tools/gerar-tecnicos.mjs [--url URL | --arquivo JSON] [--saida PASTA] [--permitir-vazio]
-// Falha (código 1) sem gravar nada se o JSON vier inválido, com campo fora da lista branca ou vazio.
+// Falha (código 1) sem gravar nada se o JSON vier inválido, com campo fora da lista branca, vazio sem
+// --permitir-vazio, ou se todos os técnicos recebidos forem rejeitados. Técnico com dado ruim sai com aviso.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,39 +37,52 @@ function soCampos(obj, lista, onde) {
 const texto = (v, onde, max = 400) => { if (typeof v !== 'string' || !v.trim() || v.length > max) falha(onde + ' inválido'); return v.trim(); };
 const foto = (v, onde) => { if (typeof v !== 'string' || !v.startsWith(PORTAL_FOTOS)) falha(onde + ' fora do portal'); return v; };
 
-export function validar(d) {
+// Campo fora da lista branca derruba tudo (privacidade). Dado ruim de UM técnico só tira esse técnico;
+// opinião ruim só tira a opinião. Nulos do contrato: cidade.nome (lista vazia), nota (sem avaliação aprovada),
+// opinião sem nome, texto ou serviço.
+export function validar(d, avisos = []) {
   soCampos(d, CAMPOS.raiz, 'raiz');
   soCampos(d.cidade, CAMPOS.cidade, 'cidade');
-  if (!/^[a-z0-9-]+$/.test(d.cidade.slug)) falha('cidade.slug');
-  texto(d.cidade.nome, 'cidade.nome', 80);
+  if (!/^[a-z0-9-]{2,60}$/.test(d.cidade.slug)) falha('cidade.slug');
+  // shortcut: nome vindo do slug perde acento ("sao-paulo" → "Sao Paulo"); só Campinas por enquanto.
+  d.cidade.nome = d.cidade.nome == null ? d.cidade.slug.split('-').map(p => p[0].toUpperCase() + p.slice(1)).join(' ') : texto(d.cidade.nome, 'cidade.nome', 80);
   if (!Array.isArray(d.tecnicos)) falha('tecnicos não é lista');
-  const vistos = new Set();
   for (const [i, t] of d.tecnicos.entries()) {
-    const o = `tecnicos[${i}]`;
-    soCampos(t, CAMPOS.tecnico, o);
-    if (!/^\d{4}$/.test(t.codigo)) falha(o + '.codigo');
-    if (!/^[a-z0-9-]+$/.test(t.slug) || vistos.has(t.slug)) falha(o + '.slug');
-    vistos.add(t.slug);
-    // Só o primeiro nome (aceita composto, como "João Paulo"); o portal já barra sobrenome.
-    if (!NOME.test(texto(t.primeiroNome, o + '.primeiroNome', 30))) falha(o + '.primeiroNome não é só o primeiro nome');
-    if (t.fotoUrl !== null && t.fotoUrl !== undefined) foto(t.fotoUrl, o + '.fotoUrl');
-    if (typeof t.nota !== 'number' || t.nota < 1 || t.nota > 5) falha(o + '.nota');
-    for (const k of ['avaliacoes', 'servicosFeitos']) if (!Number.isInteger(t[k]) || t[k] < 0) falha(o + '.' + k);
-    if (!Array.isArray(t.servicos) || !t.servicos.length || t.servicos.some(s => !SERVICOS[s])) falha(o + '.servicos');
-    if (!Array.isArray(t.regioes) || !t.regioes.length) falha(o + '.regioes');
-    t.regioes.forEach((r, j) => texto(r, `${o}.regioes[${j}]`, 60));
-    soCampos(t.selos, CAMPOS.selos, o + '.selos');
-    for (const f of t.fotosTrabalho || []) foto(f, o + '.fotosTrabalho');
-    for (const [j, op] of (t.opinioes || []).entries()) {
-      const oo = `${o}.opinioes[${j}]`;
-      soCampos(op, CAMPOS.opiniao, oo);
-      if (!NOME.test(texto(op.nome, oo + '.nome', 30))) falha(oo + '.nome não é só o primeiro nome');
-      if (!Number.isInteger(op.estrelas) || op.estrelas < 1 || op.estrelas > 5) falha(oo + '.estrelas');
-      texto(op.texto, oo + '.texto', 600);
-      if (!/^\d{4}-\d{2}$/.test(op.mes)) falha(oo + '.mes');
-      if (!SERVICOS[op.servico]) falha(oo + '.servico');
-    }
+    soCampos(t, CAMPOS.tecnico, `tecnicos[${i}]`);
+    soCampos(t.selos, CAMPOS.selos, `tecnicos[${i}].selos`);
+    if (t.opinioes != null && !Array.isArray(t.opinioes)) falha(`tecnicos[${i}].opinioes não é lista`);
+    for (const [j, op] of (t.opinioes || []).entries()) soCampos(op, CAMPOS.opiniao, `tecnicos[${i}].opinioes[${j}]`);
   }
+  const vistos = new Set();
+  d.tecnicos = d.tecnicos.filter((t, i) => {
+    const o = `tecnicos[${i}]`;
+    try {
+      if (!/^\d{4}$/.test(t.codigo)) falha(o + '.codigo');
+      if (!/^[a-z0-9-]+$/.test(t.slug) || vistos.has(t.slug)) falha(o + '.slug');
+      // Só o primeiro nome (aceita composto, como "João Paulo"); o portal já barra sobrenome.
+      if (!NOME.test(texto(t.primeiroNome, o + '.primeiroNome', 30))) falha(o + '.primeiroNome não é só o primeiro nome');
+      if (t.fotoUrl != null) foto(t.fotoUrl, o + '.fotoUrl');
+      for (const k of ['avaliacoes', 'servicosFeitos']) if (!Number.isInteger(t[k]) || t[k] < 0) falha(o + '.' + k);
+      if (t.nota === null ? t.avaliacoes > 0 : typeof t.nota !== 'number' || t.nota < 1 || t.nota > 5) falha(o + '.nota');
+      if (!Array.isArray(t.servicos) || !t.servicos.length || t.servicos.some(s => !SERVICOS[s])) falha(o + '.servicos');
+      if (!Array.isArray(t.regioes) || !t.regioes.length) falha(o + '.regioes');
+      t.regioes.forEach((r, j) => texto(r, `${o}.regioes[${j}]`, 60));
+      for (const f of t.fotosTrabalho || []) foto(f, o + '.fotosTrabalho');
+    } catch (e) { avisos.push(e.message + ' (técnico fora da geração)'); return false; }
+    vistos.add(t.slug);
+    t.opinioes = (t.opinioes || []).filter((op, j) => {
+      const oo = `${o}.opinioes[${j}]`;
+      try {
+        if (op.nome != null && !NOME.test(op.nome)) op.nome = null; // nome estranho vira "Cliente", não vaza nada
+        if (!Number.isInteger(op.estrelas) || op.estrelas < 1 || op.estrelas > 5) falha(oo + '.estrelas');
+        op.texto = op.texto == null || op.texto === '' ? null : texto(op.texto, oo + '.texto', 600);
+        if (!/^\d{4}-\d{2}$/.test(op.mes)) falha(oo + '.mes');
+        if (op.servico != null && !SERVICOS[op.servico]) falha(oo + '.servico');
+        return true;
+      } catch (e) { avisos.push(e.message + ' (opinião fora da geração)'); return false; }
+    });
+    return true;
+  });
   return d;
 }
 
@@ -76,6 +90,8 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const mes = m => `${MESES[+m.slice(5, 7) - 1]}/${m.slice(0, 4)}`;
 const nota = n => n.toFixed(1).replace('.', ',');
+// Sem avaliação aprovada a nota vem null: mostra "Novo na Oficina" no lugar das estrelas.
+const resumo = t => t.nota == null ? 'Novo na Oficina' : `★ ${nota(t.nota)} · ${t.avaliacoes} ${t.avaliacoes === 1 ? 'avaliação' : 'avaliações'}`;
 const estrelas = n => '★'.repeat(n) + '☆'.repeat(5 - n);
 export const indexavel = t => t.avaliacoes >= MIN_AVALIACOES;
 
@@ -146,9 +162,9 @@ export function paginaLista(m, d) {
   const usados = Object.keys(SERVICOS).filter(s => d.tecnicos.some(t => t.servicos.includes(s)));
   const ordem = [...d.tecnicos].sort((a, b) => (b.slug === top) - (a.slug === top) || b.nota - a.nota || b.avaliacoes - a.avaliacoes);
   const cards = ordem.map(t => `<a class="card${t.slug === top ? ' top' : ''}" href="/tecnicos/${cid.slug}/${t.slug}/" data-servicos="${t.servicos.join(' ')}">
-<div class="linha"><div class="av">${iniciais(t)}</div><div><div class="nome">${esc(t.primeiroNome)}</div><div class="nota">★ ${nota(t.nota)} <span>· ${t.avaliacoes} ${t.avaliacoes === 1 ? 'avaliação' : 'avaliações'} · ${esc(t.regioes[0])}</span></div></div>${t.slug === top ? '<span class="selo">MAIS BEM AVALIADO</span>' : ''}</div>
+<div class="linha"><div class="av">${iniciais(t)}</div><div><div class="nome">${esc(t.primeiroNome)}</div><div class="nota">${resumo(t)} <span>· ${esc(t.regioes[0])}</span></div></div>${t.slug === top ? '<span class="selo">MAIS BEM AVALIADO</span>' : ''}</div>
 <span class="servs">${nomesServ(t)}</span>
-${t.opinioes?.[0] ? `<span class="frase">"${esc(t.opinioes[0].texto)}"</span>` : ''}
+${t.opinioes.find(o => o.texto) ? `<span class="frase">"${esc(t.opinioes.find(o => o.texto).texto)}"</span>` : ''}
 <span class="ver">Ver perfil e pedir atendimento ›</span>
 </a>`).join('\n');
   const chips = usados.length > 1 ? `<div class="chips" role="group" aria-label="Filtrar por equipamento"><button type="button" aria-pressed="true" data-f="">Todos</button>${usados.map(s => `<button type="button" aria-pressed="false" data-f="${s}">${SERVICOS[s]}</button>`).join('')}</div>
@@ -172,9 +188,9 @@ export function linkPedido(t) {
 
 export function paginaPerfil(m, d, t) {
   const cid = d.cidade;
-  const ops = (t.opinioes || []).map(o => `<div class="op"><b>${esc(o.nome)}</b><span class="e" aria-label="${o.estrelas} de 5">${estrelas(o.estrelas)}</span><p>${esc(o.texto)}</p><small>${mes(o.mes)} · ${SERVICOS[o.servico].toLowerCase()}</small></div>`).join('\n');
+  const ops = t.opinioes.map(o => `<div class="op"><b>${esc(o.nome ?? 'Cliente')}</b><span class="e" aria-label="${o.estrelas} de 5">${estrelas(o.estrelas)}</span>${o.texto ? `<p>${esc(o.texto)}</p>` : ''}<small>${mes(o.mes)}${o.servico ? ' · ' + SERVICOS[o.servico].toLowerCase() : ''}</small></div>`).join('\n');
   const corpo = `<section class="perfil-topo"><div class="oc-wrap"><div class="av">${iniciais(t)}</div><div>
-<h1>${esc(t.primeiroNome)}</h1><p>Técnico parceiro da Oficina · ${t.regioes.map(esc).join(' e ')}</p><p class="n">★ ${nota(t.nota)} · ${t.avaliacoes} ${t.avaliacoes === 1 ? 'avaliação' : 'avaliações'}</p></div></div></section>
+<h1>${esc(t.primeiroNome)}</h1><p>Técnico parceiro da Oficina · ${t.regioes.map(esc).join(' e ')}</p><p class="n">${resumo(t)}</p></div></div></section>
 <div class="oc-wrap" style="padding-top:14px">
 <div class="selos">${t.selos.verificado ? '<span class="ok">✓ Verificado pela Oficina</span>' : ''}${t.selos.empresaVerificada ? '<span>Empresa verificada</span>' : ''}${t.servicosFeitos ? `<span>${t.servicosFeitos} serviços feitos</span>` : ''}</div>
 <section class="bloco"><h2>Atende</h2><span class="servs">${nomesServ(t)}</span>${t.fotosTrabalho?.length ? `<div class="fotos">${t.fotosTrabalho.slice(0, 6).map(f => `<img src="${esc(f)}" alt="Foto de serviço" loading="lazy">`).join('')}</div>` : ''}</section>
@@ -185,7 +201,7 @@ export function paginaPerfil(m, d, t) {
 </div>`;
   return pagina(m, {
     titulo: `${t.primeiroNome}, técnico em ${cid.nome} | Oficina de Clientes`,
-    descricao: `${t.primeiroNome}: técnico parceiro verificado em ${t.regioes.join(', ')}. ${nomesServ(t)}. Nota ${nota(t.nota)}.`,
+    descricao: `${t.primeiroNome}: técnico parceiro verificado em ${t.regioes.join(', ')}. ${nomesServ(t)}.${t.nota == null ? '' : ` Nota ${nota(t.nota)}.`}`,
     url: `${SITE}/tecnicos/${cid.slug}/${t.slug}/`, indexar: indexavel(t), corpo, classe: "tec perfil"
   });
 }
@@ -199,8 +215,10 @@ export function sitemap(base, d) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...fixos, ...novos].map(u => `  <url><loc>${u}</loc><lastmod>${lastmod.get(u) || data}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
 
-export function gerar(d, saida, { permitirVazio = false } = {}) {
-  validar(d);
+export function gerar(d, saida, { permitirVazio = false, avisos = [] } = {}) {
+  const recebidos = Array.isArray(d.tecnicos) ? d.tecnicos.length : 0;
+  validar(d, avisos);
+  if (recebidos && !d.tecnicos.length) falha('todos os técnicos foram rejeitados: ' + avisos.join('; '));
   if (!d.tecnicos.length && !permitirVazio) falha('lista vazia (use --permitir-vazio para publicar "em breve")');
   const m = moldura();
   const arquivos = new Map();
@@ -222,7 +240,9 @@ async function principal() {
     if (!r.ok) throw new Error('endpoint respondeu ' + r.status);
     d = await r.json();
   }
-  const feitos = gerar(d, arg('--saida') || RAIZ, { permitirVazio: a.includes('--permitir-vazio') });
+  const avisos = [];
+  const feitos = gerar(d, arg('--saida') || RAIZ, { permitirVazio: a.includes('--permitir-vazio'), avisos });
+  for (const x of avisos) console.log('::warning::' + x); // aparece no resumo do Actions
   console.log(`gerados ${feitos.length} arquivos (${d.tecnicos.length} técnicos, ${d.tecnicos.filter(indexavel).length} indexáveis)`);
 }
 
