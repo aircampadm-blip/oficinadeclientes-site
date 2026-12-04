@@ -11,7 +11,7 @@
     window.dataLayer=window.dataLayer||[];
     window.dataLayer.push({
       event:'whatsapp_click',
-      oc_publico:publico,
+      oc_publico:a.getAttribute('data-publico')||publico, /* data-publico no link vence a regra por pagina */
       oc_pagina:location.pathname,
       oc_equipamento:equip.indexOf(area)>-1?area:'geral',
       oc_defeito:a.getAttribute('data-defeito')||'geral',
