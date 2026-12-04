@@ -6,3 +6,17 @@ RewriteRule ^ https://oficinadeclientes.com.br/%1 [R=301,L,NE]
 # www -> sem www
 RewriteCond %{HTTP_HOST} ^www\.oficinadeclientes\.com\.br$ [NC]
 RewriteRule ^ https://oficinadeclientes.com.br%{REQUEST_URI} [R=301,L,NE]
+
+# Cache no navegador (não mexe nos redirecionamentos acima). Imagens não mudam de nome quando trocadas:
+# 30 dias só atrasa uma troca de foto; CSS/JS 1 hora para não misturar versão nova do HTML com CSS antigo.
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 30 days"
+ExpiresByType image/jpeg "access plus 30 days"
+ExpiresByType image/png "access plus 30 days"
+ExpiresByType image/svg+xml "access plus 30 days"
+ExpiresByType font/woff2 "access plus 30 days"
+ExpiresByType text/css "access plus 1 hour"
+ExpiresByType application/javascript "access plus 1 hour"
+ExpiresByType text/javascript "access plus 1 hour"
+</IfModule>
