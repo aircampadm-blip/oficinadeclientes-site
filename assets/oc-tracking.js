@@ -84,7 +84,8 @@
     }
     var p=e.target.closest('a[href*="portal.oficinadeclientes.com.br"]');
     if(p){
-      if(temId(clk)){
+      /* so o cadastro recebe o clique do anuncio: painel e instalar dao 404 com query string */
+      if(temId(clk)&&/\/cadastro\//.test(p.href)){
         try{
           var v=new URL(p.getAttribute('data-oc-href')||p.getAttribute('href'),location.href);
           p.setAttribute('data-oc-href',v.toString());
@@ -92,7 +93,7 @@
           p.setAttribute('href',v.toString());
         }catch(x){}
       }
-      evento(/\/cadastro\//.test(p.href)?'cadastro_click':'portal_entrar_click',p,{oc_publico:'tecnico'});
+      evento(/\/cadastro\//.test(p.href)?'cadastro_click':/\/instalar/.test(p.href)?'apk_click':'portal_entrar_click',p,{oc_publico:'tecnico'});
     }
   },true);
 })();
