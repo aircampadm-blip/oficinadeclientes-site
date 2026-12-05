@@ -1,0 +1,11 @@
+{
+  "slug": "cidade-ficticia",
+  "nome": "Cidade Fictícia",
+  "uf": "SP",
+  "textos": { "chamada": "Atendimento na Cidade Fictícia e região" },
+  "listas": { "bairros": ["Bairro Um", "Bairro Dois"] },
+  "paginas": [
+    { "equipamento": "geladeiras", "modelo": "teste", "defeitos": ["Não gela", "Não liga"] },
+    { "equipamento": "geladeiras", "modelo": "teste", "variante": "b", "textos": { "chamada": "Chamada da variante B" }, "defeitos": ["Não gela"] }
+  ]
+}
