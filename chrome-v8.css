@@ -4,3 +4,5 @@
 
 body:has(#partner-nav:not([hidden])) .oc-app-header .oc-links{gap:12px}body:has(#partner-nav:not([hidden])) .oc-app-header .oc-btn{padding:11px 14px;font-size:12px}@media(max-width:1250px){body:has(#partner-nav:not([hidden])) .oc-app-header .oc-menu{display:block;margin-left:auto}body:has(#partner-nav:not([hidden])) .oc-app-header .oc-links{display:none;position:absolute;top:100%;left:0;right:0;background:#071e35;flex-direction:column;align-items:stretch;padding:15px;white-space:normal}body:has(#partner-nav:not([hidden])) .oc-app-header .oc-links.oc-open{display:flex}}.choice .btn .oc-wa-icon{width:20px;height:20px;stroke:none;fill:currentColor}.oc-header a,.oc-footer a{font-family:inherit}.oc-footer .oc-brand img{flex:none}
 .oc-legal{display:block;margin-top:8px}.oc-legal a{color:#b9cde0;text-decoration:underline;margin:0 8px;display:inline-block;padding:4px 0}.oc-legal a:hover{color:#ffce08}
+/* botao do APK: so aparece quando o link oficial for colocado (tirar o atributo hidden) */
+.oc-apk[hidden]{display:none!important}.oc-apk{margin-top:10px}
