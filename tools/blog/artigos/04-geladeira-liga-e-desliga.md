@@ -71,7 +71,7 @@ O técnico avalia, explica o que encontrou e passa o orçamento **antes** de faz
 
 ## Se nada disso resolveu, chame no WhatsApp
 
-Conte como é o liga e desliga (a cada poucos segundos? desliga tudo?), se ela está gelando, a marca e o seu bairro. A gente encontra um técnico parceiro da sua região.
+Conte como é o liga e desliga (a cada poucos segundos? desliga tudo?), se ela está gelando, a marca e o seu bairro. A gente procura um técnico parceiro da sua região.
 
 **[Falar no WhatsApp: geladeira liga e desliga]**
 

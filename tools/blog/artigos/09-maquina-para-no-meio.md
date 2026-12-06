@@ -65,7 +65,7 @@ O técnico avalia, explica o que encontrou e passa o orçamento **antes** de faz
 
 ## Se nada disso resolveu, chame no WhatsApp
 
-Conte em que momento ela para (com água? antes de centrifugar?), se aparece código no painel, a marca da máquina e o seu bairro. A gente encontra um técnico parceiro da sua região.
+Conte em que momento ela para (com água? antes de centrifugar?), se aparece código no painel, a marca da máquina, se ela abre em cima ou na frente, e o seu bairro. Se for lava e seca, avise. A gente procura um técnico parceiro da sua região.
 
 **[Falar no WhatsApp: máquina para no meio do ciclo]**
 

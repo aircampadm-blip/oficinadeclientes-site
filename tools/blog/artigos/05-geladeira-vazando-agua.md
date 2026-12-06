@@ -70,7 +70,7 @@ O técnico avalia, explica o que encontrou e passa o orçamento **antes** de faz
 
 ## Se nada disso resolveu, chame no WhatsApp
 
-Conte onde aparece a água (dentro ou embaixo), se a geladeira tem dispenser, a marca e o seu bairro. Uma foto ajuda. A gente encontra um técnico parceiro da sua região.
+Conte onde aparece a água (dentro ou embaixo), se a geladeira tem dispenser, a marca e o seu bairro. Uma foto ajuda. A gente procura um técnico parceiro da sua região.
 
 **[Falar no WhatsApp: geladeira vazando água]**
 

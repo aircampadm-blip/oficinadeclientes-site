@@ -53,7 +53,7 @@ O técnico avalia, explica o que encontrou e passa o orçamento **antes** de faz
 
 ## Se nada disso resolveu, chame no WhatsApp
 
-Conte o que acontece (enche e não bate? o motor faz barulho?), se ela abre em cima ou na frente, a marca da máquina e o seu bairro. A gente encontra um técnico parceiro da sua região.
+Conte o que acontece (enche e não bate? o motor faz barulho?), se ela abre em cima ou na frente, a marca da máquina e o seu bairro. Se for lava e seca, avise. A gente procura um técnico parceiro da sua região.
 
 **[Falar no WhatsApp: máquina não bate a roupa]**
 

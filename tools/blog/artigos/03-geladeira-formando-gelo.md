@@ -67,7 +67,7 @@ O técnico avalia, explica o que encontrou e passa o orçamento **antes** de faz
 
 ## Se nada disso resolveu, chame no WhatsApp
 
-Conte onde o gelo está se formando, se a sua geladeira é frost-free e o seu bairro. Uma foto ajuda. A gente encontra um técnico parceiro da sua região.
+Conte onde o gelo está se formando, a marca, se a sua geladeira é frost-free e o seu bairro. Uma foto ajuda. A gente procura um técnico parceiro da sua região.
 
 **[Falar no WhatsApp: geladeira com gelo]**
 

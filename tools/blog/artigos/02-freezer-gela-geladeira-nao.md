@@ -66,7 +66,7 @@ O técnico avalia, explica o que encontrou e passa o orçamento **antes** de faz
 
 ## Se nada disso resolveu, chame no WhatsApp
 
-Conte que o freezer gela e a geladeira não, a marca e o seu bairro. Se puder, mande uma foto da frente da geladeira. A gente encontra um técnico parceiro da sua região.
+Conte que o freezer gela e a geladeira não, a marca, se ela é frost-free e o seu bairro. Se puder, mande uma foto da frente da geladeira. A gente procura um técnico parceiro da sua região.
 
 **[Falar no WhatsApp: freezer gela, geladeira não]**
 

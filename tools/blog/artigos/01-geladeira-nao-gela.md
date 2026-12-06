@@ -84,7 +84,7 @@ Na visita, o técnico avalia a geladeira e passa o orçamento **antes** de fazer
 
 ## Se nada disso resolveu, chame no WhatsApp
 
-Conte o que está acontecendo, a marca da geladeira e o seu bairro. A gente encontra um técnico parceiro da sua região para ir até a sua casa.
+Conte o que está acontecendo, a marca da geladeira, se ela é frost-free, se o freezer ainda congela e o seu bairro. A gente procura um técnico parceiro da sua região para ir até a sua casa.
 
 **[Falar no WhatsApp: geladeira não gela]**
 

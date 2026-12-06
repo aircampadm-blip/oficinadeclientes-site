@@ -142,7 +142,7 @@ export function paginaArtigo(m, a, todos) {
   const url = `${SITE}${a.url_sugerida}`;
   const href = linkWhats(a.cta_whatsapp);
   // data-equipamento só vale se a decisão 1 for "mexer no oc-tracking.js"; até lá o atributo é ignorado.
-  const botao = pos => `<a class="cta-blog blog-cta-${pos}" data-defeito="${esc(a.cta_defeito)}" data-equipamento="${esc(a.cta_pagina.slice(1, -1))}" href="${href}" rel="noopener noreferrer" target="_blank"><b>Precisa de um técnico?</b>Conte o problema no WhatsApp e a gente encontra um técnico parceiro da sua região.<br><span>Falar no WhatsApp</span></a>`;
+  const botao = pos => `<a class="cta-blog blog-cta-${pos}" data-defeito="${esc(a.cta_defeito)}" data-equipamento="${esc(a.cta_pagina.slice(1, -1))}" href="${href}" rel="noopener noreferrer" target="_blank"><b>Precisa de um técnico?</b>Conte o problema no WhatsApp e a gente procura um técnico parceiro da sua região.<br><span>Falar no WhatsApp</span></a>`;
   const outros = todos.filter(x => x !== a && x.cta_pagina === a.cta_pagina).slice(0, 3);
   const jsonld = {
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: a.titulo, description: a.descricao, image: `${SITE}${eq.imagem}`, mainEntityOfPage: url,
