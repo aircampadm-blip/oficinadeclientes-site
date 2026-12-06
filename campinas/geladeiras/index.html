@@ -74,9 +74,12 @@ h1,h2{margin:0;letter-spacing:-.02em}
 .lp-lista{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:17px;line-height:1.5;color:#2B3B52}
 .lp-lista li{display:flex;gap:10px;align-items:flex-start}.lp-lista svg{color:#2563B8;flex:none;margin-top:3px}
 .lp-bairros{background:#fff;border:1px solid #DCE3EC;border-radius:24px;padding:24px;display:flex;flex-wrap:wrap;gap:32px;align-items:stretch}
-.lp-mapa{position:relative;flex:1 1 420px;min-width:0;min-height:440px;border-radius:18px;overflow:hidden;background:#E4ECF6}
-.lp-mapa iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.lp-mapa-selo{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);white-space:nowrap;background:#10233A;color:#fff;font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(16,35,58,.25);pointer-events:none}
+.lp-mapa{position:relative;flex:1 1 420px;min-width:0;aspect-ratio:4/3;align-self:center;border-radius:18px;overflow:hidden;background:#E4ECF6}
+.lp-mapa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.lp-mapa-rotulo{position:absolute;left:12px;top:12px;background:#fff;color:#10233A;font-weight:700;font-size:15px;padding:7px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(16,35,58,.18);pointer-events:none}
+.lp-osm{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.85);color:#333;font-size:11px;padding:3px 8px;border-top-left-radius:8px;text-decoration:none}
+.lp-osm:hover{color:#10233A;text-decoration:underline}
+.lp-mapa-selo{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);white-space:nowrap;background:#10233A;color:#fff;font-weight:700;font-size:14px;padding:10px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(16,35,58,.25);pointer-events:none}
 .lp-bairros-txt{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px;padding:16px 16px 16px 0}
 .lp-bairros-txt>p{margin:0;font-size:16px;line-height:1.6;color:#4A5B73}
 .lp-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:4px 0 0;padding:0;list-style:none;font-size:15px;font-weight:600}
@@ -113,7 +116,7 @@ h1,h2{margin:0;letter-spacing:-.02em}
 .lp-sec{padding:40px 16px}.lp-sec h2,.lp-equip-txt h2{font-size:26px}
 .lp-grade{grid-template-columns:minmax(0,1fr);gap:12px}
 .issue-card{padding:16px 18px}
-.lp-final{padding:24px}.lp-bairros{padding:12px;gap:20px}.lp-mapa{min-height:320px;flex-basis:100%}.lp-bairros-txt{padding:4px 8px 12px}.bairro-cta{width:100%;justify-content:center}
+.lp-final{padding:24px}.lp-bairros{padding:12px;gap:20px}.lp-mapa{flex-basis:100%}.lp-mapa-selo{font-size:12px;padding:6px 11px;bottom:26px}.lp-mapa-rotulo{font-size:13px;padding:5px 11px;left:8px;top:8px}.lp-bairros-txt{padding:4px 8px 12px}.bairro-cta{width:100%;justify-content:center}
 .lp-aval{grid-template-columns:minmax(0,1fr)}
 .lp-final strong{font-size:24px}.dark{width:100%;justify-content:center}
 }
@@ -179,8 +182,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <section class="lp-sec"><div class="lp-in lp-bairros">
 <div class="lp-mapa">
-<iframe data-src="https://www.google.com/maps?q=Campinas,SP&amp;output=embed" title="Mapa de Campinas (SP)" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+<picture><source media="(max-width: 640px)" srcset="/assets/mapa-campinas-m.webp"><img src="/assets/mapa-campinas.webp" width="1200" height="900" alt="Mapa de Campinas (SP) com alguns bairros atendidos marcados" loading="lazy" decoding="async"></picture>
+<span class="lp-mapa-rotulo">Campinas · SP</span>
 <span class="lp-mapa-selo">Técnicos parceiros em toda a cidade</span>
+<a class="lp-osm" href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© colaboradores do OpenStreetMap</a>
 </div>
 <div class="lp-bairros-txt">
 <h2>Atendimento em toda Campinas</h2>
@@ -228,11 +233,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <span>Oficina de Clientes · conecta você a técnicos parceiros independentes</span>
 <span><a href="https://portal.oficinadeclientes.com.br/politica-de-privacidade" rel="noopener">Política de Privacidade</a> · <a href="https://portal.oficinadeclientes.com.br/termos-de-uso" rel="noopener">Termos</a></span>
 </div></footer>
-<script>
-/* Mapa do Google só quando a seção chega perto da tela: o loading="lazy" do Chrome baixa o iframe cedo demais. */
-(function(){var f=document.querySelector('.lp-mapa iframe');if(!f)return;function ir(){if(!f.src)f.src=f.getAttribute('data-src')}
-if(!('IntersectionObserver' in window))return ir();var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){ir();o.disconnect()}},{rootMargin:'300px 0px'});o.observe(f)})();
-</script>
 <script defer src="/assets/oc-tracking.js"></script>
 </body>
 </html>
