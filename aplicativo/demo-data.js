@@ -22,7 +22,7 @@ window.OficinaDemo=(()=>{
   ['micro-ondas','Electrolux','MTO30','A luz acende e o prato gira, mas não aquece.','Castelo',-22.889,-47.076,75,36],
   ['micro-ondas','Consul','CMO32','O painel acende, mas as teclas deixaram de responder.','Vila Itapura',-22.894,-47.063,80,40],
   ['micro-ondas','Panasonic','NN-ST67','Desliga pouco depois de iniciar o aquecimento.','Ponte Preta',-22.920,-47.063,95,48],
-  ['micro-ondas','Brastemp','BMS46','O prato parou de girar embora o aparelho aqueça.','Jardim do Lago',-22.934,-47.084,75,35]
+  ['micro-ondas','Brastemp','BMS46','O prato parou de girar embora o equipamento aqueça.','Jardim do Lago',-22.934,-47.084,75,35]
  ];
  const groups=['geladeira','lavadora','lava-e-seca','micro-ondas'];
  const customers=['Helena Prado','Rafael Tavares','Juliana Nogueira','Felipe Duarte','Mariana Lopes','André Vilela','Camila Moura','Diego Martins','Sofia Campos','Bruno Pires','Luana Rocha','Gustavo Leal','Isabela Melo','Renato Souza','Bianca Paes','Daniel Freitas','Patrícia Lima','Eduardo Reis','Alice Barreto','Ricardo Azevedo','Vanessa Alves','Marcelo Cunha'];
