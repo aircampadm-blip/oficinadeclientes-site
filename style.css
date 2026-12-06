@@ -10,3 +10,4 @@
 
 /* V4: contacts and footer only */
 .footer-v4{grid-template-columns:1.3fr .8fr .95fr 1.5fr;gap:24px}.footer-v4 .footer-desc{grid-column:auto;grid-row:auto}.footer-v4 .footer-links{min-width:0}.footer-v4 .footer-links a{overflow-wrap:anywhere}.footer-v4 .footer-links span{font-size:13px;color:#b9cde0}.footer-v4 .brand{grid-column:auto}.issue-card{text-decoration:none}.floating,.home-wa{text-decoration:none}@media(max-width:950px){.footer-v4{grid-template-columns:1fr 1fr}}@media(max-width:540px){.footer-v4{grid-template-columns:1fr 1fr;gap:22px}.footer-v4 .footer-desc,.footer-v4 .footer-links:last-child{grid-column:1/-1}}
+/* Alvos de toque no celular (06/12) */.reviews-foot a{display:inline-block;padding:10px 0}.faq-list summary{min-height:44px}.choice .cadastro{padding:10px 0}

@@ -7,22 +7,22 @@ window.OficinaDemo=(()=>{
   {label:'Taquaral, Campinas',lat:-22.877,lon:-47.052}
  ];
  const rows=[
-  ['geladeira','Samsung','RF27 French Door','O freezer gela, mas o refrigerador está morno.','Cambuí',-22.896,-47.054,120,59],
-  ['geladeira','Consul','CRM44 Frost Free','Acumula gelo no fundo e pinga na gaveta.','Vila Industrial',-22.915,-47.081,90,45],
-  ['geladeira','Electrolux','IB55 Inverter','Começou a desligar e voltar sozinha.','Jardim Flamboyant',-22.889,-47.035,130,68],
-  ['geladeira','Brastemp','BRB39','A porta passou a fechar mal e a comida não esfria.','Bonfim',-22.883,-47.076,85,39],
-  ['maquina-de-lavar','Consul','CWH12','Enche de água e para antes de centrifugar.','Guanabara',-22.891,-47.067,85,42],
-  ['maquina-de-lavar','Electrolux','LFE11','Bate forte na centrifugação mesmo com pouca roupa.','Vila Nova',-22.880,-47.062,100,55],
-  ['maquina-de-lavar','Brastemp','BWK14','Vaza água por baixo no começo do ciclo.','Nova Campinas',-22.911,-47.037,95,47],
-  ['maquina-de-lavar','Consul','CWL10','Pula a etapa de enxágue e deixa sabão nas roupas.','Jardim Chapadão',-22.881,-47.087,80,38],
-  ['lava-e-seca','Samsung','WD11T','A lavagem termina, mas as roupas saem úmidas da secagem.','Taquaral',-22.877,-47.052,125,62],
-  ['lava-e-seca','LG','VC4 CV5011','Parou no enxágue com água no tambor.','Jardim Proença',-22.925,-47.048,115,58],
-  ['lava-e-seca','Electrolux','LSP11','A porta não trava e o ciclo não começa.','Barão Geraldo',-22.828,-47.087,140,70],
-  ['lava-e-seca','Midea','HealthGuard MF200','O tambor raspa durante o giro e faz barulho.','Jardim Aurélia',-22.891,-47.102,110,54],
-  ['micro-ondas','Electrolux','MTO30','A luz acende e o prato gira, mas não aquece.','Castelo',-22.889,-47.076,75,36],
-  ['micro-ondas','Consul','CMO32','O painel acende, mas as teclas deixaram de responder.','Vila Itapura',-22.894,-47.063,80,40],
-  ['micro-ondas','Panasonic','NN-ST67','Desliga pouco depois de iniciar o aquecimento.','Ponte Preta',-22.920,-47.063,95,48],
-  ['micro-ondas','Brastemp','BMS46','O prato parou de girar embora o equipamento aqueça.','Jardim do Lago',-22.934,-47.084,75,35]
+  ['geladeira','Samsung','RF27 French Door','O freezer gela, mas o refrigerador está morno.','Cambuí',-22.896,-47.054,50,59],
+  ['geladeira','Consul','CRM44 Frost Free','Acumula gelo no fundo e pinga na gaveta.','Vila Industrial',-22.915,-47.081,50,45],
+  ['geladeira','Electrolux','IB55 Inverter','Começou a desligar e voltar sozinha.','Jardim Flamboyant',-22.889,-47.035,50,68],
+  ['geladeira','Brastemp','BRB39','A porta passou a fechar mal e a comida não esfria.','Bonfim',-22.883,-47.076,50,39],
+  ['maquina-de-lavar','Consul','CWH12','Enche de água e para antes de centrifugar.','Guanabara',-22.891,-47.067,50,42],
+  ['maquina-de-lavar','Electrolux','LFE11','Bate forte na centrifugação mesmo com pouca roupa.','Vila Nova',-22.880,-47.062,50,55],
+  ['maquina-de-lavar','Brastemp','BWK14','Vaza água por baixo no começo do ciclo.','Nova Campinas',-22.911,-47.037,50,47],
+  ['maquina-de-lavar','Consul','CWL10','Pula a etapa de enxágue e deixa sabão nas roupas.','Jardim Chapadão',-22.881,-47.087,50,38],
+  ['lava-e-seca','Samsung','WD11T','A lavagem termina, mas as roupas saem úmidas da secagem.','Taquaral',-22.877,-47.052,50,62],
+  ['lava-e-seca','LG','VC4 CV5011','Parou no enxágue com água no tambor.','Jardim Proença',-22.925,-47.048,50,58],
+  ['lava-e-seca','Electrolux','LSP11','A porta não trava e o ciclo não começa.','Barão Geraldo',-22.828,-47.087,50,70],
+  ['lava-e-seca','Midea','HealthGuard MF200','O tambor raspa durante o giro e faz barulho.','Jardim Aurélia',-22.891,-47.102,50,54],
+  ['micro-ondas','Electrolux','MTO30','A luz acende e o prato gira, mas não aquece.','Castelo',-22.889,-47.076,50,36],
+  ['micro-ondas','Consul','CMO32','O painel acende, mas as teclas deixaram de responder.','Vila Itapura',-22.894,-47.063,50,40],
+  ['micro-ondas','Panasonic','NN-ST67','Desliga pouco depois de iniciar o aquecimento.','Ponte Preta',-22.920,-47.063,50,48],
+  ['micro-ondas','Brastemp','BMS46','O prato parou de girar embora o equipamento aqueça.','Jardim do Lago',-22.934,-47.084,50,35]
  ];
  const groups=['geladeira','lavadora','lava-e-seca','micro-ondas'];
  const customers=['Helena Prado','Rafael Tavares','Juliana Nogueira','Felipe Duarte','Mariana Lopes','André Vilela','Camila Moura','Diego Martins','Sofia Campos','Bruno Pires','Luana Rocha','Gustavo Leal','Isabela Melo','Renato Souza','Bianca Paes','Daniel Freitas','Patrícia Lima','Eduardo Reis','Alice Barreto','Ricardo Azevedo','Vanessa Alves','Marcelo Cunha'];

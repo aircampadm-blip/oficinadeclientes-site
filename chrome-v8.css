@@ -6,3 +6,4 @@ body:has(#partner-nav:not([hidden])) .oc-app-header .oc-links{gap:12px}body:has(
 .oc-legal{display:block;margin-top:8px}.oc-legal a{color:#b9cde0;text-decoration:underline;margin:0 8px;display:inline-block;padding:4px 0}.oc-legal a:hover{color:#ffce08}
 /* botao do APK: so aparece quando o link oficial for colocado (tirar o atributo hidden) */
 .oc-apk[hidden]{display:none!important}.oc-apk{margin-top:10px}
+/* Alvos de toque no celular (06/12) */.oc-menu{min-width:44px;min-height:44px}.oc-footer-links{gap:0}.oc-footer-links a{display:block;padding:8px 0}.oc-legal a{padding:10px 0}
