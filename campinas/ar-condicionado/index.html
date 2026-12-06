@@ -164,21 +164,53 @@ Falar com a Oficina no WhatsApp</a>
 </div>
 </section>
 
-<section style="padding: 16px 24px 56px">
-<div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px">
-<h2 style="margin: 0; font-size: 30px; letter-spacing: -0.02em">Como funciona</h2>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
-<div style="background: #10233A; color: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #FFC61A; color: #10233A; font-weight: 800; display: flex; align-items: center; justify-content: center">1</span><strong style="font-size: 19px">Conte no WhatsApp</strong><span style="font-size: 15px; line-height: 1.5; color: #C9D5E6">O que está acontecendo, o tipo do aparelho e o seu bairro.</span></div>
-<div style="background: #10233A; color: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #FFC61A; color: #10233A; font-weight: 800; display: flex; align-items: center; justify-content: center">2</span><strong style="font-size: 19px">A gente procura o técnico</strong><span style="font-size: 15px; line-height: 1.5; color: #C9D5E6">Quando um técnico parceiro da sua região aceita, ele fica com o seu atendimento.</span></div>
-<div style="background: #10233A; color: #FFFFFF; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #FFC61A; color: #10233A; font-weight: 800; display: flex; align-items: center; justify-content: center">3</span><strong style="font-size: 19px">Visita e orçamento</strong><span style="font-size: 15px; line-height: 1.5; color: #C9D5E6">Ele vai até você, avalia e passa o orçamento antes de consertar.</span></div>
+<section class="lpc-como" id="como-funciona">
+<style>
+.lpc-como{background:linear-gradient(120deg,#0a2948,#10233A);color:#FFFFFF;padding:56px 24px}
+.lpc-in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(140px,.7fr) minmax(0,1fr) minmax(0,1.6fr);gap:32px;align-items:center}
+.lpc-tec{position:relative;height:300px;isolation:isolate}
+.lpc-tec:before{content:'';position:absolute;inset:18% 10% 10% 0;background:#FFC61A;transform:rotate(-9deg);border-radius:32px;z-index:-1}
+.lpc-tec img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 14px #0006)}
+.lpc-tit{border-right:1px solid #34536e;padding-right:28px}
+.lpc-tit small{display:block;font-size:12px;font-weight:800;letter-spacing:.2em;color:#C9D5E6;margin-bottom:12px}
+.lpc-tit h2{margin:0 0 14px;font-size:clamp(26px,3vw,38px);line-height:1.15;letter-spacing:-.02em}
+.lpc-tit p{margin:0;font-size:17px;line-height:1.55;color:#C9D5E6}
+.lpc-passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.lpc-passo{position:relative}
+.lpc-ico{display:grid;place-items:center;width:62px;height:58px;border:1px solid #4277a4;background:linear-gradient(135deg,#194e7d,#0a2a4a);border-radius:15px;margin-bottom:14px;color:#FFC61A;font-size:30px;font-style:normal;line-height:1}
+.lpc-num{position:absolute;left:50px;top:-9px;width:24px;height:24px;border-radius:50%;background:#FFC61A;color:#10233A;font-weight:800;font-size:14px;display:grid;place-items:center}
+.lpc-passo strong{display:block;font-size:17px;margin-bottom:6px}
+.lpc-passo p{margin:0;font-size:15px;line-height:1.5;color:#C9D5E6}
+@media (max-width:760px){
+.lpc-como{padding:40px 20px}
+.lpc-in{grid-template-columns:110px 1fr;gap:16px}
+.lpc-tec{height:170px}
+.lpc-tit{border:0;padding:0}
+.lpc-tit small{font-size:11px;letter-spacing:.14em;margin-bottom:8px}
+.lpc-tit h2{font-size:25px;margin-bottom:8px}
+.lpc-tit p{font-size:15px}
+.lpc-passos{grid-column:1/-1;grid-template-columns:1fr;gap:18px;margin-top:8px}
+.lpc-passo{display:grid;grid-template-columns:56px 1fr;column-gap:14px;align-items:start}
+.lpc-ico{width:52px;height:50px;font-size:26px;margin:0;grid-row:1/3}
+.lpc-num{left:40px;top:-8px}
+.lpc-passo strong{margin:2px 0 4px}
+}
+</style>
+<div class="lpc-in">
+<div class="lpc-tec"><img loading="lazy" src="/assets/tecnico.webp" alt="Ilustração de técnico parceiro de uniforme" width="391" height="600"></div>
+<div class="lpc-tit"><small>SIMPLES E SEM COMPLICAÇÃO</small><h2>Como funciona o atendimento?</h2><p>Você conta o problema, a gente procura um técnico parceiro da sua região e você combina a visita direto com ele.</p></div>
+<div class="lpc-passos">
+<article class="lpc-passo"><span class="lpc-num">1</span><i class="lpc-ico" aria-hidden="true">☎</i><strong>Conte no WhatsApp</strong><p>O que está acontecendo, o tipo do aparelho e o seu bairro.</p></article>
+<article class="lpc-passo"><span class="lpc-num">2</span><i class="lpc-ico" aria-hidden="true">♙</i><strong>A gente procura o técnico</strong><p>Quando um técnico parceiro da sua região aceita, ele fica com o seu atendimento.</p></article>
+<article class="lpc-passo"><span class="lpc-num">3</span><i class="lpc-ico" aria-hidden="true">▣</i><strong>Visita e orçamento</strong><p>Ele vai até você, avalia e passa o orçamento antes de consertar.</p></article>
 </div>
 </div>
 </section>
 
-<section style="background: #10233A; color: #FFFFFF; padding: 56px 24px; margin-bottom: 56px">
+<section style="background: #F5F8FC; color: #10233A; padding: 56px 24px; margin-bottom: 56px; border-bottom: 1px solid #DCE3EC">
 <div style="max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
 <h2 style="margin: 0; font-size: 30px; letter-spacing: -0.02em">Quem já foi atendido</h2>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #C9D5E6">Avaliações de clientes da AirCamp, técnico parceiro em Campinas, publicadas no Google. <a href="https://share.google/yV6SLPh5Zad4TNe7c" target="_blank" rel="noopener" style="color: #FFC61A; font-weight: 700">Ver no Google</a></p>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #44556C">Avaliações de clientes da AirCamp, técnico parceiro em Campinas, publicadas no Google. <a href="https://share.google/yV6SLPh5Zad4TNe7c" target="_blank" rel="noopener" style="color: #2563B8; font-weight: 700">Ver no Google</a></p>
 <div style="display: flex; flex-direction: column; gap: 16px">
 <div class="lp-carro-vp" style="overflow: hidden">
 <div class="carrossel" style="display: flex; gap: 16px; transform: translateX(0)">
@@ -192,9 +224,16 @@ Falar com a Oficina no WhatsApp</a>
 <div style="display: flex; align-items: center; gap: 12px">
 <button type="button" aria-label="Avaliação anterior" data-carro="anterior" style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #C9D5E6; background: #FFFFFF; color: #10233A; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
 <button type="button" aria-label="Próxima avaliação" data-carro="proxima" style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #C9D5E6; background: #FFFFFF; color: #10233A; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
-<span style="font-size: 14px; color: #C9D5E6" data-carro-pos aria-live="polite">1 de 5</span>
+<span style="font-size: 14px; color: #44556C" data-carro-pos aria-live="polite">1 de 5</span>
 </div>
 </div>
+</div>
+</section>
+
+<section style="padding: 0 24px 72px">
+<div style="max-width: 1120px; margin: 0 auto; background: #FFC61A; border-radius: 24px; padding: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; box-sizing: border-box">
+<div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 360px; min-width: 0"><strong style="font-size: 28px; letter-spacing: -0.02em; color: #10233A">Calor não espera.</strong><span style="font-size: 16px; color: #10233A">Fale agora e a gente procura um técnico na sua região.</span></div>
+<a class="btn dark" href="https://wa.me/5519996665328?text=Ol%C3%A1!%20Preciso%20de%20atendimento%3A%20Assist%C3%AAncia%20t%C3%A9cnica%20de%20ar-condicionado." target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 10px; background: #10233A; color: #FFFFFF; text-decoration: none; font-weight: 800; font-size: 17px; padding: 18px 24px; border-radius: 12px; min-height: 56px; box-sizing: border-box">Chamar no WhatsApp</a>
 </div>
 </section>
 
@@ -207,13 +246,6 @@ Falar com a Oficina no WhatsApp</a>
 <details style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 14px; padding: 18px 20px"><summary style="font-weight: 700; font-size: 17px; cursor: pointer">Atendem a minha marca?</summary><p style="margin: 10px 0 0; color: #4A5B73; line-height: 1.6">Os técnicos parceiros atendem as marcas mais comuns. LG, Samsung, Midea, Gree, Daikin, Elgin e Fujitsu.</p></details>
 <details style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 14px; padding: 18px 20px"><summary style="font-weight: 700; font-size: 17px; cursor: pointer">O conserto tem garantia?</summary><p style="margin: 10px 0 0; color: #4A5B73; line-height: 1.6">Sim. A garantia é dada pelo técnico que faz o conserto e fica registrada no orçamento e no recibo.</p></details>
 <details style="background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 14px; padding: 18px 20px"><summary style="font-weight: 700; font-size: 17px; cursor: pointer">Como peço o atendimento?</summary><p style="margin: 10px 0 0; color: #4A5B73; line-height: 1.6">Pelo WhatsApp: conte o defeito, o tipo do aparelho e o seu bairro.</p></details>
-</div>
-</section>
-
-<section style="padding: 0 24px 72px">
-<div style="max-width: 1120px; margin: 0 auto; background: #FFC61A; border-radius: 24px; padding: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; box-sizing: border-box">
-<div style="display: flex; flex-direction: column; gap: 6px; flex: 1 1 360px; min-width: 0"><strong style="font-size: 28px; letter-spacing: -0.02em; color: #10233A">Calor não espera.</strong><span style="font-size: 16px; color: #10233A">Fale agora e a gente procura um técnico na sua região.</span></div>
-<a class="btn dark" href="https://wa.me/5519996665328?text=Ol%C3%A1!%20Preciso%20de%20atendimento%3A%20Assist%C3%AAncia%20t%C3%A9cnica%20de%20ar-condicionado." target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 10px; background: #10233A; color: #FFFFFF; text-decoration: none; font-weight: 800; font-size: 17px; padding: 18px 24px; border-radius: 12px; min-height: 56px; box-sizing: border-box">Chamar no WhatsApp</a>
 </div>
 </section>
 
