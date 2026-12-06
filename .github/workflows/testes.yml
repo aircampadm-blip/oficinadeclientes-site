@@ -16,3 +16,5 @@ jobs:
         run: node --test tools/gerar-tecnicos.test.mjs
       - name: Gerar páginas de exemplo a partir do JSON fictício
         run: node tools/gerar-tecnicos.mjs --arquivo tools/fixtures/tecnicos-ficticio.json --saida "$RUNNER_TEMP/previa"
+      - name: Gerador do blog (esqueleto, prévia sem publicar)
+        run: node --test tools/blog/gerar-blog.test.mjs
