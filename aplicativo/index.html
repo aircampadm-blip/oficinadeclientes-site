@@ -24,7 +24,7 @@
  <link rel="stylesheet" href="theme.css">
  <link rel="stylesheet" href="styles.css?v=desktop-sidebar">
  <script src="demo-data.js" defer></script>
- <script src="app.js?v=desktop-sidebar" defer></script>
+ <script src="app.js?v=sem-raio" defer></script>
 </head>
 <body>
  <a href="#main" class="skip">Ir para o conteúdo</a>
@@ -99,7 +99,7 @@
      </section>
      <section class="panel block profile" aria-labelledby="profile-area-title">
       <h2 id="profile-area-title">Área de atendimento</h2><dl class="profile-data" id="profile-coverage"></dl>
-      <button class="secondary" id="profile-area" type="button">Editar localização, raio e equipamentos</button>
+      <button class="secondary" id="profile-area" type="button">Editar localização e equipamentos</button>
       <p class="hint">As preferências ajustam os filtros neste aparelho. As especialidades e a cobertura do cadastro definem as ofertas elegíveis.</p>
      </section>
      <section class="panel block profile mobile-only" aria-labelledby="profile-equipment-title">
@@ -122,8 +122,8 @@
      </section>
      <section class="panel block profile" aria-labelledby="help-title">
       <h2 id="help-title">Ajuda e suporte</h2>
-      <details><summary>Como atualizo meu cadastro?</summary><p>O perfil e seus documentos são fictícios nesta demonstração. Você pode ajustar a área, o raio e os equipamentos nos filtros.</p></details>
-      <details><summary>Por que não vejo uma oportunidade?</summary><p>Confira os equipamentos, o raio e a validade. A distribuição também considera a cobertura aprovada no cadastro.</p></details>
+      <details><summary>Como atualizo meu cadastro?</summary><p>O perfil e seus documentos são fictícios nesta demonstração. Você pode ajustar a localização e os equipamentos nos filtros. As cidades que você atende ficam no seu cadastro.</p></details>
+      <details><summary>Por que não vejo uma oportunidade?</summary><p>Confira os equipamentos e a validade. Você só recebe oportunidades das cidades que atende, aprovadas no cadastro.</p></details>
       <details><summary>Onde acompanho minha recarga?</summary><p>O status do pagamento aparece em Recargas. Consulte o crédito no extrato da Carteira.</p></details>
      </section>
      <section class="panel block profile" aria-labelledby="security-title">
@@ -150,8 +150,6 @@
    <form id="coordinate-form" class="stack"><div class="period"><label>Latitude<input id="latitude" type="number" step="any" min="-90" max="90" required></label><label>Longitude<input id="longitude" type="number" step="any" min="-180" max="180" required></label></div><button type="submit" class="secondary">Usar este ponto</button></form>
   </details>
   <button class="plain" id="clear-location" type="button">Remover localização salva</button>
-  <label for="radius">Raio de atendimento</label>
-  <select id="radius"><option value="5">5 km</option><option value="10">10 km</option><option value="25">25 km</option><option value="50">50 km</option><option value="100">100 km</option></select>
   <fieldset id="equipment"><legend>Tipos de equipamento</legend></fieldset>
   <p class="hint">Preferências salvas neste aparelho. Sem coordenadas da oferta, a distância fica indisponível.</p>
  </div></dialog>

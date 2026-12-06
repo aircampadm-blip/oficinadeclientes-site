@@ -12,7 +12,7 @@ const kind={geladeira:'Geladeira','maquina-de-lavar':'Máquina de lavar','lava-e
 const demo=true;
 const $status=$('status');
 let sessionEpoch=0, networkEpoch=0, partnerId, pendingOffer, loading, modifying, topupDraft;
-let prefs={radius:25,kinds:[],location:OficinaDemo.defaultLocation};
+let prefs={kinds:[],location:OficinaDemo.defaultLocation};
 let period={from:'',to:''};
 const contacts=new Map();
 const contactRequests=new Map(), purchaseContactFailures=new Set(), automaticContacts=new Set();
@@ -48,11 +48,10 @@ function savePreferences(){
  syncPreferences();renderOffers();
 }
 function loadPreferences(){
- prefs={radius:25,kinds:[],location:OficinaDemo.defaultLocation};
+ prefs={kinds:[],location:OficinaDemo.defaultLocation};
  services.kinds=[];
  try{
   const saved=JSON.parse(localStorage.getItem(preferenceKey()));
-  if([5,10,25,50,100].includes(saved?.radius))prefs.radius=saved.radius;
   if(Array.isArray(saved?.kinds))prefs.kinds=saved.kinds.filter(key=>Object.hasOwn(kind,key));
   if(Array.isArray(saved?.serviceKinds))services.kinds=saved.serviceKinds.filter(key=>Object.hasOwn(kind,key));
   if(saved?.location===null||validPoint(saved?.location))prefs.location=saved.location;
@@ -61,7 +60,6 @@ function loadPreferences(){
 }
 function syncPreferences(){
  $('area-label').textContent=prefs.location?.label||'Definir localização';
- $('radius').value=String(prefs.radius);
  $('filter-count').textContent=String(prefs.kinds.length);
  $('filter-count').hidden=prefs.kinds.length===0;
  for(const checkbox of $('equipment').querySelectorAll('input'))checkbox.checked=prefs.kinds.includes(checkbox.value);
@@ -146,7 +144,6 @@ function offerRows(){
  const now=Date.now();
  return model.offers.filter(o=>Date.parse(o.expiresAt)>now&&(!prefs.kinds.length||prefs.kinds.includes(o.requestKind)))
   .map(o=>({offer:o,detail:detailFor(o,'offers'),km:distance(prefs.location,detailFor(o,'offers').approximateLocation)}))
-  .filter(row=>row.km===null||row.km<=prefs.radius)
   .sort((a,b)=>(a.km??Infinity)-(b.km??Infinity));
 }
 function statusBadge(text,state){const badge=node('span','badge',text);if(state)badge.dataset.state=state;return badge}
@@ -604,7 +601,6 @@ for(const [key,label] of Object.entries(kind)){
  });
  $('equipment').append(append(node('label'),field,node('span','',label)));
 }
-$('radius').addEventListener('change',()=>{prefs.radius=Number($('radius').value);savePreferences()});
 $('center-select').addEventListener('change',()=>{
  const selected=$('center-select').value;if(selected!=='')setPoint(model.details.locations[Number(selected)]);
 });
@@ -621,10 +617,9 @@ function profileFields(id,pairs){
 }
 function renderProfileCoverage(){
  profileFields('profile-coverage',[
-  ['Localização de referência',prefs.location?.label],['Raio de busca',prefs.radius+' km'],
+  ['Localização de referência',prefs.location?.label],['Cidades que você atende',profile?.coverage.join(', ')],
   ['Equipamentos nos filtros',prefs.kinds.map(key=>kind[key]).join(', ')||'Todos os elegíveis','desktop-only'],
-  ['Especialidades cadastradas',profile?.specialties.map(key=>kind[key]??key).join(', '),'desktop-only'],
-  ['Cobertura cadastrada',profile?.coverage.join(', ')]
+  ['Especialidades cadastradas',profile?.specialties.map(key=>kind[key]??key).join(', '),'desktop-only']
  ]);
  profileFields('profile-equipment',[
   ['Cadastrados',profile?.specialties.map(key=>kind[key]??key).join(', ')],
