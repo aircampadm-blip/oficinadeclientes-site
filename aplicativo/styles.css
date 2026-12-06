@@ -350,3 +350,4 @@ dialog::backdrop { background: color-mix(in srgb, var(--color-brand) 62%, transp
  #panel-offers .page-head > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
  .demo-kicker { display: inline; color: var(--ink-muted); font-size: var(--text-small); white-space: nowrap; }
 }
+/* Fonte grande no celular (06/12): o topo quebra a linha em vez de vazar */.page-head{flex-wrap:wrap}.page-head .demo-kicker{white-space:normal}
