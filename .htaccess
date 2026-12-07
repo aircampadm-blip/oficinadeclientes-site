@@ -1,5 +1,10 @@
 # Oficina de Clientes - redirecionamentos permanentes (um salto só, sem cadeia)
+# Página 404 da Oficina (status continua 404; a página tem noindex). Pedido do Pablo, 07/12
+ErrorDocument 404 /404.html
 RewriteEngine On
+# Páginas do site antigo de agência (Search Console, 404): 301 direto para /parceiros/, em um salto só (pedido do Pablo, 07/12)
+RewriteRule ^(blog/google-ads-para-assistencia-tecnica|perfil-da-empresa-no-google|blog/landing-page-e-perfil-da-empresa-no-google|criacao-de-sites|blog/seo-para-tecnicos)/?$ https://oficinadeclientes.com.br/parceiros/ [R=301,L,NE]
+
 # /pasta/index.html (com ou sem www) -> https://oficinadeclientes.com.br/pasta/
 RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
 RewriteRule ^ https://oficinadeclientes.com.br/%1 [R=301,L,NE]
