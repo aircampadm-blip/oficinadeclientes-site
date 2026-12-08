@@ -114,7 +114,7 @@ export function comLinkTecnicos(html, cidade) {
   return html.replace(MARCA_RODAPE, MARCA_RODAPE + link);
 }
 
-function moldura() {
+export function moldura() {
   const s = readFileSync(join(RAIZ, 'entrar/index.html'), 'utf8').replace(/\r\n/g, '\n');
   const corte = (a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('moldura: ' + a); return s.slice(i, j + b.length); };
   const abs = x => x.replace(/"\.\.\//g, '"/');
