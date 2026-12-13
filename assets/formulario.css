@@ -107,3 +107,32 @@
 .ocf-tela.ocf-tela-a .ocf-pequeno{color:#c3d8e9}
 .ocf-tela-a .ocf-pequeno .ocf-link{color:#fff}
 @media (min-width:900px){.ocf-tela-a{min-height:0}.ocf-tela-a .ocf-qr{width:240px}}
+/* Ordem do formulário (Coordenador, 13/12 15:35; Testador 15:4x): o HTML já vem na ordem do celular — título curto
+   (.ocf-intro), cartão do formulário, depois o parágrafo, os 3 passos e "Prefere conversar?" (.ocf-intro-mais).
+   Sem display:contents/order: no Chrome 124 do Android a âncora parava ~370 px antes. Nenhum texto muda.
+   Computador largo (1044 px ou mais, onde antes cabiam as duas colunas): grade com o formulário à direita, como antes. */
+.ocf-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.ocf-grade>.ocf-intro{padding-top:0;gap:10px;margin-bottom:20px}
+.ocf-grade>.ocf-cartao{max-width:none}
+.ocf-grade>.ocf-intro.ocf-intro-mais{gap:20px;margin:32px 0 0}
+@media (min-width:1044px){
+.ocf-grade{grid-template-columns:minmax(0,1fr) minmax(0,640px);grid-template-areas:"titulo cartao" "mais cartao";grid-template-rows:auto 1fr;column-gap:56px;align-items:start}
+.ocf-grade>.ocf-intro{grid-area:titulo;padding-top:8px;gap:20px}
+.ocf-grade>.ocf-cartao{grid-area:cartao}
+.ocf-grade>.ocf-intro.ocf-intro-mais{grid-area:mais;margin:0}
+}
+@media (max-width:899px){
+.ocf{scroll-margin-top:0;padding-top:24px}
+html:has(.oc-header) .ocf{scroll-margin-top:64px} /* só com o cabeçalho fixo (páginas nacionais e home); Campinas não tem */
+}
+
+/* Auditoria do Testador (13/12): o style.css das páginas nacionais dá letter-spacing de rótulo a todo <small>;
+   as dicas do formulário ("se não souber…", "opcional") saíam com letras espaçadas. */
+.ocf-cartao small,.ocf-tela small{letter-spacing:normal;text-transform:none}
+/* O botão flutuante do WhatsApp some enquanto o formulário está na tela do celular (o formulario.js marca o <html>). */
+@media (max-width:899px){.ocf-form-na-tela .oc-wa{opacity:0;visibility:hidden;pointer-events:none}}
+/* Dois botões de foto: galeria e câmera (13/12 15:41). No computador, a câmera não se aplica e o botão some. */
+.ocf-foto-botoes{display:flex;flex-wrap:wrap;gap:8px}
+.ocf-foto-botoes .ocf-foto{flex:1 1 180px}
+.ocf-foto[hidden]{display:none}
+@media (hover:hover) and (pointer:fine){[data-camera]{display:none}}

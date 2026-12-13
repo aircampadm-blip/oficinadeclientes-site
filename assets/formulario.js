@@ -17,6 +17,24 @@
     if (d.length === 10 && /[2-5]/.test(d[2])) return { ok: false, mensagem: 'Informe um celular com WhatsApp' };
     return { ok: true, valor: '+55' + d };
   };
+  // Máscara enquanto digita (auditoria do Testador, 13/12): "(19) 99000-1513". Com o 55 na frente ou mais de 11 dígitos, não mexe.
+  // Com o código do país (começa com "+", ou 12-13 dígitos começando por 55): "+55 (19) 99000-1513" (Testador, 13/12 16:0x).
+  U.mascaraFone = function (v) {
+    var bruto = String(v || ''), d = U.digitos(bruto);
+    if (!d) return bruto;
+    var local = function (x) {
+      if (x.length <= 2) return '(' + x;
+      var ddd = x.slice(0, 2), resto = x.slice(2), corte = resto.length > 8 ? 5 : 4;
+      return '(' + ddd + ') ' + (resto.length > corte ? resto.slice(0, corte) + '-' + resto.slice(corte) : resto);
+    };
+    var comPais = /^\s*\+/.test(bruto) || (d.length >= 12 && d.indexOf('55') === 0);
+    if (comPais) {
+      if (d.indexOf('55') !== 0) return '+' + d;          // outro país: só os dígitos
+      if (d.length <= 2) return '+' + d;
+      return d.length - 2 > 11 ? '+' + d : '+55 ' + local(d.slice(2));
+    }
+    return d.length > 11 ? d : local(d);
+  };
   U.nomeValido = function (v) { var s = String(v || '').trim(); return s.length >= 2 && s.length <= 40 && /^[\p{L}][\p{L}' .-]*$/u.test(s); };
   U.reais = function (centavos) { return 'R$ ' + (centavos / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
   /** Erros que a página mostra para cada resposta da API. */
@@ -252,13 +270,17 @@
   /* ---------- fotos: até 2, reduzidas no próprio celular ---------- */
   var MAX_FOTOS = 2, MAX_LADO = 1600, MAX_BYTES = 5 * 1024 * 1024;
   $('[data-foto]').addEventListener('click', function () { iniciar(); $('[data-arquivo]').click(); });
-  $('[data-arquivo]').addEventListener('change', function () {
+  // "Tirar foto agora" (texto aprovado pelo Pablo, 13/12 15:41): abre a câmera traseira direto. Página antiga em cache não tem o botão.
+  if ($('[data-camera]')) $('[data-camera]').addEventListener('click', function () { iniciar(); $('[data-arquivo-camera]').click(); });
+  if ($('[data-arquivo-camera]')) $('[data-arquivo-camera]').addEventListener('change', escolheuFotos);
+  $('[data-arquivo]').addEventListener('change', escolheuFotos);
+  function escolheuFotos() {
     var arquivos = Array.prototype.slice.call(this.files || []).slice(0, MAX_FOTOS - estado.fotos.length);
     this.value = '';
     erro('fotos', '');
     arquivos.reduce(function (p, arq) { return p.then(function () { return reduzir(arq).then(adicionarFoto); }); }, Promise.resolve())
       .catch(function () { erro('fotos', 'Não conseguimos usar esta foto. Tente outra (JPG ou PNG).'); });
-  });
+  }
   function reduzir(arq) {
     return new Promise(function (ok, nao) {
       if (!/^image\//.test(arq.type)) return nao(Error('tipo'));
@@ -293,6 +315,7 @@
       fig.appendChild(img); fig.appendChild(x); lugar.appendChild(fig);
     });
     mostrar($('[data-foto]'), estado.fotos.length < MAX_FOTOS);
+    if ($('[data-camera]')) mostrar($('[data-camera]'), estado.fotos.length < MAX_FOTOS);
   }
 
   /* ---------- origem do anúncio (o mesmo clique guardado pelo assets/oc-tracking.js); devolve uma promessa do código ---------- */
@@ -375,7 +398,7 @@
         if (irmao !== el && !irmao.hidden && !/^(SCRIPT|STYLE|LINK|META|NOSCRIPT)$/.test(irmao.tagName)) { ocultos.push({ el: irmao, antes: irmao.style.display }); irmao.style.display = 'none'; }
       });
     }
-    var intro = $('.ocf-intro'); if (intro) { ocultos.push({ el: intro, antes: intro.style.display }); intro.style.display = 'none'; }
+    todos('.ocf-intro').forEach(function (intro) { ocultos.push({ el: intro, antes: intro.style.display }); intro.style.display = 'none'; });
   }
   // No computador, o QR code vem em destaque (item 8); no celular, só se pedir.
   var computador = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches);
@@ -406,6 +429,17 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(pronto, antigo); else antigo();
   });
   $('[data-ver-qr]').addEventListener('click', function () { verQr(); });
+  // WhatsApp: formata enquanto digita (só quando o cursor está no fim, para não pular no meio da correção).
+  if (form.elements.whatsapp) form.elements.whatsapp.addEventListener('input', function (ev) {
+    var c = this, fim = c.selectionStart === c.value.length;
+    if (!fim || (ev.inputType && ev.inputType.indexOf('delete') === 0)) return;
+    var novo = U.mascaraFone(c.value); if (novo !== c.value) c.value = novo;
+  });
+  // Botão flutuante do WhatsApp: some enquanto o formulário está na tela do celular (cobria o "Não sei meu CEP", a foto e a dica).
+  var cartao = $('.ocf-cartao');
+  if (cartao && window.IntersectionObserver) new IntersectionObserver(function (es) {
+    document.documentElement.classList.toggle('ocf-form-na-tela', es[0].isIntersecting);
+  }).observe(cartao);
   // Toque no botão do WhatsApp: no celular, abre o aplicativo (veja U.linksWhatsApp); no computador, segue o wa.me.
   $('[data-confirmar]').addEventListener('click', function (ev) {
     var links = U.linksWhatsApp(this.href), qual = U.sistema(navigator.userAgent);

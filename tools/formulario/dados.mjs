@@ -1,7 +1,7 @@
 // Dados do formulário de atendimento (F3 do plano do formulário; desenho aprovado em .coordenacao/formulario/desenho/ da V1).
 // Uma entrada por equipamento: o id é o que a API (/publico/formulario/*) aceita; as listas de tipos e defeitos são as do desenho.
 // "cartoes" liga o nome de cada cartão de defeito da página (data-defeito) ao botão do formulário que ele marca
-// (Coordenador, 12/12 23:08: a correspondência mais próxima; sem correspondência, o texto do cartão vai para "Quer contar mais?").
+// (Coordenador, 12/12 23:08: a correspondência mais próxima; sem correspondência, o texto do cartão vai para o campo livre, hoje "Ou conte com suas palavras").
 
 export const WHATSAPP = '5519995176568'; // número novo da Oficina (decisão 1 do Pablo); o único do site
 export const WHATSAPP_VISIVEL = '(19) 99517-6568';

@@ -222,9 +222,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="ocf-intro">
 <small>SOLICITE ATENDIMENTO</small>
 <h2>Sua adega deu problema? Conte o que está acontecendo.</h2>
-<p>Um técnico parceiro de Campinas recebe seu pedido e fala com você pelo WhatsApp. Sem cadastro e sem senha.</p>
-<div class="ocf-passos"><div class="ocf-passo"><span>1</span><div><b>Você descreve o problema</b><p>Equipamento, o que está acontecendo e onde fica.</p></div></div><div class="ocf-passo"><span>2</span><div><b>Um técnico da sua região aceita</b><p>Ele recebe seu pedido e fala com você pelo WhatsApp.</p></div></div><div class="ocf-passo"><span>3</span><div><b>Vocês combinam a visita</b><p>Horário, orçamento e serviço direto com o profissional.</p></div></div></div>
-<p class="ocf-conversar">Prefere conversar? <a href="https://wa.me/5519995176568?text=Ol%C3%A1!%20Preciso%20de%20atendimento%3A%20Assist%C3%AAncia%20t%C3%A9cnica%20de%20adegas%20climatizadas." rel="noopener noreferrer" target="_blank">Fale com a gente pelo WhatsApp</a></p>
 </div>
 <div class="ocf-cartao">
 <form class="ocf-form" novalidate>
@@ -232,10 +229,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="ocf-campo"><span>Tipo <small>· se não souber, deixe em branco</small></span><div class="ocf-chips" role="group" aria-label="Tipo"><button type="button" class="ocf-chip" data-campo="tipo" data-valor="Com compressor" aria-pressed="false">Com compressor</button><button type="button" class="ocf-chip" data-campo="tipo" data-valor="Termoelétrica" aria-pressed="false">Termoelétrica</button><button type="button" class="ocf-chip" data-campo="tipo" data-valor="Não sei" aria-pressed="false">Não sei</button></div></div>
 <div class="ocf-campo"><span>O que você percebeu? <small>· pode marcar mais de um</small></span><div class="ocf-chips" role="group" aria-label="O que você percebeu"><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Não resfria" aria-pressed="false">Não resfria</button><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Temperatura oscilando" aria-pressed="false">Temperatura oscilando</button><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Não liga" aria-pressed="false">Não liga</button><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Painel apagado" aria-pressed="false">Painel apagado</button><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Formando gelo" aria-pressed="false">Formando gelo</button><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Umidade ou condensação" aria-pressed="false">Umidade ou condensação</button><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Vaza água" aria-pressed="false">Vaza água</button><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Faz barulho" aria-pressed="false">Faz barulho</button><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Porta não veda" aria-pressed="false">Porta não veda</button><button type="button" class="ocf-chip" data-campo="defeitos" data-valor="Outro" aria-pressed="false">Outro</button></div></div>
 <p class="ocf-erro" data-erro="defeitos"></p>
-<label class="ocf-campo"><span>Quer contar mais? <small>· opcional</small></span><textarea name="relato" rows="3" maxlength="1000" placeholder="Ex.: começou ontem, depois de uma queda de energia"></textarea></label>
-<div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="Ex.: Brastemp BZC12 ou está na etiqueta"></label>
-<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><input type="file" accept="image/*" data-arquivo hidden multiple><div class="ocf-fotos" data-fotos></div><p class="ocf-dica" data-dica-etiqueta><b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.</p></div></div>
-<p class="ocf-erro" data-erro="marcaModelo"></p><p class="ocf-erro" data-erro="fotos"></p>
+<label class="ocf-campo"><span>Ou conte com suas palavras</span><textarea name="relato" rows="3" maxlength="1000" placeholder="Ex.: começou ontem, depois de uma queda de energia"></textarea></label>
+<div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="Ex.: Brastemp BZC12 ou está na etiqueta"><span class="ocf-erro" data-erro="marcaModelo" role="alert"></span></label>
+<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><div class="ocf-foto-botoes"><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><button type="button" class="ocf-foto" data-camera>Tirar foto agora</button></div><input type="file" accept="image/*" data-arquivo hidden multiple><input type="file" accept="image/*" capture="environment" data-arquivo-camera hidden><div class="ocf-fotos" data-fotos></div><p class="ocf-dica" data-dica-etiqueta><b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.</p></div></div>
+<p class="ocf-erro" data-erro="fotos"></p>
 </fieldset>
 <fieldset><legend>Onde fica o equipamento?</legend>
 <div class="ocf-cep"><label class="ocf-campo">CEP<input type="text" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><a href="https://buscacepinter.correios.com.br/app/endereco/index.php" rel="noopener noreferrer" target="_blank">Não sei meu CEP</a></div>
@@ -249,7 +246,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <button type="button" class="ocf-secundario" data-trocar-cep>Trocar o CEP</button>
 </div>
 <div data-dentro hidden>
-<div class="ocf-endereco"><label class="ocf-campo ocf-rua">Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120"></label><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" inputmode="numeric" maxlength="12"></label></div>
+<div class="ocf-endereco"><label class="ocf-campo ocf-rua">Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120"></label><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" maxlength="12"></label></div>
 <p class="ocf-erro" data-erro="rua"></p><p class="ocf-erro" data-erro="numero"></p>
 <label class="ocf-campo"><span>Complemento <small>· opcional</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Casa 2, bloco B, apto 31"></label>
 <p class="ocf-erro" data-erro="complemento"></p>
@@ -296,6 +293,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <p>Quando um técnico parceiro aceitar, ele fala com você pelo WhatsApp para combinar a visita. Você também recebe um aviso nosso.</p>
 <div class="ocf-resumo" data-resumo></div>
 </div>
+</div>
+<div class="ocf-intro ocf-intro-mais">
+<p>Um técnico parceiro de Campinas recebe seu pedido e fala com você pelo WhatsApp. Sem cadastro e sem senha.</p>
+<div class="ocf-passos"><div class="ocf-passo"><span>1</span><div><b>Você descreve o problema</b><p>Equipamento, o que está acontecendo e onde fica.</p></div></div><div class="ocf-passo"><span>2</span><div><b>Um técnico da sua região aceita</b><p>Ele recebe seu pedido e fala com você pelo WhatsApp.</p></div></div><div class="ocf-passo"><span>3</span><div><b>Vocês combinam a visita</b><p>Horário, orçamento e serviço direto com o profissional.</p></div></div></div>
+<p class="ocf-conversar">Prefere conversar? <a href="https://wa.me/5519995176568?text=Ol%C3%A1!%20Preciso%20de%20atendimento%3A%20Assist%C3%AAncia%20t%C3%A9cnica%20de%20adegas%20climatizadas." rel="noopener noreferrer" target="_blank">Fale com a gente pelo WhatsApp</a></p>
 </div>
 </div>
 </section>

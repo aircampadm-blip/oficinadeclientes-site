@@ -45,7 +45,7 @@ ${marcaEFoto('Ex.: Brastemp BRM44 ou está na etiqueta')}
 ${e.tipos.length ? `<div class="ocf-campo"><span>Tipo <small>· se não souber, deixe em branco</small></span><div class="ocf-chips" role="group" aria-label="Tipo">${chips('tipo', e.tipos)}</div></div>` : ''}
 <div class="ocf-campo"><span>O que você percebeu? <small>· pode marcar mais de um</small></span><div class="ocf-chips" role="group" aria-label="O que você percebeu">${chips('defeitos', e.defeitos)}</div></div>
 <p class="ocf-erro" data-erro="defeitos"></p>
-<label class="ocf-campo"><span>Quer contar mais? <small>· opcional</small></span><textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
+<label class="ocf-campo"><span>Ou conte com suas palavras</span><textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
 ${marcaEFoto(e.marca)}
 </fieldset>`;
   return `${INICIO}
@@ -54,9 +54,6 @@ ${marcaEFoto(e.marca)}
 <div class="ocf-intro">
 <small>${esc(textos.caption)}</small>
 <h2>${esc(textos.h2)}</h2>
-<p>${esc(textos.p)}</p>
-<div class="ocf-passos">${passo(1, 'Você descreve o problema', 'Equipamento, o que está acontecendo e onde fica.')}${passo(2, 'Um técnico da sua região aceita', 'Ele recebe seu pedido e fala com você pelo WhatsApp.')}${passo(3, 'Vocês combinam a visita', 'Horário, orçamento e serviço direto com o profissional.')}</div>
-<p class="ocf-conversar">Prefere conversar? <a href="${esc(waLink)}" rel="noopener noreferrer" target="_blank">Fale com a gente pelo WhatsApp</a></p>
 </div>
 <div class="ocf-cartao">
 <form class="ocf-form" novalidate>
@@ -73,7 +70,7 @@ ${sobre}
 <button type="button" class="ocf-secundario" data-trocar-cep>Trocar o CEP</button>
 </div>
 <div data-dentro hidden>
-<div class="ocf-endereco"><label class="ocf-campo ocf-rua">Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120"></label><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" inputmode="numeric" maxlength="12"></label></div>
+<div class="ocf-endereco"><label class="ocf-campo ocf-rua">Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120"></label><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" maxlength="12"></label></div>
 <p class="ocf-erro" data-erro="rua"></p><p class="ocf-erro" data-erro="numero"></p>
 <label class="ocf-campo"><span>Complemento <small>· opcional</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Casa 2, bloco B, apto 31"></label>
 <p class="ocf-erro" data-erro="complemento"></p>
@@ -121,6 +118,11 @@ ${sobre}
 <div class="ocf-resumo" data-resumo></div>
 </div>
 </div>
+<div class="ocf-intro ocf-intro-mais">
+<p>${esc(textos.p)}</p>
+<div class="ocf-passos">${passo(1, 'Você descreve o problema', 'Equipamento, o que está acontecendo e onde fica.')}${passo(2, 'Um técnico da sua região aceita', 'Ele recebe seu pedido e fala com você pelo WhatsApp.')}${passo(3, 'Vocês combinam a visita', 'Horário, orçamento e serviço direto com o profissional.')}</div>
+<p class="ocf-conversar">Prefere conversar? <a href="${esc(waLink)}" rel="noopener noreferrer" target="_blank">Fale com a gente pelo WhatsApp</a></p>
+</div>
 </div>
 </section>
 ${FIM}`;
@@ -130,9 +132,9 @@ ${FIM}`;
 // (Coordenador, 13/12 11:45), igual em todos os equipamentos.
 const DICA_ETIQUETA = '<p class="ocf-dica" data-dica-etiqueta><b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.</p>';
 function marcaEFoto(exemplo) {
-  return `<div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="${esc(exemplo)}"></label>
-<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><input type="file" accept="image/*" data-arquivo hidden multiple><div class="ocf-fotos" data-fotos></div>${DICA_ETIQUETA}</div></div>
-<p class="ocf-erro" data-erro="marcaModelo"></p><p class="ocf-erro" data-erro="fotos"></p>`;
+  return `<div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="${esc(exemplo)}"><span class="ocf-erro" data-erro="marcaModelo" role="alert"></span></label>
+<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><div class="ocf-foto-botoes"><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><button type="button" class="ocf-foto" data-camera>Tirar foto agora</button></div><input type="file" accept="image/*" data-arquivo hidden multiple><input type="file" accept="image/*" capture="environment" data-arquivo-camera hidden><div class="ocf-fotos" data-fotos></div>${DICA_ETIQUETA}</div></div>
+<p class="ocf-erro" data-erro="fotos"></p>`;
 }
 
 /** Quadro do topo das páginas de Campinas (no lugar da conversa ilustrativa do WhatsApp). */
