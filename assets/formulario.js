@@ -76,6 +76,26 @@
     if (s.aceite !== true) e.aceite = 'Para continuar, aceite os Termos e a Política.';
     return e;
   };
+  // Botão "Abrir o WhatsApp e enviar" (Coordenador, 13/12 15:08): o wa.me no Android abria a página da web do WhatsApp,
+  // que mandava baixar o app. Do link wa.me da API saem os links que abrem o aplicativo direto.
+  // Android: intent sem package (abre o WhatsApp ou pergunta entre ele e o Business; sem nenhum, cai no wa.me).
+  // iPhone: whatsapp:// (se não abrir, a página volta para o wa.me). Computador: fica o wa.me (e o QR).
+  U.sistema = function (ua) {
+    ua = String(ua || '');
+    if (/Android/i.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && /Mobile/i.test(ua))) return 'ios';
+    return 'outro';
+  };
+  U.linksWhatsApp = function (link) {
+    var m = /^https:\/\/wa\.me\/(\d{10,15})(?:\?text=([^#]*))?/.exec(String(link || ''));
+    if (!m) return null;
+    var query = 'phone=' + m[1] + (m[2] ? '&text=' + m[2] : '');
+    return {
+      web: link,
+      android: 'intent://send?' + query + '#Intent;scheme=whatsapp;S.browser_fallback_url=' + encodeURIComponent(link) + ';end',
+      ios: 'whatsapp://send?' + query
+    };
+  };
   if (typeof window !== 'undefined') window.ocfUtil = U;
   if (typeof document === 'undefined') return;
 
@@ -386,6 +406,20 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(pronto, antigo); else antigo();
   });
   $('[data-ver-qr]').addEventListener('click', function () { verQr(); });
+  // Toque no botão do WhatsApp: no celular, abre o aplicativo (veja U.linksWhatsApp); no computador, segue o wa.me.
+  $('[data-confirmar]').addEventListener('click', function (ev) {
+    var links = U.linksWhatsApp(this.href), qual = U.sistema(navigator.userAgent);
+    if (!links || qual === 'outro') return;
+    ev.preventDefault();
+    if (qual === 'android') { window.location.href = links.android; return; }
+    var saiu = false, marcar = function () { if (document.hidden) saiu = true; };
+    document.addEventListener('visibilitychange', marcar);
+    window.location.href = links.ios;
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', marcar);
+      if (!saiu && !document.hidden) window.location.href = links.web;
+    }, 1500);
+  });
   function verQr() {
     var lugar = $('[data-qr]'), link = $('[data-confirmar]').href;
     var desenhar = function () {
