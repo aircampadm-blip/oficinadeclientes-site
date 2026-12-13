@@ -126,11 +126,20 @@
     estado.tipo = um('tipo'); estado.tipoImovel = um('tipoImovel'); estado.quando = um('quando');
     if (HOME) estado.equipamento = um('equipamento');
   }
+  // D4 do reteste (13/12): o erro de um campo de texto some assim que o cliente digita nele.
+  form.addEventListener('input', function (ev) {
+    var nome = ev.target && ev.target.name;
+    if (!nome || nome === 'cep') return;
+    erro(nome === 'relato' ? 'defeitos' : nome, '');
+  });
+  form.addEventListener('change', function (ev) { if (ev.target && ev.target.name === 'aceite' && ev.target.checked) erro('aceite', ''); });
   raiz.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.ocf-chip');
     if (!b) return;
     iniciar();
     var campo = b.getAttribute('data-campo'), valor = b.getAttribute('data-valor'), ligado = b.getAttribute('aria-pressed') === 'true';
+    // D4 do reteste (13/12): ao escolher, o erro do campo some na hora (defeitos: marcar um também resolve o "conte o que acontece").
+    erro(campo, '');
     if (campo === 'equipamento') {
       marcarChip(campo, valor, true);
       var antes = estado.equipamento; lerChips();
