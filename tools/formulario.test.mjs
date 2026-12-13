@@ -1,0 +1,176 @@
+// Testes da F3 (formulário de atendimento no site). Dados fictícios. Rodar: node --test tools/formulario.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { aplicar, transformar, trocarNumero } from './aplicar-formulario.mjs';
+import { EQUIPAMENTOS, WHATSAPP, paginas, defeitoDoCartao } from './formulario/dados.mjs';
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ler = (rel) => readFileSync(join(RAIZ, rel), 'utf8');
+
+// Funções puras do assets/formulario.js, carregadas sem navegador.
+const contexto = { window: {} };
+vm.runInNewContext(readFileSync(join(RAIZ, 'assets', 'formulario.js'), 'utf8'), contexto);
+const U = contexto.window.ocfUtil;
+
+test('o gerador já foi aplicado e é repetível (rodar de novo não muda nada)', () => {
+  assert.deepEqual(aplicar(RAIZ, { gravar: false }), []);
+});
+
+test('o gerador aplicado sobre o site anterior dá o mesmo resultado duas vezes', () => {
+  const p = paginas().find((x) => x.arquivo === 'geladeiras/index.html');
+  const uma = ler(p.arquivo);
+  assert.equal(transformar(uma, p), uma);
+});
+
+test('as 21 páginas têm um formulário só, com marcadores, CSS e JS', () => {
+  const lista = paginas();
+  assert.equal(lista.length, 21);
+  for (const p of lista) {
+    const html = ler(p.arquivo);
+    assert.equal(html.split('<!-- formulario:inicio -->').length, 2, p.arquivo);
+    assert.equal(html.split('id="formulario"').length, 2, p.arquivo);
+    assert.match(html, /assets\/formulario\.css/, p.arquivo);
+    assert.match(html, /assets\/formulario\.js/, p.arquivo);
+    if (p.tipo !== 'home') assert.match(html, new RegExp(`data-equipamento="${p.equipamento}"`), p.arquivo);
+  }
+});
+
+test('nas 21 páginas, o WhatsApp fica só no flutuante, nas dúvidas, no "Prefere conversar" e no rodapé', () => {
+  for (const p of paginas()) {
+    const html = ler(p.arquivo);
+    const links = html.match(/<a\b[^>]*href="https:\/\/wa\.me\/[^"]*"[^>]*>[\s\S]*?<\/a>/g) || [];
+    for (const a of links) {
+      const permitido = /class="(oc-wa|ocf-flutuante)"/.test(a) || /pelo WhatsApp<\/a>$/.test(a) || /fale com a gente pelo WhatsApp/i.test(a) || /WhatsApp \(/.test(a);
+      assert.ok(permitido, `${p.arquivo}: link de WhatsApp fora do lugar: ${a.slice(0, 160)}`);
+      assert.match(a, new RegExp('wa\\.me/' + WHATSAPP), p.arquivo);
+    }
+    assert.ok(links.length >= 3, `${p.arquivo}: só ${links.length} links de WhatsApp`);
+    assert.match(html, /Ficou com alguma dúvida\?/, p.arquivo);
+  }
+});
+
+test('o número antigo sumiu do site inteiro e a palavra proibida não aparece no formulário', () => {
+  const achados = [];
+  const varrer = (pasta) => {
+    for (const nome of readdirSync(pasta)) {
+      if (nome.startsWith('.') || nome === 'node_modules') continue;
+      const p = join(pasta, nome);
+      if (statSync(p).isDirectory()) { varrer(p); continue; }
+      if (!/\.(html|js|mjs|css|json|md)$/.test(nome) || /aplicar-formulario|formulario[\\/]dados|formulario\.test/.test(p)) continue;
+      if (/996665328|99666-5328/.test(readFileSync(p, 'utf8'))) achados.push(p);
+    }
+  };
+  varrer(RAIZ);
+  assert.deepEqual(achados, []);
+  for (const arq of ['assets/formulario.js', 'assets/formulario.css', 'tools/aplicar-formulario.mjs', 'tools/formulario/dados.mjs']) assert.doesNotMatch(ler(arq), /aparelho/i, arq);
+  for (const p of paginas()) {
+    const html = ler(p.arquivo);
+    const secao = html.slice(html.indexOf('<!-- formulario:inicio -->'), html.indexOf('<!-- formulario:fim -->'));
+    assert.doesNotMatch(secao, /aparelho/i, p.arquivo);
+  }
+});
+
+test('trocarNumero cobre link, texto visível e telefone', () => {
+  assert.equal(trocarNumero('wa.me/5519996665328 (19) 99666-5328 tel:+5519996665328'), 'wa.me/5519995176568 (19) 99517-6568 tel:+5519995176568');
+});
+
+test('a home tem os 10 equipamentos e "Outro", sem botões de defeito', () => {
+  const html = ler('index.html');
+  const eqs = [...html.matchAll(/data-campo="equipamento" data-valor="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(eqs, [...Object.keys(EQUIPAMENTOS), 'outro']);
+  assert.doesNotMatch(html, /data-campo="defeitos"/);
+  assert.match(html, /Para outros equipamentos, <a [^>]*>fale com a gente pelo WhatsApp<\/a>/);
+  assert.doesNotMatch(html, /Como funciona →<\/a><\/div>/);
+});
+
+test('as páginas de equipamento trazem os defeitos e os tipos do equipamento', () => {
+  for (const p of paginas().filter((x) => x.tipo !== 'home')) {
+    const html = ler(p.arquivo), e = EQUIPAMENTOS[p.equipamento];
+    for (const d of e.defeitos) assert.ok(html.includes(`data-campo="defeitos" data-valor="${d.replace(/&/g, '&amp;')}"`), `${p.arquivo}: falta ${d}`);
+    for (const t of e.tipos) assert.ok(html.includes(`data-campo="tipo" data-valor="${t.replace(/&/g, '&amp;')}"`), `${p.arquivo}: falta tipo ${t}`);
+  }
+});
+
+test('cartão de defeito marca o defeito mais próximo; sem correspondência, nada é marcado', () => {
+  assert.equal(defeitoDoCartao('geladeira', 'Vazamento de água'), 'Vaza água');
+  assert.equal(defeitoDoCartao('geladeira', 'Freezer gela, geladeira não'), 'Não gela o refrigerador');
+  for (const id of Object.keys(EQUIPAMENTOS)) {
+    for (const c of Object.keys(EQUIPAMENTOS[id].cartoes || {})) {
+      const d = defeitoDoCartao(id, c);
+      if (d) assert.ok(EQUIPAMENTOS[id].defeitos.includes(d), `${id}/${c} → ${d}`);
+    }
+  }
+  const html = ler('geladeiras/index.html');
+  for (const m of html.matchAll(/data-marcar="([^"]+)"/g)) assert.ok(EQUIPAMENTOS.geladeira.defeitos.includes(m[1].replace(/&amp;/g, '&')));
+});
+
+test('textos aprovados da Tela A, da Tela B e da Tela C', () => {
+  const html = ler('campinas/geladeiras/index.html');
+  assert.match(html, /Falta só confirmar pelo WhatsApp/);
+  assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido #<span data-codigo><\/span> foi confirmado\./);
+  assert.match(html, /Quando um técnico parceiro aceitar, ele fala com você pelo WhatsApp para combinar a visita\. Você também recebe um aviso nosso\./);
+  assert.match(html, /Ainda não temos técnicos parceiros em <span data-cidade><\/span>/);
+  assert.match(html, /Peça seu atendimento em menos de 2 minutos/);
+  assert.match(html, /class="ocf-flutuante"/);
+});
+
+test('WhatsApp: mesma regra da API (celular com DDD; fixo recusado)', () => {
+  assert.equal(U.whatsapp('(19) 90000-0000').valor, '+5519900000000');
+  assert.equal(U.whatsapp('+55 19 90000-0000').valor, '+5519900000000');
+  assert.equal(U.whatsapp('(19) 3000-0000').mensagem, 'Informe um celular com WhatsApp');
+  assert.equal(U.whatsapp('90000-0000').ok, false);
+  assert.equal(U.whatsapp('(19) 80000-0000').ok, false);
+});
+
+test('CEP, nome, valor em reais', () => {
+  assert.equal(U.formatarCep('13010000'), '13010-000');
+  assert.equal(U.formatarCep('130'), '130');
+  assert.ok(U.cepValido('13010-000'));
+  assert.ok(!U.cepValido('1301-000'));
+  assert.ok(U.nomeValido('Ana'));
+  assert.ok(U.nomeValido('Maria José'));
+  assert.ok(!U.nomeValido('A'));
+  assert.ok(!U.nomeValido('Ana123'));
+  assert.equal(U.reais(12000), 'R$ 120,00');
+  assert.equal(U.reais(123456), 'R$ 1.234,56');
+});
+
+test('conferir: aponta cada campo faltando e aceita o pedido completo', () => {
+  const base = { home: false, equipamento: 'geladeira', defeitos: ['Não liga'], relato: '', marcaModelo: 'Marca Fictícia X1', cep: '13010-000', cobertura: true, nome: 'Ana', whatsappBruto: '(19) 90000-0000', aceite: true };
+  assert.deepEqual({ ...U.conferir(base) }, {});
+  const e = U.conferir({ ...base, defeitos: [], relato: '', marcaModelo: '', cobertura: false, nome: '', whatsappBruto: '123', aceite: false });
+  assert.deepEqual(Object.keys(e).sort(), ['aceite', 'cep', 'defeitos', 'marcaModelo', 'nome', 'whatsapp']);
+  assert.deepEqual({ ...U.conferir({ ...base, defeitos: [], relato: 'parou de gelar' }) }, {});
+  assert.ok(U.conferir({ ...base, home: true, equipamento: 'outro' }).equipamento);
+});
+
+test('montarPedido: só os campos da API, sem vazios', () => {
+  const p = U.montarPedido({ equipamento: 'geladeira', defeitos: ['Não liga'], relato: '  ', marcaModelo: ' Marca X ', cep: '13010-000', nome: ' Ana ', whatsapp: '+5519900000000', aceite: true, taxaVersao: 'v1', tipo: '', tipoImovel: 'CASA', fotos: [{ base64: 'AAA', previa: 'data:...' }], codigoAtendimento: '' });
+  assert.deepEqual({ ...p, defeitos: [...p.defeitos], fotos: p.fotos.map((f) => ({ ...f })) }, { equipamento: 'geladeira', defeitos: ['Não liga'], marcaModelo: 'Marca X', cep: '13010000', nome: 'Ana', whatsapp: '+5519900000000', aceite: true, taxaVersao: 'v1', tipoImovel: 'CASA', fotos: [{ base64: 'AAA' }] });
+});
+
+test('erroDaApi: cada resposta vira a mensagem certa', () => {
+  assert.equal(U.erroDaApi(422, { erro: 'fora_da_area', cidade: 'Cidade Fictícia', uf: 'SP' }).tipo, 'fora');
+  assert.equal(U.erroDaApi(409, { erro: 'taxa_mudou', taxa: { versao: 'v2', valorCentavos: 15000 } }).taxa.valorCentavos, 15000);
+  assert.equal(U.erroDaApi(400, { erro: 'campo_invalido', campo: 'whatsapp', mensagem: 'Informe um celular com WhatsApp' }).mensagem, 'Informe um celular com WhatsApp');
+  assert.equal(U.erroDaApi(400, { erro: 'campo_invalido', campo: 'nome' }).mensagem, 'Informe seu primeiro nome.');
+  assert.equal(U.erroDaApi(429, { erro: 'limite' }).tipo, 'geral');
+  assert.equal(U.erroDaApi(429, { erro: 'limite_telefone' }).campo, 'whatsapp');
+  assert.equal(U.erroDaApi(413, { erro: 'corpo_grande' }).campo, 'fotos');
+  assert.equal(U.erroDaApi(503, { erro: 'cep_indisponivel' }).campo, 'cep');
+  assert.equal(U.erroDaApi(500, { erro: 'interno' }).tipo, 'falha');
+});
+
+test('aplicar numa cópia do site: grava e a segunda rodada não muda nada', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'ocf-'));
+  try {
+    for (const nome of readdirSync(RAIZ)) if (!nome.startsWith('.') && nome !== 'node_modules') cpSync(join(RAIZ, nome), join(tmp, nome), { recursive: true });
+    assert.deepEqual(aplicar(tmp, { gravar: true }), []);
+    assert.deepEqual(aplicar(tmp, { gravar: false }), []);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+});

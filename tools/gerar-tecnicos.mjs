@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://oficinadeclientes.com.br';
-const WHATSAPP = '5519996665328';
+const WHATSAPP = '5519995176568';
 const URL_PADRAO = 'https://portal.oficinadeclientes.com.br/api/public/tecnicos?cidade=campinas';
 const PORTAL_FOTOS = 'https://portal.oficinadeclientes.com.br/';
 const MIN_AVALIACOES = 3; // regra 10: perfil só indexado com 3+ avaliações

@@ -1,0 +1,380 @@
+/* Oficina de Clientes · formulário de atendimento (F3). Sem dependências. A marcação é gerada por tools/aplicar-formulario.mjs;
+   este script só dá o comportamento: CEP e cobertura, taxa, fotos, envio, confirmação pelo WhatsApp (Tela A), pedido recebido
+   (Tela B) e fora da área (Tela C). API: /publico/formulario/* do portal (F1). Nenhum dado pessoal vai para o GTM. */
+(function () {
+  'use strict';
+
+  /* ---------- funções puras (também usadas pelos testes, em tools/formulario.test.mjs) ---------- */
+  var U = {};
+  U.digitos = function (v) { return String(v == null ? '' : v).replace(/\D/g, ''); };
+  U.cepValido = function (v) { return /^\d{8}$/.test(U.digitos(v)); };
+  U.formatarCep = function (v) { var d = U.digitos(v).slice(0, 8); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; };
+  /** Mesma regra da API (normalizarWhatsApp): celular com DDD; fixo (10 dígitos com 2 a 5 depois do DDD) é recusado. */
+  U.whatsapp = function (v) {
+    var d = U.digitos(v);
+    if (d.length >= 12 && d.indexOf('55') === 0) d = d.slice(2);
+    if (!/^[1-9][1-9]\d{8,9}$/.test(d) || (d.length === 11 && d[2] !== '9')) return { ok: false, mensagem: 'Informe o WhatsApp com DDD.' };
+    if (d.length === 10 && /[2-5]/.test(d[2])) return { ok: false, mensagem: 'Informe um celular com WhatsApp' };
+    return { ok: true, valor: '+55' + d };
+  };
+  U.nomeValido = function (v) { var s = String(v || '').trim(); return s.length >= 2 && s.length <= 40 && /^[\p{L}][\p{L}' .-]*$/u.test(s); };
+  U.reais = function (centavos) { return 'R$ ' + (centavos / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  /** Erros que a página mostra para cada resposta da API. */
+  U.erroDaApi = function (status, corpo) {
+    corpo = corpo || {};
+    if (status === 422 || corpo.erro === 'fora_da_area') return { tipo: 'fora', cidade: corpo.cidade, uf: corpo.uf };
+    if (status === 409 || corpo.erro === 'taxa_mudou') return { tipo: 'taxa', taxa: corpo.taxa };
+    if (corpo.erro === 'limite_telefone') return { tipo: 'campo', campo: 'whatsapp', mensagem: 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.' };
+    if (status === 429) return { tipo: 'geral', mensagem: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.' };
+    if (status === 413) return { tipo: 'campo', campo: 'fotos', mensagem: 'As fotos ficaram grandes demais. Envie uma foto só ou tire outra.' };
+    if (corpo.erro === 'cep_nao_encontrado') return { tipo: 'campo', campo: 'cep', mensagem: 'Não encontramos este CEP. Confira os números.' };
+    if (corpo.erro === 'cep_indisponivel') return { tipo: 'campo', campo: 'cep', mensagem: 'Não conseguimos consultar o CEP agora. Tente de novo em instantes.' };
+    if (corpo.erro === 'campo_invalido' && corpo.campo) {
+      var m = { equipamento: 'Escolha o equipamento.', defeitos: 'Marque o que está acontecendo ou conte com suas palavras.', relato: 'Conte o que está acontecendo (até 1.000 letras).',
+        marcaModelo: 'Informe a marca e o modelo (ou o que estiver na etiqueta).', cep: 'Confira o CEP.', nome: 'Informe seu primeiro nome.', whatsapp: 'Informe o WhatsApp com DDD.',
+        aceite: 'Para continuar, aceite os Termos e a Política.', fotos: 'Não conseguimos usar esta foto. Tente outra (JPG ou PNG).', tipoImovel: 'Escolha o tipo de imóvel de novo.', tipo: 'Escolha o tipo de novo.' };
+      return { tipo: 'campo', campo: corpo.campo, mensagem: corpo.mensagem || m[corpo.campo] || 'Confira este campo.' };
+    }
+    return { tipo: 'falha' };
+  };
+  /** Corpo do POST /publico/formulario/pedido. */
+  U.montarPedido = function (s) {
+    var p = { equipamento: s.equipamento, defeitos: s.defeitos.slice(0, 12), marcaModelo: String(s.marcaModelo || '').trim(), cep: U.digitos(s.cep),
+      nome: String(s.nome || '').trim(), whatsapp: s.whatsapp, aceite: s.aceite === true, taxaVersao: s.taxaVersao };
+    var relato = String(s.relato || '').trim();
+    if (relato) p.relato = relato.slice(0, 1000);
+    if (s.tipo) p.tipo = s.tipo;
+    if (s.tipoImovel) p.tipoImovel = s.tipoImovel;
+    if (s.fotos && s.fotos.length) p.fotos = s.fotos.slice(0, 2).map(function (f) { return { base64: f.base64 }; });
+    if (s.codigoAtendimento) p.codigoAtendimento = s.codigoAtendimento;
+    return p;
+  };
+  /** Conferência antes de enviar (a API confere de novo). Devolve {campo: mensagem}. */
+  U.conferir = function (s) {
+    var e = {};
+    if (!s.equipamento || s.equipamento === 'outro') e.equipamento = 'Escolha o equipamento.';
+    var relato = String(s.relato || '').trim();
+    if (!s.defeitos.length && relato.length < 3) e.defeitos = s.home ? 'Conte o que está acontecendo.' : 'Marque o que está acontecendo ou conte com suas palavras.';
+    var mm = String(s.marcaModelo || '').trim();
+    if (mm.length < 2 || mm.length > 80) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
+    if (!s.cobertura) e.cep = U.cepValido(s.cep) ? 'Aguarde a consulta do CEP.' : 'Informe o CEP do local do equipamento.';
+    if (!U.nomeValido(s.nome)) e.nome = 'Informe seu primeiro nome.';
+    var w = U.whatsapp(s.whatsappBruto);
+    if (!w.ok) e.whatsapp = w.mensagem;
+    if (s.aceite !== true) e.aceite = 'Para continuar, aceite os Termos e a Política.';
+    return e;
+  };
+  if (typeof window !== 'undefined') window.ocfUtil = U;
+  if (typeof document === 'undefined') return;
+
+  var raiz = document.getElementById('formulario');
+  if (!raiz || !raiz.classList.contains('ocf')) return;
+  var API = raiz.getAttribute('data-api'), HOME = !raiz.hasAttribute('data-equipamento');
+  var form = raiz.querySelector('.ocf-form');
+  var $ = function (sel) { return raiz.querySelector(sel); };
+  var todos = function (sel) { return Array.prototype.slice.call(raiz.querySelectorAll(sel)); };
+  var CHAVE_PENDENTE = 'ocf_pendente';
+  var estado = { equipamento: raiz.getAttribute('data-equipamento') || '', tipo: '', tipoImovel: '', defeitos: [], fotos: [], local: null, taxa: null, enviando: false, iniciou: false };
+
+  function evento(nome, extra) {
+    window.dataLayer = window.dataLayer || [];
+    var d = { event: nome, oc_pagina: location.pathname, oc_equipamento: estado.equipamento || 'geral' };
+    for (var k in extra) d[k] = extra[k];
+    window.dataLayer.push(d);
+  }
+  function iniciar() { if (!estado.iniciou) { estado.iniciou = true; evento('formulario_inicio'); } }
+  function mostrar(el, sim) { if (el) el.hidden = !sim; }
+  function erro(campo, msg) {
+    var p = raiz.querySelector('[data-erro="' + campo + '"]');
+    if (p) p.textContent = msg || '';
+    var input = form.elements[campo];
+    if (input && input.setAttribute) { if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
+  }
+  function limparErros() { todos('[data-erro]').forEach(function (p) { p.textContent = ''; }); todos('[aria-invalid]').forEach(function (i) { i.removeAttribute('aria-invalid'); }); mostrar($('[data-falha]'), false); }
+  function falha() { mostrar($('[data-falha]'), true); }
+  function pedir(metodo, caminho, corpo) {
+    var op = { method: metodo, mode: 'cors', credentials: 'omit', cache: 'no-store' };
+    if (corpo) { op.headers = { 'content-type': 'application/json' }; op.body = JSON.stringify(corpo); }
+    return fetch(API + caminho, op).then(function (r) {
+      return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (x) { j = null; } return { status: r.status, corpo: j }; });
+    });
+  }
+
+  /* ---------- botões de escolha (chips) ---------- */
+  function marcarChip(campo, valor, ligar) {
+    todos('.ocf-chip[data-campo="' + campo + '"]').forEach(function (b) {
+      var este = b.getAttribute('data-valor') === valor;
+      if (campo === 'defeitos') { if (este) b.setAttribute('aria-pressed', String(ligar)); }
+      else b.setAttribute('aria-pressed', String(este && ligar));
+    });
+  }
+  function lerChips() {
+    estado.defeitos = todos('.ocf-chip[data-campo="defeitos"][aria-pressed="true"]').map(function (b) { return b.getAttribute('data-valor'); });
+    var um = function (c) { var b = $('.ocf-chip[data-campo="' + c + '"][aria-pressed="true"]'); return b ? b.getAttribute('data-valor') : ''; };
+    estado.tipo = um('tipo'); estado.tipoImovel = um('tipoImovel');
+    if (HOME) estado.equipamento = um('equipamento');
+  }
+  raiz.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.ocf-chip');
+    if (!b) return;
+    iniciar();
+    var campo = b.getAttribute('data-campo'), valor = b.getAttribute('data-valor'), ligado = b.getAttribute('aria-pressed') === 'true';
+    if (campo === 'equipamento') {
+      marcarChip(campo, valor, true);
+      var antes = estado.equipamento; lerChips();
+      mostrar($('[data-outro]'), estado.equipamento === 'outro');
+      mostrar($('[data-enviar]'), estado.equipamento !== 'outro');
+      erro('equipamento', '');
+      if (antes !== estado.equipamento && U.cepValido(form.elements.cep.value)) consultarCep();
+      return;
+    }
+    marcarChip(campo, valor, !ligado);
+    lerChips();
+    if (campo === 'defeitos') erro('defeitos', '');
+  });
+
+  /* ---------- cartões de defeito da página → formulário ---------- */
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href="#formulario"][data-defeito]');
+    if (!a || HOME) return;
+    iniciar();
+    var d = a.getAttribute('data-marcar');
+    if (d) { marcarChip('defeitos', d, true); lerChips(); }
+    else {
+      var t = form.elements.relato, texto = a.getAttribute('data-defeito');
+      if (t && texto && t.value.indexOf(texto) < 0) t.value = (t.value ? t.value.trim() + '. ' : '') + texto;
+    }
+    erro('defeitos', '');
+  });
+
+  /* ---------- CEP, cobertura e taxa ---------- */
+  var cepEmCurso = 0;
+  function reiniciarLocal() {
+    estado.local = null; estado.taxa = null;
+    mostrar($('[data-local]'), false); mostrar($('[data-fora]'), false); mostrar($('[data-dentro]'), false); mostrar($('[data-contato]'), false);
+    mostrar($('[data-enviar]'), estado.equipamento !== 'outro'); mostrar($('.ocf-nota'), true);
+  }
+  function aplicarTaxa(taxa) {
+    estado.taxa = taxa;
+    todos('[data-taxa] [data-valor]').forEach(function (s) { s.textContent = U.reais(taxa.valorCentavos); });
+  }
+  function consultarCep() {
+    var cep = U.digitos(form.elements.cep.value);
+    reiniciarLocal(); erro('cep', '');
+    if (cep.length !== 8) return;
+    if (!estado.equipamento || estado.equipamento === 'outro') { erro('equipamento', 'Escolha o equipamento para conferirmos a sua região.'); return; }
+    var n = ++cepEmCurso;
+    pedir('GET', '/publico/formulario/cep/' + cep + '?equipamento=' + encodeURIComponent(estado.equipamento)).then(function (r) {
+      if (n !== cepEmCurso) return;
+      if (r.status !== 200 || !r.corpo) { var e = U.erroDaApi(r.status, r.corpo); if (e.tipo === 'campo') erro(e.campo, e.mensagem); else if (e.tipo === 'geral') erro('cep', e.mensagem); else falha(); return; }
+      var l = r.corpo;
+      estado.local = l;
+      todos('[data-cidade]').forEach(function (s) { s.textContent = l.cidade + '/' + l.uf; });
+      evento('formulario_cep', { oc_cobertura: l.cobertura });
+      if (l.cobertura !== 'existe' || !l.taxa) {
+        mostrar($('[data-fora]'), true); mostrar($('[data-enviar]'), false); mostrar($('.ocf-nota'), false);
+        evento('formulario_fora_area');
+        return;
+      }
+      $('[data-lugar]').textContent = l.bairro + ', ' + l.cidade + '/' + l.uf;
+      todos('[data-taxa] [data-cidade]').forEach(function (s) { s.textContent = l.cidade; });
+      aplicarTaxa(l.taxa);
+      mostrar($('[data-local]'), true); mostrar($('[data-dentro]'), true); mostrar($('[data-contato]'), true);
+    }).catch(function () { if (n === cepEmCurso) falha(); });
+  }
+  form.elements.cep.addEventListener('input', function () {
+    iniciar();
+    var v = U.formatarCep(this.value);
+    if (v !== this.value) this.value = v;
+    if (U.digitos(v).length === 8) consultarCep(); else reiniciarLocal();
+  });
+  $('[data-trocar-cep]').addEventListener('click', function () { form.elements.cep.value = ''; reiniciarLocal(); form.elements.cep.focus(); });
+
+  /* ---------- Tela C: "me avise" ---------- */
+  $('[data-avisar]').addEventListener('change', function () { mostrar($('[data-aviso]'), this.checked); if (this.checked) form.elements.whatsappAviso.focus(); });
+  $('[data-enviar-aviso]').addEventListener('click', function () {
+    var w = U.whatsapp(form.elements.whatsappAviso.value), botao = this;
+    erro('whatsappAviso', w.ok ? '' : w.mensagem);
+    if (!w.ok) return;
+    botao.disabled = true;
+    pedir('POST', '/publico/formulario/aviso-cobertura', { equipamento: estado.equipamento, cep: U.digitos(form.elements.cep.value), whatsapp: w.valor }).then(function (r) {
+      botao.disabled = false;
+      if (r.status === 204) { mostrar($('[data-aviso]'), false); mostrar($('[data-aviso-ok]'), true); evento('formulario_aviso'); return; }
+      var e = U.erroDaApi(r.status, r.corpo);
+      erro('whatsappAviso', e.mensagem || 'Não foi possível registrar agora. Tente de novo.');
+    }).catch(function () { botao.disabled = false; falha(); });
+  });
+
+  /* ---------- fotos: até 2, reduzidas no próprio celular ---------- */
+  var MAX_FOTOS = 2, MAX_LADO = 1600, MAX_BYTES = 5 * 1024 * 1024;
+  $('[data-foto]').addEventListener('click', function () { iniciar(); $('[data-arquivo]').click(); });
+  $('[data-arquivo]').addEventListener('change', function () {
+    var arquivos = Array.prototype.slice.call(this.files || []).slice(0, MAX_FOTOS - estado.fotos.length);
+    this.value = '';
+    erro('fotos', '');
+    arquivos.reduce(function (p, arq) { return p.then(function () { return reduzir(arq).then(adicionarFoto); }); }, Promise.resolve())
+      .catch(function () { erro('fotos', 'Não conseguimos usar esta foto. Tente outra (JPG ou PNG).'); });
+  });
+  function reduzir(arq) {
+    return new Promise(function (ok, nao) {
+      if (!/^image\//.test(arq.type)) return nao(Error('tipo'));
+      var url = URL.createObjectURL(arq), img = new Image();
+      img.onload = function () {
+        var esc = Math.min(1, MAX_LADO / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * esc)); c.height = Math.max(1, Math.round(img.naturalHeight * esc));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        var dataUrl = c.toDataURL('image/jpeg', 0.82), base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+        if (base64.length * 3 / 4 > MAX_BYTES) return nao(Error('grande'));
+        ok({ base64: base64, previa: dataUrl });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); nao(Error('imagem')); };
+      img.src = url;
+    });
+  }
+  function adicionarFoto(f) {
+    if (estado.fotos.length >= MAX_FOTOS) return;
+    estado.fotos.push(f);
+    desenharFotos();
+  }
+  function desenharFotos() {
+    var lugar = $('[data-fotos]');
+    lugar.textContent = '';
+    estado.fotos.forEach(function (f, i) {
+      var fig = document.createElement('figure'), img = document.createElement('img'), x = document.createElement('button');
+      img.src = f.previa; img.alt = 'Foto ' + (i + 1) + ' do equipamento';
+      x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remover a foto ' + (i + 1));
+      x.addEventListener('click', function () { estado.fotos.splice(i, 1); desenharFotos(); });
+      fig.appendChild(img); fig.appendChild(x); lugar.appendChild(fig);
+    });
+    mostrar($('[data-foto]'), estado.fotos.length < MAX_FOTOS);
+  }
+
+  /* ---------- origem do anúncio (o mesmo clique guardado pelo assets/oc-tracking.js); devolve uma promessa do código ---------- */
+  function codigoDoAnuncio() {
+    var v = null;
+    try { v = localStorage.getItem('oc_clk'); } catch (x) { v = null; }
+    if (!v) { var m = document.cookie.match(/(?:^|;\s*)oc_clk=([^;]*)/); if (m) try { v = decodeURIComponent(m[1]); } catch (x) { v = null; } }
+    try { v = v ? JSON.parse(v) : null; } catch (x) { v = null; }
+    if (!v || !v.ate || v.ate < Date.now() || !(v.gclid || v.gbraid || v.wbraid)) return Promise.resolve('');
+    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', c = '', r = new Uint8Array(6);
+    (window.crypto || window.msCrypto).getRandomValues(r);
+    for (var i = 0; i < 6; i++) c += A.charAt(r[i] % 32);
+    var corpo = { codigo: c, publico: 'cliente', base: 'politica', version: 'politica-2026-12-05' };
+    ['gclid', 'gbraid', 'wbraid'].forEach(function (k) { if (v[k]) corpo[k] = v[k]; });
+    // Registra o código ANTES do pedido (a API só liga o código ao pedido se ele já existir). Até 2,5 s; se falhar, o pedido segue sem ele.
+    var espera = new Promise(function (ok) { setTimeout(function () { ok(''); }, 2500); });
+    var registro = fetch(API + '/publico/codigo-atendimento', { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
+      .then(function (r) { return r.status === 204 ? c : ''; }).catch(function () { return ''; });
+    return Promise.race([registro, espera]);
+  }
+
+  /* ---------- envio ---------- */
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (estado.enviando) return;
+    iniciar(); lerChips(); limparErros();
+    var s = { home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
+      cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
+      whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked };
+    var problemas = U.conferir(s), campos = Object.keys(problemas);
+    campos.forEach(function (c) { erro(c, problemas[c]); });
+    if (campos.length) { var p = raiz.querySelector('[data-erro="' + campos[0] + '"]'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    s.whatsapp = U.whatsapp(s.whatsappBruto).valor; s.taxaVersao = estado.taxa.versao; s.tipo = estado.tipo; s.tipoImovel = estado.tipoImovel; s.fotos = estado.fotos;
+    var botao = $('[data-enviar]');
+    estado.enviando = true; botao.disabled = true; botao.textContent = 'Enviando…';
+    codigoDoAnuncio().then(function (c) { s.codigoAtendimento = c; return pedir('POST', '/publico/formulario/pedido', U.montarPedido(s)); }).then(function (r) {
+      estado.enviando = false; botao.disabled = false; botao.textContent = 'Solicitar atendimento';
+      if (r.status === 201 && r.corpo && r.corpo.codigo) {
+        evento('formulario_enviado');
+        var pendente = { codigo: r.corpo.codigo, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s) };
+        try { sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify(pendente)); } catch (x) { /* sem sessionStorage: segue sem guardar */ }
+        telaA(pendente);
+        return;
+      }
+      var e = U.erroDaApi(r.status, r.corpo);
+      if (e.tipo === 'fora') { reiniciarLocal(); todos('[data-cidade]').forEach(function (x) { x.textContent = (e.cidade || '') + '/' + (e.uf || ''); }); mostrar($('[data-fora]'), true); mostrar($('[data-enviar]'), false); mostrar($('.ocf-nota'), false); return; }
+      if (e.tipo === 'taxa' && e.taxa) { aplicarTaxa(e.taxa); form.elements.aceite.checked = false; erro('aceite', 'A taxa de visita mudou para ' + U.reais(e.taxa.valorCentavos) + '. Confira e aceite de novo.'); return; }
+      if (e.tipo === 'campo') { erro(e.campo, e.mensagem); return; }
+      if (e.tipo === 'geral') { erro('aceite', e.mensagem); return; }
+      falha();
+    }).catch(function () { estado.enviando = false; botao.disabled = false; botao.textContent = 'Solicitar atendimento'; falha(); });
+  });
+  function resumo(s) {
+    var nomeEq = '';
+    var chip = raiz.querySelector('.ocf-chip[data-campo="equipamento"][aria-pressed="true"]');
+    if (chip) nomeEq = chip.textContent; else { var leg = raiz.querySelector('.ocf-form legend'); nomeEq = leg ? leg.textContent.replace(/^Sobre (a sua|o seu) /, '') : ''; nomeEq = nomeEq.charAt(0).toUpperCase() + nomeEq.slice(1); }
+    var o = s.defeitos.length ? s.defeitos.join(', ') : String(s.relato || '').trim().slice(0, 80);
+    return { titulo: (nomeEq + ' ' + String(s.marcaModelo || '').trim()).trim(), oque: o, lugar: estado.local ? estado.local.bairro + ', ' + estado.local.cidade + '/' + estado.local.uf : '' };
+  }
+
+  /* ---------- Tela A (confirmar pelo WhatsApp) e Tela B (pedido recebido) ---------- */
+  var vigia = null;
+  function telaA(p) {
+    mostrar(form, false); mostrar($('[data-tela-b]'), false);
+    var a = $('[data-tela-a]');
+    $('[data-mensagem]').textContent = 'Confirmo meu pedido #' + p.codigo;
+    $('[data-confirmar]').href = p.link;
+    mostrar($('[data-qr]'), false); mostrar($('[data-vencido]'), false);
+    mostrar(a, true);
+    if (a.scrollIntoView) a.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    a.focus({ preventScroll: true });
+    acompanhar(p);
+  }
+  $('[data-ver-qr]').addEventListener('click', function () {
+    var lugar = $('[data-qr]'), link = $('[data-confirmar]').href;
+    var desenhar = function () {
+      try { var q = window.qrcode(0, 'M'); q.addData(link); q.make(); lugar.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true, alt: 'QR code para confirmar o pedido pelo WhatsApp' }); mostrar(lugar, true); }
+      catch (x) { lugar.textContent = 'Abra o WhatsApp no celular e envie a mensagem acima para ' + raiz.getAttribute('data-whatsapp') + '.'; mostrar(lugar, true); }
+    };
+    if (window.qrcode) return desenhar();
+    var s = document.createElement('script');
+    s.src = (document.querySelector('script[src$="assets/formulario.js"]') || {}).src.replace('formulario.js', 'qrcode.js');
+    s.onload = desenhar; s.onerror = desenhar;
+    document.head.appendChild(s);
+  });
+  function acompanhar(p) {
+    if (vigia) clearInterval(vigia);
+    var fim = Date.parse(p.expiraEm) + 60000;
+    var olhar = function () {
+      if (Date.now() > fim) { pararVigia(); mostrar($('[data-vencido]'), true); return; }
+      if (document.hidden) return;
+      pedir('GET', '/publico/formulario/pedido/' + encodeURIComponent(p.codigo) + '?t=' + encodeURIComponent(p.token)).then(function (r) {
+        if (r.status !== 200 || !r.corpo) return;
+        if (r.corpo.estado === 'confirmado') { pararVigia(); telaB(p, r.corpo.pedido || p.codigo); }
+        else if (r.corpo.estado === 'vencido') { pararVigia(); mostrar($('[data-vencido]'), true); try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ } }
+      }).catch(function () { /* tenta de novo no próximo ciclo */ });
+    };
+    vigia = setInterval(olhar, 4000);
+    document.addEventListener('visibilitychange', olhar);
+    olhar();
+  }
+  function pararVigia() { if (vigia) clearInterval(vigia); vigia = null; }
+  function telaB(p, numero) {
+    try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ }
+    evento('formulario_confirmado');
+    mostrar($('[data-tela-a]'), false);
+    $('[data-nome]').textContent = p.nome;
+    todos('[data-codigo]').forEach(function (s) { s.textContent = numero; });
+    var r = $('[data-resumo]'); r.textContent = '';
+    var b = document.createElement('b'); b.textContent = p.resumo.titulo; r.appendChild(b);
+    if (p.resumo.oque) r.appendChild(document.createTextNode(' · ' + p.resumo.oque));
+    if (p.resumo.lugar) { r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode(p.resumo.lugar)); }
+    r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Pedido nº #' + numero));
+    var t = $('[data-tela-b]'); mostrar(t, true); t.focus({ preventScroll: true });
+  }
+  $('[data-recomecar]').addEventListener('click', function () {
+    pararVigia();
+    try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ }
+    mostrar($('[data-tela-a]'), false); mostrar(form, true);
+    form.elements.aceite.checked = false;
+    form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+
+  /* Pedido ainda esperando confirmação nesta aba (recarregou a página): volta para a Tela A. */
+  try {
+    var guardado = JSON.parse(sessionStorage.getItem(CHAVE_PENDENTE) || 'null');
+    if (guardado && Date.parse(guardado.expiraEm) > Date.now()) telaA(guardado); else if (guardado) sessionStorage.removeItem(CHAVE_PENDENTE);
+  } catch (x) { /* sem sessionStorage */ }
+})();
