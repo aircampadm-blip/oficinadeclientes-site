@@ -142,5 +142,5 @@ test('botão de pedido direto: wa.me com código, data-defeito e nada de dado do
     'Olá! Vi o perfil do técnico Marcos (código 4821) no site e quero ser atendido por ele.');
   const p = pasta(); gerar(d, p);
   const html = ler(p, 'tecnicos/campinas/marcos-4821/index.html');
-  assert.match(html, /class="pedir" data-defeito="pedido-direto" href="https:\/\/wa\.me\/5519996665328\?text=/);
+  assert.match(html, /class="pedir" data-defeito="pedido-direto" href="https:\/\/wa\.me\/5519995176568\?text=/);
 });

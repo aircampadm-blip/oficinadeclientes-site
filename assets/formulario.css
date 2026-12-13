@@ -1,0 +1,71 @@
+/* Formulário de atendimento (F3). Estilos do desenho aprovado (.coordenacao/formulario/desenho/ da V1), em classes ocf-*,
+   iguais nas 21 páginas. Sem fonte externa: Inter quando o celular ou computador do visitante tiver, senão a do sistema. */
+.ocf{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(ellipse at 85% 20%,#0b4a86 0%,#061d35 55%);color:#fff;padding:72px 24px 80px;scroll-margin-top:72px}
+.ocf *{box-sizing:border-box}
+.ocf a{color:#0b5fae}.ocf a:hover{color:#083f74}
+.ocf input,.ocf textarea,.ocf button{font:inherit}
+.ocf input::placeholder,.ocf textarea::placeholder{color:#7b8a9a}
+.ocf-grade{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start}
+.ocf-intro{flex:1 1 380px;min-width:0;padding-top:8px;display:flex;flex-direction:column;gap:20px}
+.ocf-intro small{font-size:11px;font-weight:750;letter-spacing:2.5px;color:#c6dcf6}
+.ocf-intro h2{margin:0;font-size:42px;line-height:1.1;letter-spacing:-1px;font-weight:800;color:#fff}
+.ocf-intro>p{margin:0;font-size:17px;line-height:1.6;color:#c3d8e9}
+.ocf-passos{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.ocf-passo{display:flex;gap:14px;align-items:flex-start}
+.ocf-passo>span{flex:none;width:32px;height:32px;border-radius:10px;background:#ffce08;color:#0b2035;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ocf-passo b{font-size:15px}.ocf-passo p{margin:2px 0 0;font-size:14px;color:#a9c2da}
+.ocf-intro .ocf-conversar{margin:8px 0 0;font-size:14px;color:#a9c2da}
+.ocf-intro .ocf-conversar a{color:#ffce08;font-weight:600}
+.ocf-cartao{flex:1 1 560px;min-width:0;max-width:640px;background:#fff;color:#0b2035;border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:24px;box-shadow:0 24px 60px #00000040}
+.ocf-form{display:flex;flex-direction:column;gap:24px;margin:0}
+.ocf fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ocf fieldset+fieldset{border-top:1px solid #e3e9ef;padding-top:22px}
+.ocf legend{padding:0;float:left;width:100%;margin-bottom:12px;font-size:18px;font-weight:800;color:#0b2035}
+.ocf-campo{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.ocf-campo>span small,.ocf-opc{font-weight:400;color:#52657a;font-size:12px}
+.ocf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ocf-chip{border:1px solid #c9d4df;background:#fff;color:#0b2035;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+.ocf-chip[aria-pressed="true"]{border-color:#0b2035;background:#0b2035;color:#fff}
+.ocf-chip:focus-visible,.ocf-botao:focus-visible,.ocf-secundario:focus-visible,.ocf input:focus-visible,.ocf textarea:focus-visible{outline:3px solid #0b5fae;outline-offset:2px}
+.ocf input[type=text],.ocf input[type=tel],.ocf textarea{border:1px solid #c9d4df;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:400;color:#0b2035;background:#fff;width:100%}
+.ocf textarea{resize:vertical}
+.ocf-linha{display:flex;flex-wrap:wrap;gap:12px}
+.ocf-linha>.ocf-campo{flex:1 1 200px}
+.ocf-cep{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.ocf-cep .ocf-campo{flex:0 1 200px}
+.ocf-cep a{font-size:14px;padding-bottom:14px}
+.ocf-foto{border:1px dashed #8fa3b7;background:#f4f7fa;border-radius:12px;padding:12px 14px;font-size:15px;color:#0b5fae;font-weight:600;text-align:left;cursor:pointer;min-height:48px}
+.ocf-fotos{display:flex;flex-wrap:wrap;gap:8px}
+.ocf-fotos figure{margin:0;position:relative}
+.ocf-fotos img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #c9d4df;display:block}
+.ocf-fotos button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#0b2035;color:#fff;cursor:pointer;line-height:1}
+.ocf-local{display:flex;gap:10px;align-items:center;background:#e9f6ee;border-radius:12px;padding:12px 14px;font-size:14px;color:#14532d}
+.ocf-taxa{background:#fff8db;border:1px solid #f3dc7a;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:#4a3800}
+.ocf-aceite{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:#33475b;font-weight:400}
+.ocf-aceite input{width:18px;height:18px;margin:2px 0 0;flex:none}
+.ocf-botao{display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;background:#ffce08;color:#0b2035;padding:15px;font-size:16px;font-weight:800;min-height:52px;cursor:pointer;text-decoration:none;width:100%}
+.ocf-botao:hover{color:#0b2035;background:#ffd633}
+.ocf-botao[disabled]{opacity:.6;cursor:wait}
+.ocf-secundario{border:1px solid #0b2035;background:#fff;color:#0b2035;border-radius:12px;padding:14px;font-size:15px;font-weight:700;min-height:48px;cursor:pointer}
+.ocf-nota{margin:-12px 0 0;font-size:13px;color:#52657a;text-align:center}
+.ocf-erro{margin:0;font-size:13px;color:#b42318;font-weight:600}
+.ocf-erro:empty{display:none}
+.ocf [aria-invalid="true"]{border-color:#b42318!important}
+.ocf-alerta{background:#fdecea;border:1px solid #f5c2bd;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:#7a1a12}
+.ocf-alerta a{color:#7a1a12;font-weight:700}
+.ocf-tela{display:flex;flex-direction:column;gap:16px}
+.ocf-tela h3{margin:0;font-size:24px;line-height:1.2;font-weight:800;color:#0b2035}
+.ocf-tela p{margin:0;font-size:15px;line-height:1.55;color:#33475b}
+.ocf-tela .ocf-pequeno{font-size:13px;line-height:1.5;color:#52657a}
+.ocf-mensagem{background:#e7f8ee;border-radius:12px 12px 12px 4px;padding:12px 14px;font-size:15px;color:#14532d;align-self:flex-start}
+.ocf-qr{align-self:center;width:200px;max-width:100%}
+.ocf-qr svg{width:100%;height:auto;display:block}
+.ocf-ok{width:48px;height:48px;border-radius:50%;background:#e9f6ee;display:flex;align-items:center;justify-content:center}
+.ocf-resumo{background:#f4f7fa;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;color:#33475b}
+.ocf-link{background:none;border:0;padding:0;color:#0b5fae;text-decoration:underline;cursor:pointer;font-size:inherit}
+.ocf [hidden]{display:none!important}
+@media (max-width:600px){.ocf{padding:48px 16px 56px}.ocf-intro h2{font-size:30px}.ocf-cartao{padding:20px;border-radius:16px}.ocf-grade{gap:32px}}
+
+/* Quadro do topo das páginas de Campinas e botão flutuante (onde a página ainda não tem um). */
+.ocf-flutuante{position:fixed;bottom:22px;right:22px;z-index:45;border-radius:50%;background:#25d366;color:#fff;width:58px;height:58px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(0,0,0,.33)}
+.ocf-flutuante:hover{color:#fff}
