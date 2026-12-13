@@ -78,7 +78,7 @@ ${sobre}
 <p class="ocf-erro" data-erro="rua"></p><p class="ocf-erro" data-erro="numero"></p>
 <label class="ocf-campo"><span>Complemento <small>· opcional</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Casa 2, bloco B, apto 31"></label>
 <p class="ocf-erro" data-erro="complemento"></p>
-<p class="ocf-pequeno">O endereço completo só aparece para o técnico que aceitar o seu pedido.</p>
+<p class="ocf-dica">O endereço completo só aparece para o técnico que aceitar o seu pedido.</p>
 <div class="ocf-campo"><span>Tipo de imóvel</span><div class="ocf-chips" role="group" aria-label="Tipo de imóvel">${chips('tipoImovel', IMOVEIS, (x) => x[1], (x) => x[0])}</div></div>
 <p class="ocf-erro" data-erro="tipoImovel"></p>
 <div class="ocf-campo"><span>Quando você precisa?</span><div class="ocf-chips" role="group" aria-label="Quando você precisa?">${chips('quando', QUANDO, (x) => x[1], (x) => x[0])}</div></div>
