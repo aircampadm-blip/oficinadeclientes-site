@@ -86,7 +86,8 @@ function publicar(){
  const commit=rodar('git',['-C',REPO,'rev-parse','--short',ref]).stdout.trim();
  if(!commit)throw Error('referência não encontrada: '+ref);
  const tar=join(pasta,'..',`${pasta.split(sep).pop()}.tar`);
- if(rodar('git',['-C',REPO,'archive','--format=tar','-o',tar,ref]).status!==0)throw Error('git archive falhou');
+ // Sem conversão de fim de linha: publica os bytes do git (LF), como o workflow no Linux; o autocrlf do Windows trocaria por CRLF.
+ if(rodar('git',['-C',REPO,'-c','core.autocrlf=false','-c','core.eol=lf','archive','--format=tar','-o',tar,ref]).status!==0)throw Error('git archive falhou');
  const x=rodar(TAR,['-xf',tar,'-C',pasta]);rmSync(tar,{force:true});
  if(x.status!==0)throw Error('tar falhou: '+x.stderr.trim());
  console.log(`Publicando ${ref} (${commit}) ${enviar?'DE VERDADE':'em ENSAIO (nada é enviado)'}.`);
