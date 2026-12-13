@@ -243,3 +243,35 @@ test('botão do WhatsApp: intent no Android (sem package, volta ao wa.me), whats
   const js = ler('assets/formulario.js');
   assert.match(js, /\$\('\[data-confirmar\]'\)\.addEventListener\('click'/);
 });
+
+// Auditoria do Testador no emulador (13/12 15:4x): só layout e funcionamento, nenhum texto novo.
+test('auditoria: máscara do WhatsApp, erro da marca junto do campo, número com teclado comum, dicas sem letras espaçadas, flutuante some', () => {
+  assert.equal(U.mascaraFone('19990001513'), '(19) 99000-1513');
+  assert.equal(U.mascaraFone('1999000'), '(19) 9900-0');
+  assert.equal(U.mascaraFone('(19) 99000-1513'), '(19) 99000-1513');
+  assert.equal(U.mascaraFone('5519990001513'), '5519990001513', 'com o 55 na frente, não mexe');
+  assert.equal(U.whatsapp(U.mascaraFone('19990001513')).valor, '+5519990001513');
+  const p = ler('geladeiras/index.html');
+  assert.match(p, /name="marcaModelo"[^>]*><span class="ocf-erro" data-erro="marcaModelo" role="alert"><\/span><\/label>/);
+  assert.equal((p.match(/data-erro="marcaModelo"/g) || []).length, 1);
+  assert.doesNotMatch(p, /name="numero"[^>]*inputmode/);
+  const css = ler('assets/formulario.css');
+  assert.match(css, /\.ocf-cartao small,\.ocf-tela small\{letter-spacing:normal/);
+  assert.match(css, /\.ocf-form-na-tela \.oc-wa\{opacity:0;visibility:hidden;pointer-events:none\}/);
+  assert.match(ler('assets/formulario.js'), /classList\.toggle\('ocf-form-na-tela'/);
+});
+
+// Textos aprovados pelo Pablo (Coordenador, 13/12 15:41), em todas as páginas com o formulário de equipamento.
+test('textos A e B: "Ou conte com suas palavras" sem "opcional"; "Tirar foto agora" abre a câmera, a galeria continua', () => {
+  for (const pg of ['geladeiras/index.html', 'campinas/geladeiras/index.html', 'maquinas-de-lavar/index.html']) {
+    const h = ler(pg);
+    assert.match(h, /<span>Ou conte com suas palavras<\/span><textarea name="relato"/, pg);
+    assert.doesNotMatch(h, /Quer contar mais/, pg);
+    assert.match(h, /data-foto>\+ Enviar foto ou etiqueta<\/button><button type="button" class="ocf-foto" data-camera>Tirar foto agora<\/button>/, pg);
+    assert.match(h, /<input type="file" accept="image\/\*" capture="environment" data-arquivo-camera hidden>/, pg);
+    assert.match(h, /<input type="file" accept="image\/\*" data-arquivo hidden multiple>/, pg);
+  }
+  const js = ler('assets/formulario.js');
+  assert.match(js, /\$\('\[data-arquivo-camera\]'\)\.click\(\)/);
+  assert.match(js, /addEventListener\('change', escolheuFotos\)/);
+});
