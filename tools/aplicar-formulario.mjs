@@ -40,14 +40,14 @@ export function secaoFormulario(pagina, waLink) {
 <div class="ocf-alerta" data-outro hidden>Para outros equipamentos, <a href="${esc(waLink)}" rel="noopener noreferrer" target="_blank">fale com a gente pelo WhatsApp</a>.</div>
 <label class="ocf-campo">O que está acontecendo?<textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
 <p class="ocf-erro" data-erro="defeitos"></p>
-${marcaEFoto('Ex.: Brastemp BRM44 ou está na etiqueta', null)}
+${marcaEFoto('Ex.: Brastemp BRM44 ou está na etiqueta')}
 </fieldset>`
     : `<fieldset><legend>${esc(e.sobre)}</legend>
 ${e.tipos.length ? `<div class="ocf-campo"><span>Tipo <small>· se não souber, deixe em branco</small></span><div class="ocf-chips" role="group" aria-label="Tipo">${chips('tipo', e.tipos)}</div></div>` : ''}
 <div class="ocf-campo"><span>O que você percebeu? <small>· pode marcar mais de um</small></span><div class="ocf-chips" role="group" aria-label="O que você percebeu">${chips('defeitos', e.defeitos)}</div></div>
 <p class="ocf-erro" data-erro="defeitos"></p>
 <label class="ocf-campo"><span>Quer contar mais? <small>· opcional</small></span><textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
-${marcaEFoto(e.marca, e.etiquetaOnde)}
+${marcaEFoto(e.marca)}
 </fieldset>`;
   return `${INICIO}
 <section class="ocf" id="formulario" data-api="${API}" data-whatsapp="${WHATSAPP}"${home ? '' : ` data-equipamento="${pagina.equipamento}"`}>
@@ -117,13 +117,12 @@ ${sobre}
 ${FIM}`;
 }
 
-// Card completo (desenho Prop-Formulario, 13/12): a dica da etiqueta logo abaixo da foto.
-function dicaEtiqueta(onde) {
-  return `<p class="ocf-dica" data-dica-etiqueta>Dica: fotografe também a <b>etiqueta</b>${onde ? ' (' + esc(onde) + ')' : ''}. O técnico já chega sabendo o modelo.</p>`;
-}
-function marcaEFoto(exemplo, onde) {
+// Card completo (desenho Prop-Formulario, 13/12): a dica da etiqueta logo abaixo da foto. Texto único, aprovado pelo Pablo
+// (Coordenador, 13/12 11:45), igual em todos os equipamentos.
+const DICA_ETIQUETA = '<p class="ocf-dica" data-dica-etiqueta><b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.</p>';
+function marcaEFoto(exemplo) {
   return `<div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="${esc(exemplo)}"></label>
-<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><input type="file" accept="image/*" data-arquivo hidden multiple><div class="ocf-fotos" data-fotos></div>${dicaEtiqueta(onde)}</div></div>
+<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><input type="file" accept="image/*" data-arquivo hidden multiple><div class="ocf-fotos" data-fotos></div>${DICA_ETIQUETA}</div></div>
 <p class="ocf-erro" data-erro="marcaModelo"></p><p class="ocf-erro" data-erro="fotos"></p>`;
 }
 

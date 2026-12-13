@@ -19,8 +19,6 @@ const OUTRO = { 'Outro problema': 'Outro' };
 export const EQUIPAMENTOS = {
   geladeira: {
     pasta: 'geladeiras', nome: 'Geladeira', sua: 'Sua geladeira', sobre: 'Sobre a sua geladeira', marca: 'Ex.: Brastemp BRM44 ou está na etiqueta',
-    // Onde fica a etiqueta (desenho aprovado). Nos outros equipamentos a dica sai sem o lugar até o Pablo aprovar cada texto.
-    etiquetaOnde: 'na geladeira, fica na parede interna',
     nacional: { caption: 'CONSERTO DE GELADEIRAS', p: 'Um técnico parceiro especializado em refrigeração recebe seu pedido e fala com você pelo WhatsApp. Sem cadastro e sem senha.', relato: 'Ex.: começou ontem, o freezer continua gelando' },
     tipos: ['Frost free', 'Degelo manual', 'Side by side', 'Inverse (freezer embaixo)'],
     defeitos: ['Não gela o refrigerador', 'Não congela o freezer', 'Não liga', 'Vaza água', 'Gela pouco', 'Acumula gelo no freezer', 'Faz barulho', 'Liga e desliga toda hora', 'Porta não veda', 'Desarma o disjuntor', 'Outro'],

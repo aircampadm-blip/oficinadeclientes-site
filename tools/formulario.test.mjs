@@ -188,7 +188,12 @@ test('montarPedido (card completo): rua e número juntos, complemento só com a 
 
 test('formulário gerado (Prop-Formulario): dica da etiqueta, rua, número, complemento, nota, imóvel e prazo', () => {
   const html = readFileSync(new URL('../geladeiras/index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('Dica: fotografe também a <b>etiqueta</b> (na geladeira, fica na parede interna). O técnico já chega sabendo o modelo.'));
+  // Texto único aprovado (13/12 11:45), em todas as páginas.
+  for (const p of ['geladeiras', 'maquinas-de-lavar', 'campinas/geladeiras']) {
+    const pg = readFileSync(new URL('../' + p + '/index.html', import.meta.url), 'utf8');
+    assert.ok(pg.includes('<b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.'), p);
+  }
+  assert.ok(!html.includes('parede interna'));
   for (const t of ['name="rua"', 'name="numero"', 'name="complemento"', 'placeholder="Casa 2, bloco B, apto 31"',
     'O endereço completo só aparece para o técnico que aceitar o seu pedido.', '<span>Tipo de imóvel</span>', '<span>Quando você precisa?</span>',
     'data-campo="quando" data-valor="HOJE"', '>Amanhã</button>', '>Esta semana</button>', '>Sem pressa</button>']) assert.ok(html.includes(t), t);
