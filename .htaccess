@@ -29,3 +29,13 @@ ExpiresByType text/css "access plus 1 hour"
 ExpiresByType application/javascript "access plus 1 hour"
 ExpiresByType text/javascript "access plus 1 hour"
 </IfModule>
+# Páginas (HTML): o navegador sempre pergunta ao servidor antes de usar a cópia guardada (responde 304 se nada mudou).
+# Assim a página nova chega na hora e chama os CSS/JS com a versão nova (?v=, posta na publicação). Coordenador, 13/12.
+<IfModule mod_expires.c>
+ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+<IfModule mod_headers.c>
+<FilesMatch "\.html?$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

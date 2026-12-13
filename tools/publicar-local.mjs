@@ -10,6 +10,7 @@
 // 1. baixa a main do GitHub (git fetch) e exporta uma cópia limpa numa pasta temporária: nunca publica a pasta de trabalho;
 // 2. gera /tecnicos/ a partir do portal (tools/gerar-tecnicos.mjs --permitir-vazio). Se o portal falhar, /tecnicos/ e
 //    sitemap.xml ficam de fora e o servidor mantém a última versão boa;
+// 2b. põe ?v=<hash do conteúdo> nos CSS/JS/imagens chamados pelas páginas (tools/versionar-assets.mjs);
 // 3. compara com o estado guardado no servidor (.ftp-deploy-sync-state-oficina-v12.json, o mesmo do workflow) e envia
 //    por FTPS só o que mudou. Não apaga nada no servidor. Não envia .git, .github, tools/, docs/ nem README.md.
 // Os dados do FTP vêm de um arquivo local fora do git (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD) e nunca são impressos.
@@ -19,6 +20,7 @@ import {tmpdir} from 'node:os';
 import {dirname,join,relative,sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {versionarAssets} from './versionar-assets.mjs';
 
 const REPO=join(dirname(fileURLToPath(import.meta.url)),'..');
 const ESTADO='.ftp-deploy-sync-state-oficina-v12.json';
@@ -100,6 +102,9 @@ function publicar(){
  const portalOk=g.status===0;
  console.log(portalOk?'/tecnicos/ gerado a partir do portal.':'Portal falhou: /tecnicos/ e sitemap.xml ficam de fora (o servidor mantém a última versão boa).\n  '+
   (g.stderr||g.stdout).trim().split('\n').slice(-2).join('\n  '));
+ // 2b. Versão no endereço do CSS/JS/imagens em cada página (?v=<hash>): o navegador não fica com o arquivo velho (13/12).
+ const versionadas=versionarAssets(pasta);
+ console.log(versionadas.length+' página(s) com a versão dos arquivos no endereço (?v=).');
  const locais=listarArquivos(pasta).filter(c=>portalOk||!(c.startsWith('tecnicos/')||c==='sitemap.xml'));
 
  // 3. Estado do servidor (só leitura) e diferença.

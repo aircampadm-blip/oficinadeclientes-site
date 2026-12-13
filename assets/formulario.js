@@ -394,7 +394,9 @@
     };
     if (window.qrcode) return desenhar();
     var s = document.createElement('script');
-    s.src = (document.querySelector('script[src$="assets/formulario.js"]') || {}).src.replace('formulario.js', 'qrcode.js');
+    // O endereço do formulario.js vem com ?v=<versão> desde 13/12 (tools/versionar-assets.mjs): procura por "contém" e tira a versão.
+    var eu = document.querySelector('script[src*="assets/formulario.js"]');
+    s.src = eu ? eu.src.replace(/formulario\.js(\?[^#]*)?$/, 'qrcode.js') : '/assets/qrcode.js';
     s.onload = desenhar; s.onerror = desenhar;
     document.head.appendChild(s);
   }
