@@ -79,3 +79,31 @@
 [data-dentro]:not([hidden]){display:flex;flex-direction:column;gap:16px}
 [data-dentro] > .ocf-erro:empty{display:none}
 [data-dentro] > .ocf-dica{margin-top:-8px}
+/* Tela A aprovada (Pablo, 13/12 14:18; desenho Celular-Depois, "Tela A"): tela inteira, fundo azul-escuro, botão verde grande. */
+.ocf.ocf-foco{min-height:100vh;min-height:100dvh;background:#061d35;padding:16px;box-sizing:border-box;display:block}
+.ocf.ocf-foco .ocf-grade{display:block;max-width:560px;margin:0 auto}
+.ocf.ocf-foco .ocf-cartao{background:none;box-shadow:none;padding:0;border:0;max-width:none}
+.ocf-tela-a{background:#0b2035;color:#fff;border-radius:20px;padding:28px 22px 24px;gap:18px;min-height:calc(100dvh - 32px);box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+.ocf-tela-a:focus{outline:none}
+.ocf-progresso{display:flex;gap:6px}
+.ocf-progresso span{flex:1;height:6px;border-radius:6px;background:#22c55e}
+.ocf-progresso span.agora{background:#ffce08}
+.ocf-ultimo{font-size:14px;font-weight:700;color:#ffce08}
+.ocf-tela.ocf-tela-a h3{font-size:30px;line-height:1.15;font-weight:800;color:#fff}
+.ocf-tela.ocf-tela-a p{font-size:16px;line-height:1.5;color:#c3d8e9}
+.ocf-tela.ocf-tela-a p b{color:#fff}
+.ocf-caixa-wa{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;color:#0b2035}
+.ocf-caixa-wa > span{font-size:13px;color:#52657a}
+.ocf-caixa-wa > strong{font-size:20px}
+.ocf-caixa-wa .ocf-mensagem{background:#dcf8c6;border-radius:12px 12px 4px 12px;padding:12px 14px;font-size:16px;color:#0b2035;align-self:flex-end}
+.ocf-botao.ocf-botao-wa{display:flex;align-items:center;justify-content:center;gap:12px;border-radius:16px;background:#22c55e;color:#fff;padding:18px;font-size:19px;font-weight:800;min-height:64px;text-decoration:none;box-shadow:0 10px 28px #22c55e55;border:0}
+.ocf-botao.ocf-botao-wa:hover{background:#16a34a;color:#fff}
+.ocf-errado{border-top:1px solid #ffffff26;padding-top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ocf-errado > span{font-size:14px;color:#c3d8e9;line-height:1.5}
+.ocf-errado > span b{color:#fff}
+.ocf-tela-a .ocf-copiar{border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+.ocf-tela-a .ocf-link{color:#a9c2da;font-size:14px}
+.ocf-tela-a .ocf-qr{background:#fff;border-radius:16px;padding:12px;width:220px}
+.ocf-tela.ocf-tela-a .ocf-pequeno{color:#c3d8e9}
+.ocf-tela-a .ocf-pequeno .ocf-link{color:#fff}
+@media (min-width:900px){.ocf-tela-a{min-height:0}.ocf-tela-a .ocf-qr{width:240px}}

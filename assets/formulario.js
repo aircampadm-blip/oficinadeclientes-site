@@ -313,7 +313,7 @@
       estado.enviando = false; botao.disabled = false; botao.textContent = 'Solicitar atendimento';
       if (r.status === 201 && r.corpo && r.corpo.codigo) {
         evento('formulario_enviado');
-        var pendente = { codigo: r.corpo.codigo, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s) };
+        var pendente = { codigo: r.corpo.codigo, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s), fone: foneVisivel(s.whatsapp) };
         try { sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify(pendente)); } catch (x) { /* sem sessionStorage: segue sem guardar */ }
         telaA(pendente);
         return;
@@ -336,18 +336,57 @@
 
   /* ---------- Tela A (confirmar pelo WhatsApp) e Tela B (pedido recebido) ---------- */
   var vigia = null;
+  // "(19) 98934-9777" a partir de 5519989349777 (ou do que vier); sem número reconhecível, a linha some.
+  function foneVisivel(v) {
+    var d = String(v || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+    if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+    if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return '';
+  }
+  // Tela A aprovada (Pablo, 13/12 14:18): ocupa a tela inteira; o resto da página (seções, chamadas, botão flutuante) some.
+  // Some por estilo e não por hidden: o botão flutuante tem display próprio, que venceria o hidden.
+  var ocultos = [];
+  function foco(sim) {
+    ocultos.forEach(function (o) { o.el.style.display = o.antes; }); ocultos = [];
+    raiz.classList.toggle('ocf-foco', sim);
+    if (!sim) return;
+    for (var el = raiz; el && el.parentElement && el !== document.body; el = el.parentElement) {
+      Array.prototype.forEach.call(el.parentElement.children, function (irmao) {
+        if (irmao !== el && !irmao.hidden && !/^(SCRIPT|STYLE|LINK|META|NOSCRIPT)$/.test(irmao.tagName)) { ocultos.push({ el: irmao, antes: irmao.style.display }); irmao.style.display = 'none'; }
+      });
+    }
+    var intro = $('.ocf-intro'); if (intro) { ocultos.push({ el: intro, antes: intro.style.display }); intro.style.display = 'none'; }
+  }
+  // No computador, o QR code vem em destaque (item 8); no celular, só se pedir.
+  var computador = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches);
   function telaA(p) {
     mostrar(form, false); mostrar($('[data-tela-b]'), false);
     var a = $('[data-tela-a]');
     $('[data-mensagem]').textContent = 'Confirmo meu pedido #' + p.codigo;
     $('[data-confirmar]').href = p.link;
-    mostrar($('[data-qr]'), false); mostrar($('[data-vencido]'), false);
+    // Página antiga no cache do navegador (sem os elementos novos): segue sem eles, sem quebrar.
+    var fone = p.fone || '', campoFone = $('[data-fone]'), copiar = $('[data-copiar]');
+    if (campoFone) { campoFone.textContent = fone; mostrar(campoFone, !!fone); mostrar($('[data-fone-rotulo]'), !!fone); }
+    if (copiar) copiar.textContent = 'Copiar a mensagem';
+    mostrar($('[data-qr]'), false); mostrar($('[data-vencido]'), false); mostrar($('[data-ver-qr]'), !computador);
+    foco(true);
     mostrar(a, true);
-    if (a.scrollIntoView) a.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    window.scrollTo(0, 0);
     a.focus({ preventScroll: true });
+    if (computador) verQr();
     acompanhar(p);
   }
-  $('[data-ver-qr]').addEventListener('click', function () {
+  if ($('[data-copiar]')) $('[data-copiar]').addEventListener('click', function () {
+    var b = this, texto = $('[data-mensagem]').textContent;
+    var pronto = function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar a mensagem'; }, 2500); };
+    var antigo = function () {
+      var t = document.createElement('textarea'); t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) { /* nada */ } document.body.removeChild(t); pronto();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(pronto, antigo); else antigo();
+  });
+  $('[data-ver-qr]').addEventListener('click', function () { verQr(); });
+  function verQr() {
     var lugar = $('[data-qr]'), link = $('[data-confirmar]').href;
     var desenhar = function () {
       try { var q = window.qrcode(0, 'M'); q.addData(link); q.make(); lugar.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true, alt: 'QR code para confirmar o pedido pelo WhatsApp' }); mostrar(lugar, true); }
@@ -358,7 +397,7 @@
     s.src = (document.querySelector('script[src$="assets/formulario.js"]') || {}).src.replace('formulario.js', 'qrcode.js');
     s.onload = desenhar; s.onerror = desenhar;
     document.head.appendChild(s);
-  });
+  }
   function acompanhar(p) {
     if (vigia) clearInterval(vigia);
     var fim = Date.parse(p.expiraEm) + 60000;
@@ -379,7 +418,7 @@
   function telaB(p, numero) {
     try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ }
     evento('formulario_confirmado');
-    mostrar($('[data-tela-a]'), false);
+    mostrar($('[data-tela-a]'), false); foco(false);
     $('[data-nome]').textContent = p.nome;
     todos('[data-codigo]').forEach(function (s) { s.textContent = numero; });
     var r = $('[data-resumo]'); r.textContent = '';
@@ -387,12 +426,12 @@
     if (p.resumo.oque) r.appendChild(document.createTextNode(' · ' + p.resumo.oque));
     if (p.resumo.lugar) { r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode(p.resumo.lugar)); }
     r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Pedido nº #' + numero));
-    var t = $('[data-tela-b]'); mostrar(t, true); t.focus({ preventScroll: true });
+    var t = $('[data-tela-b]'); mostrar(t, true); if (t.scrollIntoView) t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true });
   }
   $('[data-recomecar]').addEventListener('click', function () {
     pararVigia();
     try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ }
-    mostrar($('[data-tela-a]'), false); mostrar(form, true);
+    mostrar($('[data-tela-a]'), false); foco(false); mostrar(form, true);
     form.elements.aceite.checked = false;
     form.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });

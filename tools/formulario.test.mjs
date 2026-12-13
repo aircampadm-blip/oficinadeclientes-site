@@ -111,7 +111,16 @@ test('cartão de defeito marca o defeito mais próximo; sem correspondência, na
 
 test('textos aprovados da Tela A, da Tela B e da Tela C', () => {
   const html = ler('campinas/geladeiras/index.html');
-  assert.match(html, /Falta só confirmar pelo WhatsApp/);
+  // Tela A nova (Pablo, 13/12 14:18; desenho Celular-Depois).
+  assert.match(html, /Último passo · falta 1 de 2/);
+  assert.match(html, /<h3>Envie a mensagem no WhatsApp para confirmar seu pedido<\/h3>/);
+  assert.match(html, /Sem essa mensagem, <b>o pedido não vai para os técnicos\.<\/b>/);
+  assert.match(html, /Use o WhatsApp do número que você informou:/);
+  assert.match(html, /class="ocf-botao ocf-botao-wa" data-confirmar[^>]*>.*Abrir o WhatsApp e enviar<\/a>/);
+  assert.match(html, /Abriu o WhatsApp errado\? Copie a mensagem e envie para <b>\(19\) 99517-6568<\/b>\./);
+  assert.match(html, />Copiar a mensagem<\/button>/);
+  assert.match(html, />Está no computador\? Ler o QR code<\/button>/);
+  assert.doesNotMatch(html, /Falta só confirmar pelo WhatsApp/);
   assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido #<span data-codigo><\/span> foi confirmado\./);
   assert.match(html, /Quando um técnico parceiro aceitar, ele fala com você pelo WhatsApp para combinar a visita\. Você também recebe um aviso nosso\./);
   assert.match(html, /Ainda não temos técnicos parceiros em <span data-cidade><\/span>/);
@@ -198,4 +207,21 @@ test('formulário gerado (Prop-Formulario): dica da etiqueta, rua, número, comp
     'O endereço completo só aparece para o técnico que aceitar o seu pedido.', '<span>Tipo de imóvel</span>', '<span>Quando você precisa?</span>',
     'data-campo="quando" data-valor="HOJE"', '>Amanhã</button>', '>Esta semana</button>', '>Sem pressa</button>']) assert.ok(html.includes(t), t);
   assert.ok(!html.includes('Tipo de imóvel <small>· opcional</small>'));
+});
+
+test('Tela A: tela inteira, número formatado, copiar e QR em destaque no computador', () => {
+  const js = ler('assets/formulario.js'), css = ler('assets/formulario.css');
+  // O resto da página some (seções, chamadas e o botão flutuante, que tem display próprio) e volta na Tela B ou ao recomeçar.
+  assert.match(js, /function foco\(sim\)/);
+  assert.match(js, /irmao\.style\.display = 'none'/);
+  assert.match(js, /foco\(true\);[\s\S]*window\.scrollTo\(0, 0\)/);
+  assert.equal((js.match(/foco\(false\)/g) || []).length, 2);
+  assert.match(js, /b\.textContent = 'Copiado'/);
+  assert.match(js, /if \(computador\) verQr\(\)/);
+  assert.match(css, /\.ocf-botao\.ocf-botao-wa\{[^}]*background:#22c55e[^}]*min-height:64px/);
+  // Número como o cliente informou, formatado.
+  const f = new Function(js.slice(js.indexOf('function foneVisivel'), js.indexOf('// Tela A aprovada')) + 'return foneVisivel;')();
+  assert.equal(f('+5519989349777'), '(19) 98934-9777');
+  assert.equal(f('1932345678'), '(19) 3234-5678');
+  assert.equal(f(''), '');
 });
