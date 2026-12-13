@@ -249,7 +249,13 @@ test('auditoria: máscara do WhatsApp, erro da marca junto do campo, número com
   assert.equal(U.mascaraFone('19990001513'), '(19) 99000-1513');
   assert.equal(U.mascaraFone('1999000'), '(19) 9900-0');
   assert.equal(U.mascaraFone('(19) 99000-1513'), '(19) 99000-1513');
-  assert.equal(U.mascaraFone('5519990001513'), '5519990001513', 'com o 55 na frente, não mexe');
+  // Com o 55 na frente (Testador, 13/12 16:0x): "+55 (19) 99000-1513", também digitando dígito a dígito.
+  assert.equal(U.mascaraFone('5519990001513'), '+55 (19) 99000-1513');
+  const digitar = (t) => [...t].reduce((v, ch) => U.mascaraFone(v + ch), '');
+  assert.equal(digitar('19990001513'), '(19) 99000-1513');
+  assert.equal(digitar('5519990001513'), '+55 (19) 99000-1513');
+  assert.equal(digitar('+5519990001513'), '+55 (19) 99000-1513');
+  assert.equal(U.whatsapp(digitar('5519990001513')).valor, '+5519990001513');
   assert.equal(U.whatsapp(U.mascaraFone('19990001513')).valor, '+5519990001513');
   const p = ler('geladeiras/index.html');
   assert.match(p, /name="marcaModelo"[^>]*><span class="ocf-erro" data-erro="marcaModelo" role="alert"><\/span><\/label>/);
@@ -274,4 +280,14 @@ test('textos A e B: "Ou conte com suas palavras" sem "opcional"; "Tirar foto ago
   const js = ler('assets/formulario.js');
   assert.match(js, /\$\('\[data-arquivo-camera\]'\)\.click\(\)/);
   assert.match(js, /addEventListener\('change', escolheuFotos\)/);
+});
+
+// Testador, 13/12 16:0x: imagem tardia sem medida cresce no meio da rolagem e a âncora #formulario para antes.
+test('páginas com o formulário: toda <img loading="lazy"> tem width e height reais; a dos defeitos tem height:auto', async () => {
+  const { aplicarMedidas, medidas } = await import('./dimensoes-imagens.mjs');
+  const r = aplicarMedidas(RAIZ, { gravar: false });
+  assert.deepEqual(r, { mudou: [], faltas: [] }, 'rode node tools/dimensoes-imagens.mjs');
+  assert.deepEqual(medidas(readFileSync(join(RAIZ, 'assets', 'defeito.webp'))), { w: 1000, h: 1000 });
+  assert.match(ler('geladeiras/index.html'), /src="\.\.\/assets\/defeito\.webp" width="1000" height="1000"/);
+  assert.match(ler('style.css'), /\.issues img\{width:100%;height:auto;/);
 });

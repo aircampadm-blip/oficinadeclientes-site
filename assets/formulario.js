@@ -18,12 +18,22 @@
     return { ok: true, valor: '+55' + d };
   };
   // Máscara enquanto digita (auditoria do Testador, 13/12): "(19) 99000-1513". Com o 55 na frente ou mais de 11 dígitos, não mexe.
+  // Com o código do país (começa com "+", ou 12-13 dígitos começando por 55): "+55 (19) 99000-1513" (Testador, 13/12 16:0x).
   U.mascaraFone = function (v) {
-    var d = U.digitos(v);
-    if (!d || d.length > 11 || /^55\d{10,}/.test(d)) return String(v || '');
-    if (d.length <= 2) return '(' + d;
-    var ddd = d.slice(0, 2), resto = d.slice(2), corte = resto.length > 8 ? 5 : 4;
-    return '(' + ddd + ') ' + (resto.length > corte ? resto.slice(0, corte) + '-' + resto.slice(corte) : resto);
+    var bruto = String(v || ''), d = U.digitos(bruto);
+    if (!d) return bruto;
+    var local = function (x) {
+      if (x.length <= 2) return '(' + x;
+      var ddd = x.slice(0, 2), resto = x.slice(2), corte = resto.length > 8 ? 5 : 4;
+      return '(' + ddd + ') ' + (resto.length > corte ? resto.slice(0, corte) + '-' + resto.slice(corte) : resto);
+    };
+    var comPais = /^\s*\+/.test(bruto) || (d.length >= 12 && d.indexOf('55') === 0);
+    if (comPais) {
+      if (d.indexOf('55') !== 0) return '+' + d;          // outro país: só os dígitos
+      if (d.length <= 2) return '+' + d;
+      return d.length - 2 > 11 ? '+' + d : '+55 ' + local(d.slice(2));
+    }
+    return d.length > 11 ? d : local(d);
   };
   U.nomeValido = function (v) { var s = String(v || '').trim(); return s.length >= 2 && s.length <= 40 && /^[\p{L}][\p{L}' .-]*$/u.test(s); };
   U.reais = function (centavos) { return 'R$ ' + (centavos / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
