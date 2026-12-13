@@ -9,6 +9,8 @@ export const WHATSAPP_ANTIGO = '5519996665328';
 export const WHATSAPP_ANTIGO_VISIVEL = '(19) 99666-5328';
 export const API = 'https://portal.oficinadeclientes.com.br';
 export const IMOVEIS = [['CASA', 'Casa'], ['APARTAMENTO', 'Apartamento'], ['COMERCIO', 'Comércio']];
+// "Quando você precisa?" (card completo, 13/12): o id é o que a API aceita.
+export const QUANDO = [['HOJE', 'Hoje'], ['AMANHA', 'Amanhã'], ['ESTA_SEMANA', 'Esta semana'], ['SEM_PRESSA', 'Sem pressa']];
 
 const BARULHO = { 'Barulho excessivo': 'Faz barulho', 'Fazendo barulho': 'Faz barulho', 'Ruído excessivo': 'Faz barulho', 'Ruído anormal': 'Faz barulho', 'Ruído ou vibração': 'Faz barulho' };
 const VAZA = { 'Vazamento de água': 'Vaza água', 'Vazando água': 'Vaza água' };

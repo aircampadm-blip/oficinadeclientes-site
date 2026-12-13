@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EQUIPAMENTOS, IMOVEIS, WHATSAPP, WHATSAPP_VISIVEL, WHATSAPP_ANTIGO, WHATSAPP_ANTIGO_VISIVEL, API, paginas, defeitoDoCartao } from './formulario/dados.mjs';
+import { EQUIPAMENTOS, IMOVEIS, QUANDO, WHATSAPP, WHATSAPP_VISIVEL, WHATSAPP_ANTIGO, WHATSAPP_ANTIGO_VISIVEL, API, paginas, defeitoDoCartao } from './formulario/dados.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const INICIO = '<!-- formulario:inicio -->', FIM = '<!-- formulario:fim -->';
@@ -74,7 +74,15 @@ ${sobre}
 <button type="button" class="ocf-secundario" data-trocar-cep>Trocar o CEP</button>
 </div>
 <div data-dentro hidden>
-<div class="ocf-campo"><span>Tipo de imóvel <small>· opcional</small></span><div class="ocf-chips" role="group" aria-label="Tipo de imóvel">${chips('tipoImovel', IMOVEIS, (x) => x[1], (x) => x[0])}</div></div>
+<div class="ocf-endereco"><label class="ocf-campo ocf-rua">Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120"></label><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" inputmode="numeric" maxlength="12"></label></div>
+<p class="ocf-erro" data-erro="rua"></p><p class="ocf-erro" data-erro="numero"></p>
+<label class="ocf-campo"><span>Complemento <small>· opcional</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Casa 2, bloco B, apto 31"></label>
+<p class="ocf-erro" data-erro="complemento"></p>
+<p class="ocf-dica">O endereço completo só aparece para o técnico que aceitar o seu pedido.</p>
+<div class="ocf-campo"><span>Tipo de imóvel</span><div class="ocf-chips" role="group" aria-label="Tipo de imóvel">${chips('tipoImovel', IMOVEIS, (x) => x[1], (x) => x[0])}</div></div>
+<p class="ocf-erro" data-erro="tipoImovel"></p>
+<div class="ocf-campo"><span>Quando você precisa?</span><div class="ocf-chips" role="group" aria-label="Quando você precisa?">${chips('quando', QUANDO, (x) => x[1], (x) => x[0])}</div></div>
+<p class="ocf-erro" data-erro="quando"></p>
 <div class="ocf-taxa" data-taxa><b>Taxa de visita em <span data-cidade></span>: <span data-valor></span></b><br>Cobrada só se você não aprovar o orçamento do técnico.</div>
 </div>
 </fieldset>
@@ -109,9 +117,12 @@ ${sobre}
 ${FIM}`;
 }
 
+// Card completo (desenho Prop-Formulario, 13/12): a dica da etiqueta logo abaixo da foto. Texto único, aprovado pelo Pablo
+// (Coordenador, 13/12 11:45), igual em todos os equipamentos.
+const DICA_ETIQUETA = '<p class="ocf-dica" data-dica-etiqueta><b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.</p>';
 function marcaEFoto(exemplo) {
   return `<div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="${esc(exemplo)}"></label>
-<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><input type="file" accept="image/*" data-arquivo hidden multiple><div class="ocf-fotos" data-fotos></div></div></div>
+<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><input type="file" accept="image/*" data-arquivo hidden multiple><div class="ocf-fotos" data-fotos></div>${DICA_ETIQUETA}</div></div>
 <p class="ocf-erro" data-erro="marcaModelo"></p><p class="ocf-erro" data-erro="fotos"></p>`;
 }
 

@@ -234,7 +234,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <p class="ocf-erro" data-erro="defeitos"></p>
 <label class="ocf-campo"><span>Quer contar mais? <small>· opcional</small></span><textarea name="relato" rows="3" maxlength="1000" placeholder="Ex.: começou ontem, depois de uma queda de energia"></textarea></label>
 <div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="Ex.: IBBL FR600 ou está na etiqueta"></label>
-<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><input type="file" accept="image/*" data-arquivo hidden multiple><div class="ocf-fotos" data-fotos></div></div></div>
+<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><input type="file" accept="image/*" data-arquivo hidden multiple><div class="ocf-fotos" data-fotos></div><p class="ocf-dica" data-dica-etiqueta><b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.</p></div></div>
 <p class="ocf-erro" data-erro="marcaModelo"></p><p class="ocf-erro" data-erro="fotos"></p>
 </fieldset>
 <fieldset><legend>Onde fica o equipamento?</legend>
@@ -249,7 +249,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <button type="button" class="ocf-secundario" data-trocar-cep>Trocar o CEP</button>
 </div>
 <div data-dentro hidden>
-<div class="ocf-campo"><span>Tipo de imóvel <small>· opcional</small></span><div class="ocf-chips" role="group" aria-label="Tipo de imóvel"><button type="button" class="ocf-chip" data-campo="tipoImovel" data-valor="CASA" aria-pressed="false">Casa</button><button type="button" class="ocf-chip" data-campo="tipoImovel" data-valor="APARTAMENTO" aria-pressed="false">Apartamento</button><button type="button" class="ocf-chip" data-campo="tipoImovel" data-valor="COMERCIO" aria-pressed="false">Comércio</button></div></div>
+<div class="ocf-endereco"><label class="ocf-campo ocf-rua">Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120"></label><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" inputmode="numeric" maxlength="12"></label></div>
+<p class="ocf-erro" data-erro="rua"></p><p class="ocf-erro" data-erro="numero"></p>
+<label class="ocf-campo"><span>Complemento <small>· opcional</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Casa 2, bloco B, apto 31"></label>
+<p class="ocf-erro" data-erro="complemento"></p>
+<p class="ocf-dica">O endereço completo só aparece para o técnico que aceitar o seu pedido.</p>
+<div class="ocf-campo"><span>Tipo de imóvel</span><div class="ocf-chips" role="group" aria-label="Tipo de imóvel"><button type="button" class="ocf-chip" data-campo="tipoImovel" data-valor="CASA" aria-pressed="false">Casa</button><button type="button" class="ocf-chip" data-campo="tipoImovel" data-valor="APARTAMENTO" aria-pressed="false">Apartamento</button><button type="button" class="ocf-chip" data-campo="tipoImovel" data-valor="COMERCIO" aria-pressed="false">Comércio</button></div></div>
+<p class="ocf-erro" data-erro="tipoImovel"></p>
+<div class="ocf-campo"><span>Quando você precisa?</span><div class="ocf-chips" role="group" aria-label="Quando você precisa?"><button type="button" class="ocf-chip" data-campo="quando" data-valor="HOJE" aria-pressed="false">Hoje</button><button type="button" class="ocf-chip" data-campo="quando" data-valor="AMANHA" aria-pressed="false">Amanhã</button><button type="button" class="ocf-chip" data-campo="quando" data-valor="ESTA_SEMANA" aria-pressed="false">Esta semana</button><button type="button" class="ocf-chip" data-campo="quando" data-valor="SEM_PRESSA" aria-pressed="false">Sem pressa</button></div></div>
+<p class="ocf-erro" data-erro="quando"></p>
 <div class="ocf-taxa" data-taxa><b>Taxa de visita em <span data-cidade></span>: <span data-valor></span></b><br>Cobrada só se você não aprovar o orçamento do técnico.</div>
 </div>
 </fieldset>

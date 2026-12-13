@@ -32,7 +32,8 @@
     if (corpo.erro === 'campo_invalido' && corpo.campo) {
       var m = { equipamento: 'Escolha o equipamento.', defeitos: 'Marque o que está acontecendo ou conte com suas palavras.', relato: 'Conte o que está acontecendo (até 1.000 letras).',
         marcaModelo: 'Informe a marca e o modelo (ou o que estiver na etiqueta).', cep: 'Confira o CEP.', nome: 'Informe seu primeiro nome.', whatsapp: 'Informe o WhatsApp com DDD.',
-        aceite: 'Para continuar, aceite os Termos e a Política.', fotos: 'Não conseguimos usar esta foto. Tente outra (JPG ou PNG).', tipoImovel: 'Escolha o tipo de imóvel de novo.', tipo: 'Escolha o tipo de novo.' };
+        aceite: 'Para continuar, aceite os Termos e a Política.', fotos: 'Não conseguimos usar esta foto. Tente outra (JPG ou PNG).', tipoImovel: 'Escolha o tipo de imóvel de novo.', tipo: 'Escolha o tipo de novo.',
+        rua: 'Informe a rua.', numero: 'Informe o número.', complemento: 'Confira o complemento.', quando: 'Escolha quando você precisa.' };
       return { tipo: 'campo', campo: corpo.campo, mensagem: corpo.mensagem || m[corpo.campo] || 'Confira este campo.' };
     }
     return { tipo: 'falha' };
@@ -45,6 +46,10 @@
     if (relato) p.relato = relato.slice(0, 1000);
     if (s.tipo) p.tipo = s.tipo;
     if (s.tipoImovel) p.tipoImovel = s.tipoImovel;
+    // Card completo (13/12): endereço (só sai para o técnico depois da compra) e "Quando você precisa?".
+    var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim(), complemento = String(s.complemento || '').trim();
+    if (rua && numero) { p.rua = rua.slice(0, 120); p.numero = numero.slice(0, 12); if (complemento) p.complemento = complemento.slice(0, 80); }
+    if (s.quando) p.quando = s.quando;
     if (s.fotos && s.fotos.length) p.fotos = s.fotos.slice(0, 2).map(function (f) { return { base64: f.base64 }; });
     if (s.codigoAtendimento) p.codigoAtendimento = s.codigoAtendimento;
     return p;
@@ -58,6 +63,13 @@
     var mm = String(s.marcaModelo || '').trim();
     if (mm.length < 2 || mm.length > 80) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
     if (!s.cobertura) e.cep = U.cepValido(s.cep) ? 'Aguarde a consulta do CEP.' : 'Informe o CEP do local do equipamento.';
+    else {
+      var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim();
+      if (rua.length < 2) e.rua = 'Informe a rua.';
+      if (!numero) e.numero = 'Informe o número.';
+      if (!s.tipoImovel) e.tipoImovel = 'Escolha o tipo de imóvel.';
+      if (!s.quando) e.quando = 'Escolha quando você precisa.';
+    }
     if (!U.nomeValido(s.nome)) e.nome = 'Informe seu primeiro nome.';
     var w = U.whatsapp(s.whatsappBruto);
     if (!w.ok) e.whatsapp = w.mensagem;
@@ -74,7 +86,7 @@
   var $ = function (sel) { return raiz.querySelector(sel); };
   var todos = function (sel) { return Array.prototype.slice.call(raiz.querySelectorAll(sel)); };
   var CHAVE_PENDENTE = 'ocf_pendente';
-  var estado = { equipamento: raiz.getAttribute('data-equipamento') || '', tipo: '', tipoImovel: '', defeitos: [], fotos: [], local: null, taxa: null, enviando: false, iniciou: false };
+  var estado = { equipamento: raiz.getAttribute('data-equipamento') || '', tipo: '', tipoImovel: '', quando: '', ruaDoCep: '', defeitos: [], fotos: [], local: null, taxa: null, enviando: false, iniciou: false };
 
   function evento(nome, extra) {
     window.dataLayer = window.dataLayer || [];
@@ -111,14 +123,23 @@
   function lerChips() {
     estado.defeitos = todos('.ocf-chip[data-campo="defeitos"][aria-pressed="true"]').map(function (b) { return b.getAttribute('data-valor'); });
     var um = function (c) { var b = $('.ocf-chip[data-campo="' + c + '"][aria-pressed="true"]'); return b ? b.getAttribute('data-valor') : ''; };
-    estado.tipo = um('tipo'); estado.tipoImovel = um('tipoImovel');
+    estado.tipo = um('tipo'); estado.tipoImovel = um('tipoImovel'); estado.quando = um('quando');
     if (HOME) estado.equipamento = um('equipamento');
   }
+  // D4 do reteste (13/12): o erro de um campo de texto some assim que o cliente digita nele.
+  form.addEventListener('input', function (ev) {
+    var nome = ev.target && ev.target.name;
+    if (!nome || nome === 'cep') return;
+    erro(nome === 'relato' ? 'defeitos' : nome, '');
+  });
+  form.addEventListener('change', function (ev) { if (ev.target && ev.target.name === 'aceite' && ev.target.checked) erro('aceite', ''); });
   raiz.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.ocf-chip');
     if (!b) return;
     iniciar();
     var campo = b.getAttribute('data-campo'), valor = b.getAttribute('data-valor'), ligado = b.getAttribute('aria-pressed') === 'true';
+    // D4 do reteste (13/12): ao escolher, o erro do campo some na hora (defeitos: marcar um também resolve o "conte o que acontece").
+    erro(campo, '');
     if (campo === 'equipamento') {
       marcarChip(campo, valor, true);
       var antes = estado.equipamento; lerChips();
@@ -177,6 +198,9 @@
         return;
       }
       $('[data-lugar]').textContent = l.bairro + ', ' + l.cidade + '/' + l.uf;
+      // A rua do CEP já vem preenchida; o cliente pode corrigir (e não apagamos o que ele digitou).
+      var campoRua = form.elements.rua;
+      if (campoRua && l.rua && (!campoRua.value.trim() || campoRua.value === estado.ruaDoCep)) { campoRua.value = l.rua; estado.ruaDoCep = l.rua; }
       todos('[data-taxa] [data-cidade]').forEach(function (s) { s.textContent = l.cidade; });
       aplicarTaxa(l.taxa);
       mostrar($('[data-local]'), true); mostrar($('[data-dentro]'), true); mostrar($('[data-contato]'), true);
@@ -277,6 +301,7 @@
     iniciar(); lerChips(); limparErros();
     var s = { home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
+      rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, tipoImovel: estado.tipoImovel, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
     campos.forEach(function (c) { erro(c, problemas[c]); });

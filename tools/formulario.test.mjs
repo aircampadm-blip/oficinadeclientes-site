@@ -141,8 +141,11 @@ test('CEP, nome, valor em reais', () => {
 });
 
 test('conferir: aponta cada campo faltando e aceita o pedido completo', () => {
-  const base = { home: false, equipamento: 'geladeira', defeitos: ['Não liga'], relato: '', marcaModelo: 'Marca Fictícia X1', cep: '13010-000', cobertura: true, nome: 'Ana', whatsappBruto: '(19) 90000-0000', aceite: true };
+  const base = { home: false, equipamento: 'geladeira', defeitos: ['Não liga'], relato: '', marcaModelo: 'Marca Fictícia X1', cep: '13010-000', cobertura: true, nome: 'Ana', whatsappBruto: '(19) 90000-0000', aceite: true,
+    rua: 'Rua Fictícia', numero: '555', tipoImovel: 'CASA', quando: 'AMANHA' };
   assert.deepEqual({ ...U.conferir(base) }, {});
+  // Card completo (13/12): com o CEP atendido, rua, número, tipo de imóvel e prazo são pedidos; o complemento é opcional.
+  assert.deepEqual(Object.keys(U.conferir({ ...base, rua: ' ', numero: '', tipoImovel: '', quando: '' })).sort(), ['numero', 'quando', 'rua', 'tipoImovel']);
   const e = U.conferir({ ...base, defeitos: [], relato: '', marcaModelo: '', cobertura: false, nome: '', whatsappBruto: '123', aceite: false });
   assert.deepEqual(Object.keys(e).sort(), ['aceite', 'cep', 'defeitos', 'marcaModelo', 'nome', 'whatsapp']);
   assert.deepEqual({ ...U.conferir({ ...base, defeitos: [], relato: 'parou de gelar' }) }, {});
@@ -173,4 +176,26 @@ test('aplicar numa cópia do site: grava e a segunda rodada não muda nada', () 
     assert.deepEqual(aplicar(tmp, { gravar: true }), []);
     assert.deepEqual(aplicar(tmp, { gravar: false }), []);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('montarPedido (card completo): rua e número juntos, complemento só com a rua, prazo', () => {
+  const base = { equipamento: 'geladeira', defeitos: ['Não liga'], marcaModelo: 'Marca X', cep: '13010-000', nome: 'Ana', whatsapp: '+5519900000000', aceite: true, taxaVersao: 'v1' };
+  const p = U.montarPedido({ ...base, rua: ' Rua Fictícia ', numero: '555', complemento: ' Casa 2 ', quando: 'AMANHA' });
+  assert.deepEqual([p.rua, p.numero, p.complemento, p.quando], ['Rua Fictícia', '555', 'Casa 2', 'AMANHA']);
+  const sem = U.montarPedido({ ...base, rua: '', numero: '', complemento: 'Casa 2' });
+  assert.deepEqual([sem.rua, sem.numero, sem.complemento, sem.quando], [undefined, undefined, undefined, undefined]);
+});
+
+test('formulário gerado (Prop-Formulario): dica da etiqueta, rua, número, complemento, nota, imóvel e prazo', () => {
+  const html = readFileSync(new URL('../geladeiras/index.html', import.meta.url), 'utf8');
+  // Texto único aprovado (13/12 11:45), em todas as páginas.
+  for (const p of ['geladeiras', 'maquinas-de-lavar', 'campinas/geladeiras']) {
+    const pg = readFileSync(new URL('../' + p + '/index.html', import.meta.url), 'utf8');
+    assert.ok(pg.includes('<b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.'), p);
+  }
+  assert.ok(!html.includes('parede interna'));
+  for (const t of ['name="rua"', 'name="numero"', 'name="complemento"', 'placeholder="Casa 2, bloco B, apto 31"',
+    'O endereço completo só aparece para o técnico que aceitar o seu pedido.', '<span>Tipo de imóvel</span>', '<span>Quando você precisa?</span>',
+    'data-campo="quando" data-valor="HOJE"', '>Amanhã</button>', '>Esta semana</button>', '>Sem pressa</button>']) assert.ok(html.includes(t), t);
+  assert.ok(!html.includes('Tipo de imóvel <small>· opcional</small>'));
 });
