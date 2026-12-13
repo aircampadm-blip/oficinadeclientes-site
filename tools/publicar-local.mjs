@@ -30,6 +30,9 @@ const TAR=windows?'C:\\Windows\\System32\\tar.exe':'tar';
 const args=process.argv.slice(2);
 const arg=n=>{const i=args.indexOf(n);return i>=0?args[i+1]:undefined};
 const enviar=args.includes('--enviar');
+// --forcar: reenvia mesmo o que o estado do servidor diz estar igual (13/12: o envio em lote gravou arquivos vazios).
+// --so CAMINHO: envia só esse arquivo (para testar).
+const forcar=args.includes('--forcar');const so=arg('--so');
 const ref=arg('--ref')??'origin/main';
 const caminhoSegredos=arg('--segredos')??process.env.OFICINA_FTP_ENV??SEGREDOS_PADRAO;
 
@@ -114,7 +117,7 @@ function publicar(){
 
  const noServidor=new Map((anterior?.data??[]).filter(d=>d.type==='file').map(d=>[d.name,d.hash]));
  const itens=locais.map(c=>({name:c,size:statSync(join(pasta,c)).size,hash:hash(join(pasta,c))}));
- const mudados=itens.filter(i=>noServidor.get(i.name)!==i.hash);
+ const mudados=itens.filter(i=>(forcar||noServidor.get(i.name)!==i.hash)&&(!so||i.name===so));
  const novos=mudados.filter(i=>!noServidor.has(i.name)).length;
  for(const i of mudados)console.log((noServidor.has(i.name)?'  alterado  ':'  novo      ')+i.name+'  ('+kb(i.size)+')');
  const soNoServidor=[...noServidor.keys()].filter(n=>!locais.includes(n));
@@ -127,9 +130,19 @@ function publicar(){
  if(!mudados.length){console.log('Nada mudou: nada a enviar.');return}
 
  // 4. Envio numa conexão só (o curl reaproveita a sessão), criando as pastas que faltarem.
- const linhas=mudados.flatMap(i=>['upload-file = '+aspas(join(pasta,i.name)),'url = '+aspas(url(s,i.name))]);
- const up=curl(s,linhas,['--ftp-create-dirs']);
- if(up.status!==0)throw Error('envio falhou (curl '+up.status+'): '+up.stderr.trim()+'. O estado do servidor não foi trocado: rode de novo.');
+ // 13/12: com vários pares upload-file/url num -K só, o curl do Windows gravou vazios todos menos o último.
+ // Agora: um curl por arquivo, e o tamanho no servidor é conferido (SIZE) depois de cada envio.
+ let n=0;
+ for(const i of mudados){
+  const up=curl(s,['upload-file = '+aspas(join(pasta,i.name)),'url = '+aspas(url(s,i.name))],['--ftp-create-dirs']);
+  if(up.status!==0)throw Error('envio de '+i.name+' falhou (curl '+up.status+'): '+up.stderr.trim()+'. O estado do servidor não foi trocado: rode de novo.');
+  const t=curl(s,['url = '+aspas(url(s,i.name))],['--head']);
+  const tam=Number((t.stdout.match(/Content-Length:\s*(\d+)/i)||[])[1]);
+  if(tam!==i.size)throw Error('o servidor ficou com '+i.name+' de '+tam+' bytes (esperado '+i.size+'). O estado do servidor não foi trocado.');
+  if(++n%20===0)console.log('  '+n+' de '+mudados.length+' enviados e conferidos');
+ }
+ console.log('  '+n+' arquivo(s) enviados, um por um, com o tamanho conferido no servidor.');
+ if(so){console.log('Só '+so+' (--so): o estado do servidor não foi trocado.');return}
  // O estado só é trocado no fim: se o envio cair no meio, a próxima rodada manda de novo o que faltou.
  // Mantém no estado o que só existe no servidor, porque nada é apagado.
  const pastas=[...new Set(itens.flatMap(i=>i.name.split('/').slice(0,-1).map((_,k,a)=>a.slice(0,k+1).join('/'))))];
