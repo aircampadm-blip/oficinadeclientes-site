@@ -225,3 +225,21 @@ test('Tela A: tela inteira, número formatado, copiar e QR em destaque no comput
   assert.equal(f('1932345678'), '(19) 3234-5678');
   assert.equal(f(''), '');
 });
+
+// Coordenador, 13/12 15:08: o botão abre o aplicativo do WhatsApp com um toque.
+test('botão do WhatsApp: intent no Android (sem package, volta ao wa.me), whatsapp:// no iPhone, wa.me no computador', () => {
+  const web = 'https://wa.me/5519995176568?text=Confirmo%20meu%20pedido%20%235NR7';
+  const l = U.linksWhatsApp(web);
+  assert.equal(l.web, web);
+  assert.equal(l.android, 'intent://send?phone=5519995176568&text=Confirmo%20meu%20pedido%20%235NR7#Intent;scheme=whatsapp;S.browser_fallback_url=' +
+    encodeURIComponent(web) + ';end');
+  assert.doesNotMatch(l.android, /package=/);
+  assert.equal(l.ios, 'whatsapp://send?phone=5519995176568&text=Confirmo%20meu%20pedido%20%235NR7');
+  assert.equal(decodeURIComponent(/text=([^#&]*)/.exec(l.ios)[1]), 'Confirmo meu pedido #5NR7');
+  assert.equal(U.linksWhatsApp('https://exemplo.invalid/x'), null);
+  assert.equal(U.sistema('Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'), 'android');
+  assert.equal(U.sistema('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'), 'ios');
+  assert.equal(U.sistema('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36'), 'outro');
+  const js = ler('assets/formulario.js');
+  assert.match(js, /\$\('\[data-confirmar\]'\)\.addEventListener\('click'/);
+});
