@@ -107,3 +107,18 @@
 .ocf-tela.ocf-tela-a .ocf-pequeno{color:#c3d8e9}
 .ocf-tela-a .ocf-pequeno .ocf-link{color:#fff}
 @media (min-width:900px){.ocf-tela-a{min-height:0}.ocf-tela-a .ocf-qr{width:240px}}
+/* Celular (Coordenador, 13/12 15:35): "Solicitar atendimento" cai no título curto e no primeiro campo.
+   O .ocf-intro some como caixa (display:contents) e os filhos entram na ordem da grade: título, cartão do formulário,
+   e só depois o parágrafo, os 3 passos e "Prefere conversar?". Nenhum texto muda. No computador, nada muda (duas colunas). */
+@media (max-width:899px){
+.ocf{scroll-margin-top:64px;padding-top:24px}
+.ocf-grade{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0}
+.ocf-intro{display:contents}
+.ocf-intro small{order:1;margin-bottom:10px}
+.ocf-intro h2{order:2;margin-bottom:20px}
+.ocf-cartao{order:3;flex:0 0 auto;max-width:none}
+.ocf-intro>p{order:4;margin-top:32px}
+.ocf-passos{order:5;margin-top:20px}
+.ocf-intro .ocf-conversar{order:6;margin-top:20px}
+.ocf.ocf-foco .ocf-grade{display:block}
+}
