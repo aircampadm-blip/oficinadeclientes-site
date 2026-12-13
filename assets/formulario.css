@@ -69,3 +69,9 @@
 /* Quadro do topo das páginas de Campinas e botão flutuante (onde a página ainda não tem um). */
 .ocf-flutuante{position:fixed;bottom:22px;right:22px;z-index:45;border-radius:50%;background:#25d366;color:#fff;width:58px;height:58px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(0,0,0,.33)}
 .ocf-flutuante:hover{color:#fff}
+/* Card completo (desenho Prop-Formulario, 13/12): rua e número lado a lado, dica da etiqueta junto da foto. */
+.ocf-endereco{display:flex;gap:10px}
+.ocf-endereco .ocf-rua{flex:1;min-width:0}
+.ocf-endereco .ocf-numero{flex:0 0 90px}
+.ocf-endereco input{width:100%;box-sizing:border-box}
+.ocf-dica{margin:0;font-size:13px;font-weight:400;line-height:1.45;color:#52657a}

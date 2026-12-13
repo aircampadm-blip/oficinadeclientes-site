@@ -9,6 +9,8 @@ export const WHATSAPP_ANTIGO = '5519996665328';
 export const WHATSAPP_ANTIGO_VISIVEL = '(19) 99666-5328';
 export const API = 'https://portal.oficinadeclientes.com.br';
 export const IMOVEIS = [['CASA', 'Casa'], ['APARTAMENTO', 'Apartamento'], ['COMERCIO', 'Comércio']];
+// "Quando você precisa?" (card completo, 13/12): o id é o que a API aceita.
+export const QUANDO = [['HOJE', 'Hoje'], ['AMANHA', 'Amanhã'], ['ESTA_SEMANA', 'Esta semana'], ['SEM_PRESSA', 'Sem pressa']];
 
 const BARULHO = { 'Barulho excessivo': 'Faz barulho', 'Fazendo barulho': 'Faz barulho', 'Ruído excessivo': 'Faz barulho', 'Ruído anormal': 'Faz barulho', 'Ruído ou vibração': 'Faz barulho' };
 const VAZA = { 'Vazamento de água': 'Vaza água', 'Vazando água': 'Vaza água' };
@@ -17,6 +19,8 @@ const OUTRO = { 'Outro problema': 'Outro' };
 export const EQUIPAMENTOS = {
   geladeira: {
     pasta: 'geladeiras', nome: 'Geladeira', sua: 'Sua geladeira', sobre: 'Sobre a sua geladeira', marca: 'Ex.: Brastemp BRM44 ou está na etiqueta',
+    // Onde fica a etiqueta (desenho aprovado). Nos outros equipamentos a dica sai sem o lugar até o Pablo aprovar cada texto.
+    etiquetaOnde: 'na geladeira, fica na parede interna',
     nacional: { caption: 'CONSERTO DE GELADEIRAS', p: 'Um técnico parceiro especializado em refrigeração recebe seu pedido e fala com você pelo WhatsApp. Sem cadastro e sem senha.', relato: 'Ex.: começou ontem, o freezer continua gelando' },
     tipos: ['Frost free', 'Degelo manual', 'Side by side', 'Inverse (freezer embaixo)'],
     defeitos: ['Não gela o refrigerador', 'Não congela o freezer', 'Não liga', 'Vaza água', 'Gela pouco', 'Acumula gelo no freezer', 'Faz barulho', 'Liga e desliga toda hora', 'Porta não veda', 'Desarma o disjuntor', 'Outro'],
