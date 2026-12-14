@@ -237,8 +237,7 @@
       if (r.status !== 200 || !r.corpo) { var e = U.erroDaApi(r.status, r.corpo); if (e.tipo === 'campo') erro(e.campo, e.mensagem); else if (e.tipo === 'geral') erro('cep', e.mensagem); else falha(); return; }
       var l = r.corpo;
       estado.local = l;
-      // Item 2 do lote 13/12: CEP aceito, o aviso de falha anterior sai da tela.
-      // Item 24: o "Aguarde a consulta do CEP." do toque anterior também sai quando a nova consulta dá certo.
+      // Itens 2 e 24 do lote 13/12: CEP aceito, saem o aviso de falha e o "Aguarde a consulta do CEP." do toque anterior.
       mostrar($('[data-falha]'), false); erro('cep', '');
       todos('[data-cidade]').forEach(function (s) { s.textContent = l.cidade + '/' + l.uf; });
       evento('formulario_cep', { oc_cobertura: l.cobertura });
