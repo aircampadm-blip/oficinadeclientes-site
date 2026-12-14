@@ -40,6 +40,7 @@ export function secaoFormulario(pagina, waLink) {
 <label class="ocf-campo">O que está acontecendo?<textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
 <p class="ocf-erro" data-erro="defeitos"></p>
 ${marcaEFoto('Ex.: Brastemp BRM44 ou está na etiqueta')}
+${SEGUNDO_EQUIPAMENTO}
 </fieldset>`
     : `<fieldset><legend>${esc(e.sobre)}</legend>
 ${e.tipos.length ? `<div class="ocf-campo"><span>Tipo <small>· se não souber, deixe em branco</small></span><div class="ocf-chips" role="group" aria-label="Tipo">${chips('tipo', e.tipos)}</div></div>` : ''}
@@ -47,6 +48,7 @@ ${e.tipos.length ? `<div class="ocf-campo"><span>Tipo <small>· se não souber, 
 <p class="ocf-erro" data-erro="defeitos"></p>
 <label class="ocf-campo"><span>Ou conte com suas palavras</span><textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
 ${marcaEFoto(e.marca)}
+${SEGUNDO_EQUIPAMENTO}
 </fieldset>`;
   return `${INICIO}
 <section class="ocf" id="formulario" data-api="${API}" data-whatsapp="${WHATSAPP}"${home ? '' : ` data-equipamento="${pagina.equipamento}"`}>
@@ -131,6 +133,9 @@ ${FIM}`;
 // Card completo (desenho Prop-Formulario, 13/12): a dica da etiqueta logo abaixo da foto. Texto único, aprovado pelo Pablo
 // (Coordenador, 13/12 11:45), igual em todos os equipamentos.
 const DICA_ETIQUETA = '<p class="ocf-dica" data-dica-etiqueta><b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.</p>';
+// Item 45 da V1 (Pablo, 14/12; texto aprovado pelo Coordenador 16:31): 2º equipamento na mesma visita, no mesmo card.
+const SEGUNDO_EQUIPAMENTO = '<label class="ocf-campo"><span>Outro equipamento para ver na mesma visita (opcional)</span><input type="text" name="segundoEquipamento" maxlength="200"></label>';
+
 function marcaEFoto(exemplo) {
   return `<div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="${esc(exemplo)}"><span class="ocf-erro" data-erro="marcaModelo" role="alert"></span></label>
 <div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><div class="ocf-foto-botoes"><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><button type="button" class="ocf-foto" data-camera>Tirar foto agora</button></div><input type="file" accept="image/*" data-arquivo hidden multiple><input type="file" accept="image/*" capture="environment" data-arquivo-camera hidden><div class="ocf-fotos" data-fotos></div>${DICA_ETIQUETA}</div></div>
