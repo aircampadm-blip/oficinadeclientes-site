@@ -276,6 +276,7 @@ test('textos A e B: "Ou conte com suas palavras" sem "opcional"; "Tirar foto ago
   for (const pg of ['geladeiras/index.html', 'campinas/geladeiras/index.html', 'maquinas-de-lavar/index.html']) {
     const h = ler(pg);
     assert.match(h, /<span>Ou conte com suas palavras<\/span><textarea name="relato"/, pg);
+    assert.match(h, /<span>Outro equipamento para ver na mesma visita \(opcional\)<\/span><input type="text" name="segundoEquipamento" maxlength="200">/, pg);
     assert.doesNotMatch(h, /Quer contar mais/, pg);
     assert.match(h, /data-foto>\+ Enviar foto ou etiqueta<\/button><button type="button" class="ocf-foto" data-camera>Tirar foto agora<\/button>/, pg);
     assert.match(h, /<input type="file" accept="image\/\*" capture="environment" data-arquivo-camera hidden>/, pg);
@@ -320,4 +321,12 @@ test('lote 13/12, item 26: o resumo da Tela B diz "Pedido nº 1080", sem o # jun
 
 test('lote 13/12, item 24: a consulta do CEP que dá certo limpa o "Aguarde a consulta do CEP."', () => {
   assert.match(ler('assets/formulario.js'), /mostrar\(\$\('\[data-falha\]'\), false\); erro\('cep', ''\);/);
+});
+
+test('item 45: o 2º equipamento vai no pedido só quando preenchido', () => {
+  const base = { equipamento: 'geladeira', defeitos: ['Não liga'], marcaModelo: 'Marca X', cep: '13010-000', nome: 'Ana', whatsapp: '+5519900000000', aceite: true, taxaVersao: 'v1' };
+  assert.equal(U.montarPedido({ ...base, segundoEquipamento: '  Micro-ondas  que não esquenta ' }).segundoEquipamento, 'Micro-ondas que não esquenta');
+  assert.equal(U.montarPedido({ ...base, segundoEquipamento: ' ' }).segundoEquipamento, undefined);
+  assert.equal(U.montarPedido({ ...base }).segundoEquipamento, undefined);
+  assert.equal(U.montarPedido({ ...base, segundoEquipamento: '<b>freezer</b>' }).segundoEquipamento, 'bfreezer/b');
 });

@@ -72,6 +72,9 @@
     if (s.quando) p.quando = s.quando;
     if (s.fotos && s.fotos.length) p.fotos = s.fotos.slice(0, 2).map(function (f) { return { base64: f.base64 }; });
     if (s.codigoAtendimento) p.codigoAtendimento = s.codigoAtendimento;
+    // Item 45: outro equipamento para ver na mesma visita (opcional); vazio ou curto demais não vai.
+    var segundo = String(s.segundoEquipamento || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
+    if (segundo.length >= 3) p.segundoEquipamento = segundo.slice(0, 200);
     return p;
   };
   /** Conferência antes de enviar (a API confere de novo). Devolve {campo: mensagem}. */
@@ -356,7 +359,8 @@
     var s = { home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, tipoImovel: estado.tipoImovel, quando: estado.quando,
-      whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos };
+      whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos,
+      segundoEquipamento: form.elements.segundoEquipamento ? form.elements.segundoEquipamento.value : '' };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
     // Item 24 do lote 13/12: a consulta do CEP falhou (sem rede) e nada está em curso: tenta de novo no toque, em vez de ficar em "Aguarde".
     if (!s.cobertura && U.cepValido(s.cep) && !cepConsultando) consultarCep();
