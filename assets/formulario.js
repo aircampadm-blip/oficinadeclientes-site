@@ -338,12 +338,14 @@
     try { v = localStorage.getItem('oc_clk'); } catch (x) { v = null; }
     if (!v) { var m = document.cookie.match(/(?:^|;\s*)oc_clk=([^;]*)/); if (m) try { v = decodeURIComponent(m[1]); } catch (x) { v = null; } }
     try { v = v ? JSON.parse(v) : null; } catch (x) { v = null; }
-    if (!v || !v.ate || v.ate < Date.now() || !(v.gclid || v.gbraid || v.wbraid)) return Promise.resolve('');
+    if (!v || !v.ate || v.ate < Date.now() || !(v.gclid || v.gbraid || v.wbraid || v.fbclid)) return Promise.resolve('');
     var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', c = '', r = new Uint8Array(6);
     (window.crypto || window.msCrypto).getRandomValues(r);
     for (var i = 0; i < 6; i++) c += A.charAt(r[i] % 32);
     var corpo = { codigo: c, publico: 'cliente', base: 'politica', version: 'politica-2026-12-05' };
-    ['gclid', 'gbraid', 'wbraid'].forEach(function (k) { if (v[k]) corpo[k] = v[k]; });
+    ['gclid', 'gbraid', 'wbraid', 'fbclid'].forEach(function (k) { if (v[k]) corpo[k] = v[k]; });
+    // Meta (item 46): os cookies _fbc e _fbp, quando o Pixel está no site.
+    ['_fbc', '_fbp'].forEach(function (k) { var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + k + '=([^;]*)')); if (m) corpo[k.slice(1)] = m[1].slice(0, 600); });
     // Registra o código ANTES do pedido (a API só liga o código ao pedido se ele já existir). Até 2,5 s; se falhar, o pedido segue sem ele.
     var espera = new Promise(function (ok) { setTimeout(function () { ok(''); }, 2500); });
     var registro = fetch(API + '/publico/codigo-atendimento', { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
