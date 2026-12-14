@@ -1,5 +1,5 @@
 /* Oficina de Clientes: envia ao GTM cada clique no WhatsApp (evento whatsapp_click),
-   guarda o clique do anuncio (gclid/gbraid/wbraid/utm, 90 dias, no proprio dominio)
+   guarda o clique do anuncio (gclid/gbraid/wbraid, fbclid do Meta, utm; 90 dias, no proprio dominio)
    e o repassa ao portal (URL) e ao atendimento (codigo curto na mensagem). */
 (function(){
   var equip=['geladeiras','refrigeracao-comercial','camara-fria','maquinas-de-lavar','lava-e-seca','micro-ondas','adegas','bebedouros','ar-condicionado','climatizadores'];
@@ -9,7 +9,7 @@
   var publico=area==='parceiros'?'tecnico':'cliente';
 
   /* ---- clique do anuncio ---- */
-  var CHAVE='oc_clk',DIAS=90,IDS=['gclid','gbraid','wbraid'];
+  var CHAVE='oc_clk',DIAS=90,IDS=['gclid','gbraid','wbraid','fbclid'],GOOGLE=['gclid','gbraid','wbraid'];
   var UTM=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
   var REGISTRO='https://portal.oficinadeclientes.com.br/publico/codigo-atendimento';
   var VERSAO='politica-2026-12-05';
@@ -26,7 +26,7 @@
     try{localStorage.setItem(CHAVE,s)}catch(e){}
     try{document.cookie=CHAVE+'='+encodeURIComponent(s)+';max-age='+(DIAS*86400)+';path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}
   }
-  function temId(o){return !!(o&&(o.gclid||o.gbraid||o.wbraid))}
+  function temId(o){return !!(o&&(o.gclid||o.gbraid||o.wbraid||o.fbclid))}
   var clk=ler();
   try{
     var q=new URLSearchParams(location.search),novo={},algum=false;
@@ -44,7 +44,10 @@
     for(var i=0;i<6;i++)c+=A.charAt(r[i]%32);
     return c;
   }
-  function ids(o){var r={};IDS.forEach(function(k){if(o&&o[k])r[k]=o[k]});return r}
+  /* o portal so le o clique do Google; o registro do codigo leva tambem o do Meta (fbclid e os cookies _fbc/_fbp, se o Pixel estiver no site) */
+  function ids(o){var r={};GOOGLE.forEach(function(k){if(o&&o[k])r[k]=o[k]});return r}
+  function cookie(n){var m=document.cookie.match(new RegExp('(?:^|;\\s*)'+n+'=([^;]*)'));return m?m[1].slice(0,600):''}
+  function todosIds(o){var r=ids(o);if(o&&o.fbclid)r.fbclid=o.fbclid;var c=cookie('_fbc'),p=cookie('_fbp');if(c)r.fbc=c;if(p)r.fbp=p;return r}
 
   function evento(nome,a,extra){
     window.dataLayer=window.dataLayer||[];
@@ -75,7 +78,7 @@
           u.search='?text='+encodeURIComponent(t);
           a.setAttribute('href',u.toString());
           extra.oc_codigo=c;
-          var corpo=ids(clk);corpo.codigo=c;corpo.publico=a.getAttribute('data-publico')||publico;corpo.base='politica';corpo.version=VERSAO;
+          var corpo=todosIds(clk);corpo.codigo=c;corpo.publico=a.getAttribute('data-publico')||publico;corpo.base='politica';corpo.version=VERSAO;
           if(navigator.sendBeacon)navigator.sendBeacon(REGISTRO,JSON.stringify(corpo));
         }catch(x){}
       }
