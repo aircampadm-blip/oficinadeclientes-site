@@ -238,7 +238,8 @@
       var l = r.corpo;
       estado.local = l;
       // Item 2 do lote 13/12: CEP aceito, o aviso de falha anterior sai da tela.
-      mostrar($('[data-falha]'), false);
+      // Item 24: o "Aguarde a consulta do CEP." do toque anterior também sai quando a nova consulta dá certo.
+      mostrar($('[data-falha]'), false); erro('cep', '');
       todos('[data-cidade]').forEach(function (s) { s.textContent = l.cidade + '/' + l.uf; });
       evento('formulario_cep', { oc_cobertura: l.cobertura });
       if (l.cobertura !== 'existe' || !l.taxa) {

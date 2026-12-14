@@ -317,3 +317,7 @@ test('lote 13/12, item 26: o resumo da Tela B diz "Pedido nº 1080", sem o # jun
   assert.match(js, /'Pedido nº ' \+ numero/);
   assert.doesNotMatch(js, /nº #/);
 });
+
+test('lote 13/12, item 24: a consulta do CEP que dá certo limpa o "Aguarde a consulta do CEP."', () => {
+  assert.match(ler('assets/formulario.js'), /mostrar\(\$\('\[data-falha\]'\), false\); erro\('cep', ''\);/);
+});
