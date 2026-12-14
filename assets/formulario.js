@@ -79,7 +79,8 @@
     var relato = String(s.relato || '').trim();
     if (!s.defeitos.length && relato.length < 3) e.defeitos = s.home ? 'Conte o que está acontecendo.' : 'Marque o que está acontecendo ou conte com suas palavras.';
     var mm = String(s.marcaModelo || '').trim();
-    if (mm.length < 2 || mm.length > 80) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
+    // Item 3 do lote 13/12: com foto (a etiqueta pode estar nela), marca e modelo ficam opcionais; a API confere o mesmo.
+    if ((mm.length || !(s.fotos && s.fotos.length)) && (mm.length < 2 || mm.length > 80)) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
     if (!s.cobertura) e.cep = U.cepValido(s.cep) ? 'Aguarde a consulta do CEP.' : 'Informe o CEP do local do equipamento.';
     else {
       var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim();
@@ -222,12 +223,18 @@
     reiniciarLocal(); erro('cep', '');
     if (cep.length !== 8) return;
     if (!estado.equipamento || estado.equipamento === 'outro') { erro('equipamento', 'Escolha o equipamento para conferirmos a sua região.'); return; }
-    var n = ++cepEmCurso;
-    pedir('GET', '/publico/formulario/cep/' + cep + '?equipamento=' + encodeURIComponent(estado.equipamento)).then(function (r) {
+    var n = ++cepEmCurso, caminho = '/publico/formulario/cep/' + cep + '?equipamento=' + encodeURIComponent(estado.equipamento);
+    // Item 1 do lote 13/12: a 1ª consulta às vezes falha na rede, sem chegar à API (2 de 3 pedidos); a 2ª passa.
+    // Falha de rede tenta de novo uma vez, depois de 1 s, antes de mostrar o aviso.
+    pedir('GET', caminho).catch(function () {
+      return new Promise(function (ok) { setTimeout(ok, 1000); }).then(function () { if (n !== cepEmCurso) throw Error('outro_cep'); return pedir('GET', caminho); });
+    }).then(function (r) {
       if (n !== cepEmCurso) return;
       if (r.status !== 200 || !r.corpo) { var e = U.erroDaApi(r.status, r.corpo); if (e.tipo === 'campo') erro(e.campo, e.mensagem); else if (e.tipo === 'geral') erro('cep', e.mensagem); else falha(); return; }
       var l = r.corpo;
       estado.local = l;
+      // Item 2 do lote 13/12: CEP aceito, o aviso de falha anterior sai da tela.
+      mostrar($('[data-falha]'), false);
       todos('[data-cidade]').forEach(function (s) { s.textContent = l.cidade + '/' + l.uf; });
       evento('formulario_cep', { oc_cobertura: l.cobertura });
       if (l.cobertura !== 'existe' || !l.taxa) {
@@ -345,7 +352,7 @@
     var s = { home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, tipoImovel: estado.tipoImovel, quando: estado.quando,
-      whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked };
+      whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
     campos.forEach(function (c) { erro(c, problemas[c]); });
     if (campos.length) { var p = raiz.querySelector('[data-erro="' + campos[0] + '"]'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }

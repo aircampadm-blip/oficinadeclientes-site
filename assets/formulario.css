@@ -85,6 +85,8 @@
 .ocf.ocf-foco .ocf-cartao{background:none;box-shadow:none;padding:0;border:0;max-width:none}
 .ocf-tela-a{background:#0b2035;color:#fff;border-radius:20px;padding:28px 22px 24px;gap:18px;min-height:calc(100dvh - 32px);box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
 .ocf-tela-a:focus{outline:none}
+/* Item 11 do lote 13/12: a Tela B recebe o foco (leitor de tela) e ganhava a moldura preta do contorno de foco. */
+.ocf [data-tela-b]:focus{outline:none}
 .ocf-progresso{display:flex;gap:6px}
 .ocf-progresso span{flex:1;height:6px;border-radius:6px;background:#22c55e}
 .ocf-progresso span.agora{background:#ffce08}

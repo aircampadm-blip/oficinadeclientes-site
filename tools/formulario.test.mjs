@@ -159,6 +159,10 @@ test('conferir: aponta cada campo faltando e aceita o pedido completo', () => {
   assert.deepEqual(Object.keys(e).sort(), ['aceite', 'cep', 'defeitos', 'marcaModelo', 'nome', 'whatsapp']);
   assert.deepEqual({ ...U.conferir({ ...base, defeitos: [], relato: 'parou de gelar' }) }, {});
   assert.ok(U.conferir({ ...base, home: true, equipamento: 'outro' }).equipamento);
+  // Item 3 do lote 13/12: com foto, marca e modelo podem ficar em branco; sem foto, não. Uma letra só continua errado.
+  assert.deepEqual({ ...U.conferir({ ...base, marcaModelo: '', fotos: [{ base64: 'AAA' }] }) }, {});
+  assert.ok(U.conferir({ ...base, marcaModelo: '', fotos: [] }).marcaModelo);
+  assert.ok(U.conferir({ ...base, marcaModelo: 'x', fotos: [{ base64: 'AAA' }] }).marcaModelo);
 });
 
 test('montarPedido: só os campos da API, sem vazios', () => {
@@ -290,4 +294,11 @@ test('páginas com o formulário: toda <img loading="lazy"> tem width e height r
   assert.deepEqual(medidas(readFileSync(join(RAIZ, 'assets', 'defeito.webp'))), { w: 1000, h: 1000 });
   assert.match(ler('geladeiras/index.html'), /src="\.\.\/assets\/defeito\.webp" width="1000" height="1000"/);
   assert.match(ler('style.css'), /\.issues img\{width:100%;height:auto;/);
+});
+
+test('lote 13/12: Tela B sem moldura de foco (item 11), aviso some com o CEP aceito (item 2) e nova tentativa do CEP (item 1)', () => {
+  const css = ler('assets/formulario.css'), js = ler('assets/formulario.js').replace(/\r\n/g, '\n');
+  assert.match(css, /\.ocf \[data-tela-b\]:focus\{outline:none\}/);
+  assert.match(js, /estado\.local = l;\n[^\n]*\n\s*mostrar\(\$\('\[data-falha\]'\), false\);/);
+  assert.match(js, /pedir\('GET', caminho\)\.catch\(function \(\) \{\s*return new Promise\(function \(ok\) \{ setTimeout\(ok, 1000\); \}\)/);
 });
