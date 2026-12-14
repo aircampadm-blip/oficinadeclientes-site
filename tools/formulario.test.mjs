@@ -121,7 +121,7 @@ test('textos aprovados da Tela A, da Tela B e da Tela C', () => {
   assert.match(html, />Copiar a mensagem<\/button>/);
   assert.match(html, />Está no computador\? Ler o QR code<\/button>/);
   assert.doesNotMatch(html, /Falta só confirmar pelo WhatsApp/);
-  assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido #<span data-codigo><\/span> foi confirmado\./);
+  assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido nº <span data-codigo><\/span> foi confirmado\./);
   assert.match(html, /Quando um técnico parceiro aceitar, ele fala com você pelo WhatsApp para combinar a visita\. Você também recebe um aviso nosso\./);
   assert.match(html, /Ainda não temos técnicos parceiros em <span data-cidade><\/span>/);
   assert.match(html, /Peça seu atendimento em menos de 2 minutos/);
@@ -159,6 +159,10 @@ test('conferir: aponta cada campo faltando e aceita o pedido completo', () => {
   assert.deepEqual(Object.keys(e).sort(), ['aceite', 'cep', 'defeitos', 'marcaModelo', 'nome', 'whatsapp']);
   assert.deepEqual({ ...U.conferir({ ...base, defeitos: [], relato: 'parou de gelar' }) }, {});
   assert.ok(U.conferir({ ...base, home: true, equipamento: 'outro' }).equipamento);
+  // Item 3 do lote 13/12: com foto, marca e modelo podem ficar em branco; sem foto, não. Uma letra só continua errado.
+  assert.deepEqual({ ...U.conferir({ ...base, marcaModelo: '', fotos: [{ base64: 'AAA' }] }) }, {});
+  assert.ok(U.conferir({ ...base, marcaModelo: '', fotos: [] }).marcaModelo);
+  assert.ok(U.conferir({ ...base, marcaModelo: 'x', fotos: [{ base64: 'AAA' }] }).marcaModelo);
 });
 
 test('montarPedido: só os campos da API, sem vazios', () => {
@@ -290,4 +294,20 @@ test('páginas com o formulário: toda <img loading="lazy"> tem width e height r
   assert.deepEqual(medidas(readFileSync(join(RAIZ, 'assets', 'defeito.webp'))), { w: 1000, h: 1000 });
   assert.match(ler('geladeiras/index.html'), /src="\.\.\/assets\/defeito\.webp" width="1000" height="1000"/);
   assert.match(ler('style.css'), /\.issues img\{width:100%;height:auto;/);
+});
+
+test('lote 13/12: Tela B sem moldura de foco (item 11), aviso some com o CEP aceito (item 2) e nova tentativa do CEP (item 1)', () => {
+  const css = ler('assets/formulario.css'), js = ler('assets/formulario.js').replace(/\r\n/g, '\n');
+  assert.match(css, /\.ocf \[data-tela-b\]:focus\{outline:none\}/);
+  assert.match(js, /estado\.local = l;\n[^\n]*\n\s*mostrar\(\$\('\[data-falha\]'\), false\);/);
+  assert.match(js, /pedir\('GET', caminho\)\.catch\(function \(\) \{\s*return new Promise\(function \(ok\) \{ setTimeout\(ok, 1000\); \}\)/);
+});
+
+test('lote 13/12, sim do Pablo (23:06): limite do dia com texto próprio (item 15) e número do pedido na Tela A (item 7)', () => {
+  assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'dia' }).mensagem, 'Este WhatsApp já fez muitos pedidos hoje. Tente de novo amanhã ou fale com a gente pelo WhatsApp.');
+  assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'abertos' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
+  assert.equal(U.erroDaApi(429, { erro: 'limite_telefone' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
+  const js = ler('assets/formulario.js');
+  assert.ok(js.includes("p.numero ? 'Confirmo meu pedido nº ' + p.numero : 'Confirmo meu pedido #' + p.codigo"));
+  assert.ok(js.includes('telaB(p, r.corpo.pedido || p.numero || p.codigo)'));
 });

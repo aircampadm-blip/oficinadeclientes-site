@@ -42,6 +42,8 @@
     corpo = corpo || {};
     if (status === 422 || corpo.erro === 'fora_da_area') return { tipo: 'fora', cidade: corpo.cidade, uf: corpo.uf };
     if (status === 409 || corpo.erro === 'taxa_mudou') return { tipo: 'taxa', taxa: corpo.taxa };
+    // Item 15 do lote 13/12 (sim do Pablo, 23:06): o limite do dia tem texto próprio; o de pedidos abertos continua o mesmo.
+    if (corpo.erro === 'limite_telefone' && corpo.motivo === 'dia') return { tipo: 'campo', campo: 'whatsapp', mensagem: 'Este WhatsApp já fez muitos pedidos hoje. Tente de novo amanhã ou fale com a gente pelo WhatsApp.' };
     if (corpo.erro === 'limite_telefone') return { tipo: 'campo', campo: 'whatsapp', mensagem: 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.' };
     if (status === 429) return { tipo: 'geral', mensagem: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.' };
     if (status === 413) return { tipo: 'campo', campo: 'fotos', mensagem: 'As fotos ficaram grandes demais. Envie uma foto só ou tire outra.' };
@@ -79,7 +81,8 @@
     var relato = String(s.relato || '').trim();
     if (!s.defeitos.length && relato.length < 3) e.defeitos = s.home ? 'Conte o que está acontecendo.' : 'Marque o que está acontecendo ou conte com suas palavras.';
     var mm = String(s.marcaModelo || '').trim();
-    if (mm.length < 2 || mm.length > 80) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
+    // Item 3 do lote 13/12: com foto (a etiqueta pode estar nela), marca e modelo ficam opcionais; a API confere o mesmo.
+    if ((mm.length || !(s.fotos && s.fotos.length)) && (mm.length < 2 || mm.length > 80)) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
     if (!s.cobertura) e.cep = U.cepValido(s.cep) ? 'Aguarde a consulta do CEP.' : 'Informe o CEP do local do equipamento.';
     else {
       var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim();
@@ -222,12 +225,18 @@
     reiniciarLocal(); erro('cep', '');
     if (cep.length !== 8) return;
     if (!estado.equipamento || estado.equipamento === 'outro') { erro('equipamento', 'Escolha o equipamento para conferirmos a sua região.'); return; }
-    var n = ++cepEmCurso;
-    pedir('GET', '/publico/formulario/cep/' + cep + '?equipamento=' + encodeURIComponent(estado.equipamento)).then(function (r) {
+    var n = ++cepEmCurso, caminho = '/publico/formulario/cep/' + cep + '?equipamento=' + encodeURIComponent(estado.equipamento);
+    // Item 1 do lote 13/12: a 1ª consulta às vezes falha na rede, sem chegar à API (2 de 3 pedidos); a 2ª passa.
+    // Falha de rede tenta de novo uma vez, depois de 1 s, antes de mostrar o aviso.
+    pedir('GET', caminho).catch(function () {
+      return new Promise(function (ok) { setTimeout(ok, 1000); }).then(function () { if (n !== cepEmCurso) throw Error('outro_cep'); return pedir('GET', caminho); });
+    }).then(function (r) {
       if (n !== cepEmCurso) return;
       if (r.status !== 200 || !r.corpo) { var e = U.erroDaApi(r.status, r.corpo); if (e.tipo === 'campo') erro(e.campo, e.mensagem); else if (e.tipo === 'geral') erro('cep', e.mensagem); else falha(); return; }
       var l = r.corpo;
       estado.local = l;
+      // Item 2 do lote 13/12: CEP aceito, o aviso de falha anterior sai da tela.
+      mostrar($('[data-falha]'), false);
       todos('[data-cidade]').forEach(function (s) { s.textContent = l.cidade + '/' + l.uf; });
       evento('formulario_cep', { oc_cobertura: l.cobertura });
       if (l.cobertura !== 'existe' || !l.taxa) {
@@ -345,7 +354,7 @@
     var s = { home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, tipoImovel: estado.tipoImovel, quando: estado.quando,
-      whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked };
+      whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
     campos.forEach(function (c) { erro(c, problemas[c]); });
     if (campos.length) { var p = raiz.querySelector('[data-erro="' + campos[0] + '"]'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
@@ -356,7 +365,7 @@
       estado.enviando = false; botao.disabled = false; botao.textContent = 'Solicitar atendimento';
       if (r.status === 201 && r.corpo && r.corpo.codigo) {
         evento('formulario_enviado');
-        var pendente = { codigo: r.corpo.codigo, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s), fone: foneVisivel(s.whatsapp) };
+        var pendente = { codigo: r.corpo.codigo, numero: r.corpo.numero, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s), fone: foneVisivel(s.whatsapp) };
         try { sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify(pendente)); } catch (x) { /* sem sessionStorage: segue sem guardar */ }
         telaA(pendente);
         return;
@@ -405,7 +414,8 @@
   function telaA(p) {
     mostrar(form, false); mostrar($('[data-tela-b]'), false);
     var a = $('[data-tela-a]');
-    $('[data-mensagem]').textContent = 'Confirmo meu pedido #' + p.codigo;
+    // Item 7 do lote 13/12 (sim do Pablo, 23:06): o cliente vê o número do atendimento. Pedido guardado antes da mudança: as letras.
+    $('[data-mensagem]').textContent = p.numero ? 'Confirmo meu pedido nº ' + p.numero : 'Confirmo meu pedido #' + p.codigo;
     $('[data-confirmar]').href = p.link;
     // Página antiga no cache do navegador (sem os elementos novos): segue sem eles, sem quebrar.
     var fone = p.fone || '', campoFone = $('[data-fone]'), copiar = $('[data-copiar]');
@@ -476,7 +486,7 @@
       if (document.hidden) return;
       pedir('GET', '/publico/formulario/pedido/' + encodeURIComponent(p.codigo) + '?t=' + encodeURIComponent(p.token)).then(function (r) {
         if (r.status !== 200 || !r.corpo) return;
-        if (r.corpo.estado === 'confirmado') { pararVigia(); telaB(p, r.corpo.pedido || p.codigo); }
+        if (r.corpo.estado === 'confirmado') { pararVigia(); telaB(p, r.corpo.pedido || p.numero || p.codigo); }
         else if (r.corpo.estado === 'vencido') { pararVigia(); mostrar($('[data-vencido]'), true); try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ } }
       }).catch(function () { /* tenta de novo no próximo ciclo */ });
     };
