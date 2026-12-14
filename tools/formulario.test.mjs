@@ -311,3 +311,13 @@ test('lote 13/12, sim do Pablo (23:06): limite do dia com texto próprio (item 1
   assert.ok(js.includes("p.numero ? 'Confirmo meu pedido nº ' + p.numero : 'Confirmo meu pedido #' + p.codigo"));
   assert.ok(js.includes('telaB(p, r.corpo.pedido || p.numero || p.codigo)'));
 });
+
+test('lote 13/12, item 26: o resumo da Tela B diz "Pedido nº 1080", sem o # junto do nº', () => {
+  const js = ler('assets/formulario.js');
+  assert.match(js, /'Pedido nº ' \+ numero/);
+  assert.doesNotMatch(js, /nº #/);
+});
+
+test('lote 13/12, item 24: a consulta do CEP que dá certo limpa o "Aguarde a consulta do CEP."', () => {
+  assert.match(ler('assets/formulario.js'), /mostrar\(\$\('\[data-falha\]'\), false\); erro\('cep', ''\);/);
+});

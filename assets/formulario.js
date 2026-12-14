@@ -210,7 +210,7 @@
   });
 
   /* ---------- CEP, cobertura e taxa ---------- */
-  var cepEmCurso = 0;
+  var cepEmCurso = 0, cepConsultando = false;
   function reiniciarLocal() {
     estado.local = null; estado.taxa = null;
     mostrar($('[data-local]'), false); mostrar($('[data-fora]'), false); mostrar($('[data-dentro]'), false); mostrar($('[data-contato]'), false);
@@ -225,6 +225,7 @@
     reiniciarLocal(); erro('cep', '');
     if (cep.length !== 8) return;
     if (!estado.equipamento || estado.equipamento === 'outro') { erro('equipamento', 'Escolha o equipamento para conferirmos a sua região.'); return; }
+    cepConsultando = true;
     var n = ++cepEmCurso, caminho = '/publico/formulario/cep/' + cep + '?equipamento=' + encodeURIComponent(estado.equipamento);
     // Item 1 do lote 13/12: a 1ª consulta às vezes falha na rede, sem chegar à API (2 de 3 pedidos); a 2ª passa.
     // Falha de rede tenta de novo uma vez, depois de 1 s, antes de mostrar o aviso.
@@ -232,11 +233,12 @@
       return new Promise(function (ok) { setTimeout(ok, 1000); }).then(function () { if (n !== cepEmCurso) throw Error('outro_cep'); return pedir('GET', caminho); });
     }).then(function (r) {
       if (n !== cepEmCurso) return;
+      cepConsultando = false;
       if (r.status !== 200 || !r.corpo) { var e = U.erroDaApi(r.status, r.corpo); if (e.tipo === 'campo') erro(e.campo, e.mensagem); else if (e.tipo === 'geral') erro('cep', e.mensagem); else falha(); return; }
       var l = r.corpo;
       estado.local = l;
-      // Item 2 do lote 13/12: CEP aceito, o aviso de falha anterior sai da tela.
-      mostrar($('[data-falha]'), false);
+      // Itens 2 e 24 do lote 13/12: CEP aceito, saem o aviso de falha e o "Aguarde a consulta do CEP." do toque anterior.
+      mostrar($('[data-falha]'), false); erro('cep', '');
       todos('[data-cidade]').forEach(function (s) { s.textContent = l.cidade + '/' + l.uf; });
       evento('formulario_cep', { oc_cobertura: l.cobertura });
       if (l.cobertura !== 'existe' || !l.taxa) {
@@ -251,7 +253,7 @@
       todos('[data-taxa] [data-cidade]').forEach(function (s) { s.textContent = l.cidade; });
       aplicarTaxa(l.taxa);
       mostrar($('[data-local]'), true); mostrar($('[data-dentro]'), true); mostrar($('[data-contato]'), true);
-    }).catch(function () { if (n === cepEmCurso) falha(); });
+    }).catch(function () { if (n === cepEmCurso) { cepConsultando = false; falha(); } });
   }
   form.elements.cep.addEventListener('input', function () {
     iniciar();
@@ -356,6 +358,8 @@
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, tipoImovel: estado.tipoImovel, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
+    // Item 24 do lote 13/12: a consulta do CEP falhou (sem rede) e nada está em curso: tenta de novo no toque, em vez de ficar em "Aguarde".
+    if (!s.cobertura && U.cepValido(s.cep) && !cepConsultando) consultarCep();
     campos.forEach(function (c) { erro(c, problemas[c]); });
     if (campos.length) { var p = raiz.querySelector('[data-erro="' + campos[0] + '"]'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     s.whatsapp = U.whatsapp(s.whatsappBruto).valor; s.taxaVersao = estado.taxa.versao; s.tipo = estado.tipo; s.tipoImovel = estado.tipoImovel; s.fotos = estado.fotos;
@@ -505,7 +509,7 @@
     var b = document.createElement('b'); b.textContent = p.resumo.titulo; r.appendChild(b);
     if (p.resumo.oque) r.appendChild(document.createTextNode(' · ' + p.resumo.oque));
     if (p.resumo.lugar) { r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode(p.resumo.lugar)); }
-    r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Pedido nº #' + numero));
+    r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Pedido nº ' + numero));
     var t = $('[data-tela-b]'); mostrar(t, true); if (t.scrollIntoView) t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true });
   }
   $('[data-recomecar]').addEventListener('click', function () {
