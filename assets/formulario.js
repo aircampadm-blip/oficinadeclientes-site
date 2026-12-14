@@ -210,7 +210,7 @@
   });
 
   /* ---------- CEP, cobertura e taxa ---------- */
-  var cepEmCurso = 0;
+  var cepEmCurso = 0, cepConsultando = false;
   function reiniciarLocal() {
     estado.local = null; estado.taxa = null;
     mostrar($('[data-local]'), false); mostrar($('[data-fora]'), false); mostrar($('[data-dentro]'), false); mostrar($('[data-contato]'), false);
@@ -225,6 +225,7 @@
     reiniciarLocal(); erro('cep', '');
     if (cep.length !== 8) return;
     if (!estado.equipamento || estado.equipamento === 'outro') { erro('equipamento', 'Escolha o equipamento para conferirmos a sua região.'); return; }
+    cepConsultando = true;
     var n = ++cepEmCurso, caminho = '/publico/formulario/cep/' + cep + '?equipamento=' + encodeURIComponent(estado.equipamento);
     // Item 1 do lote 13/12: a 1ª consulta às vezes falha na rede, sem chegar à API (2 de 3 pedidos); a 2ª passa.
     // Falha de rede tenta de novo uma vez, depois de 1 s, antes de mostrar o aviso.
@@ -232,6 +233,7 @@
       return new Promise(function (ok) { setTimeout(ok, 1000); }).then(function () { if (n !== cepEmCurso) throw Error('outro_cep'); return pedir('GET', caminho); });
     }).then(function (r) {
       if (n !== cepEmCurso) return;
+      cepConsultando = false;
       if (r.status !== 200 || !r.corpo) { var e = U.erroDaApi(r.status, r.corpo); if (e.tipo === 'campo') erro(e.campo, e.mensagem); else if (e.tipo === 'geral') erro('cep', e.mensagem); else falha(); return; }
       var l = r.corpo;
       estado.local = l;
@@ -251,7 +253,7 @@
       todos('[data-taxa] [data-cidade]').forEach(function (s) { s.textContent = l.cidade; });
       aplicarTaxa(l.taxa);
       mostrar($('[data-local]'), true); mostrar($('[data-dentro]'), true); mostrar($('[data-contato]'), true);
-    }).catch(function () { if (n === cepEmCurso) falha(); });
+    }).catch(function () { if (n === cepEmCurso) { cepConsultando = false; falha(); } });
   }
   form.elements.cep.addEventListener('input', function () {
     iniciar();
@@ -356,6 +358,8 @@
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, tipoImovel: estado.tipoImovel, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
+    // Item 24 do lote 13/12: a consulta do CEP falhou (sem rede) e nada está em curso: tenta de novo no toque, em vez de ficar em "Aguarde".
+    if (!s.cobertura && U.cepValido(s.cep) && !cepConsultando) consultarCep();
     campos.forEach(function (c) { erro(c, problemas[c]); });
     if (campos.length) { var p = raiz.querySelector('[data-erro="' + campos[0] + '"]'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     s.whatsapp = U.whatsapp(s.whatsappBruto).valor; s.taxaVersao = estado.taxa.versao; s.tipo = estado.tipo; s.tipoImovel = estado.tipoImovel; s.fotos = estado.fotos;
