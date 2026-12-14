@@ -509,7 +509,7 @@
     var b = document.createElement('b'); b.textContent = p.resumo.titulo; r.appendChild(b);
     if (p.resumo.oque) r.appendChild(document.createTextNode(' · ' + p.resumo.oque));
     if (p.resumo.lugar) { r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode(p.resumo.lugar)); }
-    r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Pedido nº #' + numero));
+    r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Pedido nº ' + numero));
     var t = $('[data-tela-b]'); mostrar(t, true); if (t.scrollIntoView) t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true });
   }
   $('[data-recomecar]').addEventListener('click', function () {
