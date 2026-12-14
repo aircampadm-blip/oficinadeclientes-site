@@ -121,7 +121,7 @@ test('textos aprovados da Tela A, da Tela B e da Tela C', () => {
   assert.match(html, />Copiar a mensagem<\/button>/);
   assert.match(html, />Está no computador\? Ler o QR code<\/button>/);
   assert.doesNotMatch(html, /Falta só confirmar pelo WhatsApp/);
-  assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido #<span data-codigo><\/span> foi confirmado\./);
+  assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido nº <span data-codigo><\/span> foi confirmado\./);
   assert.match(html, /Quando um técnico parceiro aceitar, ele fala com você pelo WhatsApp para combinar a visita\. Você também recebe um aviso nosso\./);
   assert.match(html, /Ainda não temos técnicos parceiros em <span data-cidade><\/span>/);
   assert.match(html, /Peça seu atendimento em menos de 2 minutos/);
@@ -301,4 +301,13 @@ test('lote 13/12: Tela B sem moldura de foco (item 11), aviso some com o CEP ace
   assert.match(css, /\.ocf \[data-tela-b\]:focus\{outline:none\}/);
   assert.match(js, /estado\.local = l;\n[^\n]*\n\s*mostrar\(\$\('\[data-falha\]'\), false\);/);
   assert.match(js, /pedir\('GET', caminho\)\.catch\(function \(\) \{\s*return new Promise\(function \(ok\) \{ setTimeout\(ok, 1000\); \}\)/);
+});
+
+test('lote 13/12, sim do Pablo (23:06): limite do dia com texto próprio (item 15) e número do pedido na Tela A (item 7)', () => {
+  assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'dia' }).mensagem, 'Este WhatsApp já fez muitos pedidos hoje. Tente de novo amanhã ou fale com a gente pelo WhatsApp.');
+  assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'abertos' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
+  assert.equal(U.erroDaApi(429, { erro: 'limite_telefone' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
+  const js = ler('assets/formulario.js');
+  assert.ok(js.includes("p.numero ? 'Confirmo meu pedido nº ' + p.numero : 'Confirmo meu pedido #' + p.codigo"));
+  assert.ok(js.includes('telaB(p, r.corpo.pedido || p.numero || p.codigo)'));
 });

@@ -42,6 +42,8 @@
     corpo = corpo || {};
     if (status === 422 || corpo.erro === 'fora_da_area') return { tipo: 'fora', cidade: corpo.cidade, uf: corpo.uf };
     if (status === 409 || corpo.erro === 'taxa_mudou') return { tipo: 'taxa', taxa: corpo.taxa };
+    // Item 15 do lote 13/12 (sim do Pablo, 23:06): o limite do dia tem texto próprio; o de pedidos abertos continua o mesmo.
+    if (corpo.erro === 'limite_telefone' && corpo.motivo === 'dia') return { tipo: 'campo', campo: 'whatsapp', mensagem: 'Este WhatsApp já fez muitos pedidos hoje. Tente de novo amanhã ou fale com a gente pelo WhatsApp.' };
     if (corpo.erro === 'limite_telefone') return { tipo: 'campo', campo: 'whatsapp', mensagem: 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.' };
     if (status === 429) return { tipo: 'geral', mensagem: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.' };
     if (status === 413) return { tipo: 'campo', campo: 'fotos', mensagem: 'As fotos ficaram grandes demais. Envie uma foto só ou tire outra.' };
@@ -363,7 +365,7 @@
       estado.enviando = false; botao.disabled = false; botao.textContent = 'Solicitar atendimento';
       if (r.status === 201 && r.corpo && r.corpo.codigo) {
         evento('formulario_enviado');
-        var pendente = { codigo: r.corpo.codigo, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s), fone: foneVisivel(s.whatsapp) };
+        var pendente = { codigo: r.corpo.codigo, numero: r.corpo.numero, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s), fone: foneVisivel(s.whatsapp) };
         try { sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify(pendente)); } catch (x) { /* sem sessionStorage: segue sem guardar */ }
         telaA(pendente);
         return;
@@ -412,7 +414,8 @@
   function telaA(p) {
     mostrar(form, false); mostrar($('[data-tela-b]'), false);
     var a = $('[data-tela-a]');
-    $('[data-mensagem]').textContent = 'Confirmo meu pedido #' + p.codigo;
+    // Item 7 do lote 13/12 (sim do Pablo, 23:06): o cliente vê o número do atendimento. Pedido guardado antes da mudança: as letras.
+    $('[data-mensagem]').textContent = p.numero ? 'Confirmo meu pedido nº ' + p.numero : 'Confirmo meu pedido #' + p.codigo;
     $('[data-confirmar]').href = p.link;
     // Página antiga no cache do navegador (sem os elementos novos): segue sem eles, sem quebrar.
     var fone = p.fone || '', campoFone = $('[data-fone]'), copiar = $('[data-copiar]');
@@ -483,7 +486,7 @@
       if (document.hidden) return;
       pedir('GET', '/publico/formulario/pedido/' + encodeURIComponent(p.codigo) + '?t=' + encodeURIComponent(p.token)).then(function (r) {
         if (r.status !== 200 || !r.corpo) return;
-        if (r.corpo.estado === 'confirmado') { pararVigia(); telaB(p, r.corpo.pedido || p.codigo); }
+        if (r.corpo.estado === 'confirmado') { pararVigia(); telaB(p, r.corpo.pedido || p.numero || p.codigo); }
         else if (r.corpo.estado === 'vencido') { pararVigia(); mostrar($('[data-vencido]'), true); try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ } }
       }).catch(function () { /* tenta de novo no próximo ciclo */ });
     };
