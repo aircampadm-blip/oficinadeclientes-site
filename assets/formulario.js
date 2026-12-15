@@ -64,8 +64,6 @@
       nome: String(s.nome || '').trim(), whatsapp: s.whatsapp, aceite: s.aceite === true, taxaVersao: s.taxaVersao };
     var relato = String(s.relato || '').trim();
     if (relato) p.relato = relato.slice(0, 1000);
-    if (s.tipo) p.tipo = s.tipo;
-    if (s.tipoImovel) p.tipoImovel = s.tipoImovel;
     // Card completo (13/12): endereço (só sai para o técnico depois da compra) e "Quando você precisa?".
     var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim(), complemento = String(s.complemento || '').trim();
     if (rua && numero) { p.rua = rua.slice(0, 120); p.numero = numero.slice(0, 12); if (complemento) p.complemento = complemento.slice(0, 80); }
@@ -91,7 +89,6 @@
       var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim();
       if (rua.length < 2) e.rua = 'Informe a rua.';
       if (!numero) e.numero = 'Informe o número.';
-      if (!s.tipoImovel) e.tipoImovel = 'Escolha o tipo de imóvel.';
       if (!s.quando) e.quando = 'Escolha quando você precisa.';
     }
     if (!U.nomeValido(s.nome)) e.nome = 'Informe seu primeiro nome.';
@@ -130,7 +127,7 @@
   var $ = function (sel) { return raiz.querySelector(sel); };
   var todos = function (sel) { return Array.prototype.slice.call(raiz.querySelectorAll(sel)); };
   var CHAVE_PENDENTE = 'ocf_pendente';
-  var estado = { equipamento: raiz.getAttribute('data-equipamento') || '', tipo: '', tipoImovel: '', quando: '', ruaDoCep: '', defeitos: [], fotos: [], local: null, taxa: null, enviando: false, iniciou: false };
+  var estado = { equipamento: raiz.getAttribute('data-equipamento') || '', quando: '', cepEndereco: '', defeitos: [], fotos: [], local: null, taxa: null, enviando: false, iniciou: false };
 
   function evento(nome, extra) {
     window.dataLayer = window.dataLayer || [];
@@ -167,7 +164,7 @@
   function lerChips() {
     estado.defeitos = todos('.ocf-chip[data-campo="defeitos"][aria-pressed="true"]').map(function (b) { return b.getAttribute('data-valor'); });
     var um = function (c) { var b = $('.ocf-chip[data-campo="' + c + '"][aria-pressed="true"]'); return b ? b.getAttribute('data-valor') : ''; };
-    estado.tipo = um('tipo'); estado.tipoImovel = um('tipoImovel'); estado.quando = um('quando');
+    estado.quando = um('quando');
     if (HOME) estado.equipamento = um('equipamento');
   }
   // D4 do reteste (13/12): o erro de um campo de texto some assim que o cliente digita nele.
@@ -187,8 +184,7 @@
     if (campo === 'equipamento') {
       marcarChip(campo, valor, true);
       var antes = estado.equipamento; lerChips();
-      mostrar($('[data-outro]'), estado.equipamento === 'outro');
-      mostrar($('[data-enviar]'), estado.equipamento !== 'outro');
+      mostrar($('[data-enviar]'), true);
       erro('equipamento', '');
       if (antes !== estado.equipamento && U.cepValido(form.elements.cep.value)) consultarCep();
       return;
@@ -215,9 +211,10 @@
   /* ---------- CEP, cobertura e taxa ---------- */
   var cepEmCurso = 0, cepConsultando = false;
   function reiniciarLocal() {
+    cepEmCurso++; cepConsultando = false;
     estado.local = null; estado.taxa = null;
     mostrar($('[data-local]'), false); mostrar($('[data-fora]'), false); mostrar($('[data-dentro]'), false); mostrar($('[data-contato]'), false);
-    mostrar($('[data-enviar]'), estado.equipamento !== 'outro'); mostrar($('.ocf-nota'), true);
+    mostrar($('[data-enviar]'), true); mostrar($('.ocf-nota'), true);
   }
   function aplicarTaxa(taxa) {
     estado.taxa = taxa;
@@ -229,7 +226,7 @@
     if (cep.length !== 8) return;
     if (!estado.equipamento || estado.equipamento === 'outro') { erro('equipamento', 'Escolha o equipamento para conferirmos a sua região.'); return; }
     cepConsultando = true;
-    var n = ++cepEmCurso, caminho = '/publico/formulario/cep/' + cep + '?equipamento=' + encodeURIComponent(estado.equipamento);
+    var n = cepEmCurso, caminho = '/publico/formulario/cep/' + cep + '?equipamento=' + encodeURIComponent(estado.equipamento);
     // Item 1 do lote 13/12: a 1ª consulta às vezes falha na rede, sem chegar à API (2 de 3 pedidos); a 2ª passa.
     // Falha de rede tenta de novo uma vez, depois de 1 s, antes de mostrar o aviso.
     pedir('GET', caminho).catch(function () {
@@ -249,10 +246,18 @@
         evento('formulario_fora_area');
         return;
       }
-      $('[data-lugar]').textContent = l.bairro + ', ' + l.cidade + '/' + l.uf;
-      // A rua do CEP já vem preenchida; o cliente pode corrigir (e não apagamos o que ele digitou).
-      var campoRua = form.elements.rua;
-      if (campoRua && l.rua && (!campoRua.value.trim() || campoRua.value === estado.ruaDoCep)) { campoRua.value = l.rua; estado.ruaDoCep = l.rua; }
+      $('[data-lugar]').textContent = [l.rua, l.bairro, l.cidade + '/' + l.uf].filter(Boolean).join(', ');
+      mostrar($('[data-rua-manual]'), !l.rua || l.rua.trim().length < 2);
+      // Trocar de endereço descarta o número e o complemento anteriores. Uma nova
+      // consulta do mesmo CEP preserva as correções que o cliente já digitou.
+      if (estado.cepEndereco !== cep) {
+        form.elements.rua.value = l.rua || '';
+        form.elements.numero.value = '';
+        form.elements.complemento.value = '';
+        estado.cepEndereco = cep;
+      } else if (l.rua && l.rua.trim().length >= 2) {
+        form.elements.rua.value = l.rua;
+      }
       todos('[data-taxa] [data-cidade]').forEach(function (s) { s.textContent = l.cidade; });
       aplicarTaxa(l.taxa);
       mostrar($('[data-local]'), true); mostrar($('[data-dentro]'), true); mostrar($('[data-contato]'), true);
@@ -360,7 +365,7 @@
     iniciar(); lerChips(); limparErros();
     var s = { home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
-      rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, tipoImovel: estado.tipoImovel, quando: estado.quando,
+      rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos,
       segundoEquipamento: form.elements.segundoEquipamento ? form.elements.segundoEquipamento.value : '' };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
@@ -368,7 +373,7 @@
     if (!s.cobertura && U.cepValido(s.cep) && !cepConsultando) consultarCep();
     campos.forEach(function (c) { erro(c, problemas[c]); });
     if (campos.length) { var p = raiz.querySelector('[data-erro="' + campos[0] + '"]'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    s.whatsapp = U.whatsapp(s.whatsappBruto).valor; s.taxaVersao = estado.taxa.versao; s.tipo = estado.tipo; s.tipoImovel = estado.tipoImovel; s.fotos = estado.fotos;
+    s.whatsapp = U.whatsapp(s.whatsappBruto).valor; s.taxaVersao = estado.taxa.versao; s.fotos = estado.fotos;
     var botao = $('[data-enviar]');
     estado.enviando = true; botao.disabled = true; botao.textContent = 'Enviando…';
     codigoDoAnuncio().then(function (c) { s.codigoAtendimento = c; return pedir('POST', '/publico/formulario/pedido', U.montarPedido(s)); }).then(function (r) {

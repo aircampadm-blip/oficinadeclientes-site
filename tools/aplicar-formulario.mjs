@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EQUIPAMENTOS, IMOVEIS, QUANDO, WHATSAPP, WHATSAPP_VISIVEL, WHATSAPP_ANTIGO, WHATSAPP_ANTIGO_VISIVEL, API, paginas, defeitoDoCartao } from './formulario/dados.mjs';
+import { EQUIPAMENTOS, ICONES_DEFEITOS, QUANDO, WHATSAPP, WHATSAPP_VISIVEL, WHATSAPP_ANTIGO, WHATSAPP_ANTIGO_VISIVEL, API, paginas, defeitoDoCartao } from './formulario/dados.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const INICIO = '<!-- formulario:inicio -->', FIM = '<!-- formulario:fim -->';
@@ -22,29 +22,31 @@ export function trocarNumero(html) {
 const chips = (nome, itens, rotulo = (x) => x, valor = (x) => x) =>
   itens.map((x) => `<button type="button" class="ocf-chip" data-campo="${nome}" data-valor="${esc(valor(x))}" aria-pressed="false">${esc(rotulo(x))}</button>`).join('');
 
+function cartao(campo, valor, nome, caminho) {
+  return `<button type="button" class="ocf-chip ocf-opcao" data-campo="${campo}" data-valor="${esc(valor)}" aria-pressed="false">
+<span class="ocf-selo"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span>
+<span class="ocf-icone"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${caminho}"/></svg></span>${esc(nome)}</button>`;
+}
+
 /** Seção #formulario completa de uma página (estática; o comportamento é do assets/formulario.js). */
 export function secaoFormulario(pagina, waLink) {
   const home = pagina.tipo === 'home';
   const e = home ? null : EQUIPAMENTOS[pagina.equipamento];
-  const textos = home ? { caption: 'SOLICITE PELO SITE', h2: 'Conte o que aconteceu. Um técnico parceiro entra em contato com você.', p: 'Preencha em menos de 2 minutos. Sem cadastro e sem senha.' }
-    : pagina.tipo === 'nacional' && e.nacional ? { caption: e.nacional.caption, h2: e.sua + ' deu problema? Conte o que está acontecendo.', p: e.nacional.p }
-      : { caption: 'SOLICITE ATENDIMENTO', h2: e.sua + ' deu problema? Conte o que está acontecendo.',
-        p: 'Um técnico parceiro ' + (pagina.tipo === 'campinas' ? 'de Campinas' : 'da sua região') + ' recebe seu pedido e fala com você pelo WhatsApp. Sem cadastro e sem senha.' };
+  const caption = home ? 'SOLICITE PELO SITE' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.caption : 'SOLICITE ATENDIMENTO';
+  const titulo = home ? 'Conte o que aconteceu. Um técnico parceiro entra em contato com você.' : e.sua + ' deu problema? Conte o que está acontecendo.';
   const relatoEx = home ? 'Ex.: parou de gelar embaixo, o freezer continua normal' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.relato : 'Ex.: começou ontem, depois de uma queda de energia';
-  const passo = (n, b, p) => `<div class="ocf-passo"><span>${n}</span><div><b>${b}</b><p>${p}</p></div></div>`;
   const sobre = home
     ? `<fieldset><legend>Qual equipamento?</legend>
-<div class="ocf-chips" role="group" aria-label="Equipamento">${chips('equipamento', [...Object.entries(EQUIPAMENTOS), ['outro', { nome: 'Outro equipamento' }]], ([, x]) => x.nome, ([id]) => id)}</div>
+<div class="ocf-carrossel ocf-equipamentos" role="group" aria-label="Equipamento">${Object.entries(EQUIPAMENTOS).map(([id, item]) => cartao('equipamento', id, item.nome, item.icone)).join('')}</div>
+<span class="ocf-instrucao">Arraste para o lado para ver todos os equipamentos.</span>
 <p class="ocf-erro" data-erro="equipamento"></p>
-<div class="ocf-alerta" data-outro hidden>Para outros equipamentos, <a href="${esc(waLink)}" rel="noopener noreferrer" target="_blank">fale com a gente pelo WhatsApp</a>.</div>
 <label class="ocf-campo">O que está acontecendo?<textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
 <p class="ocf-erro" data-erro="defeitos"></p>
 ${marcaEFoto('Ex.: Brastemp BRM44 ou está na etiqueta')}
 ${SEGUNDO_EQUIPAMENTO}
 </fieldset>`
     : `<fieldset><legend>${esc(e.sobre)}</legend>
-${e.tipos.length ? `<div class="ocf-campo"><span>Tipo <small>· se não souber, deixe em branco</small></span><div class="ocf-chips" role="group" aria-label="Tipo">${chips('tipo', e.tipos)}</div></div>` : ''}
-<div class="ocf-campo"><span>O que você percebeu? <small>· pode marcar mais de um</small></span><div class="ocf-chips" role="group" aria-label="O que você percebeu">${chips('defeitos', e.defeitos)}</div></div>
+<div class="ocf-campo"><span>O que você percebeu? <small>· pode marcar mais de um · arraste para o lado</small></span><div class="ocf-carrossel" role="group" aria-label="O que você percebeu">${e.defeitos.map((nome) => cartao('defeitos', nome, nome, ICONES_DEFEITOS[nome])).join('')}</div></div>
 <p class="ocf-erro" data-erro="defeitos"></p>
 <label class="ocf-campo"><span>Ou conte com suas palavras</span><textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
 ${marcaEFoto(e.marca)}
@@ -54,8 +56,8 @@ ${SEGUNDO_EQUIPAMENTO}
 <section class="ocf" id="formulario" data-api="${API}" data-whatsapp="${WHATSAPP}"${home ? '' : ` data-equipamento="${pagina.equipamento}"`}>
 <div class="ocf-grade">
 <div class="ocf-intro">
-<small>${esc(textos.caption)}</small>
-<h2>${esc(textos.h2)}</h2>
+<small>${esc(caption)}</small>
+<h2>${esc(titulo)}</h2>
 </div>
 <div class="ocf-cartao">
 <form class="ocf-form" novalidate>
@@ -72,16 +74,14 @@ ${sobre}
 <button type="button" class="ocf-secundario" data-trocar-cep>Trocar o CEP</button>
 </div>
 <div data-dentro hidden>
-<div class="ocf-endereco"><label class="ocf-campo ocf-rua">Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120"></label><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" maxlength="12"></label></div>
+<label class="ocf-campo" data-rua-manual hidden>Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120" placeholder="Ex.: Rua das Flores"></label>
+<div class="ocf-endereco"><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" maxlength="12" required placeholder="Ex.: 598"></label>
+<label class="ocf-campo"><span>Complemento <small>· se for prédio, bloco e apartamento</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Ex.: Bloco 1, apto 36"></label></div>
 <p class="ocf-erro" data-erro="rua"></p><p class="ocf-erro" data-erro="numero"></p>
-<label class="ocf-campo"><span>Complemento <small>· opcional</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Casa 2, bloco B, apto 31"></label>
 <p class="ocf-erro" data-erro="complemento"></p>
 <p class="ocf-dica">O endereço completo só aparece para o técnico que aceitar o seu pedido.</p>
-<div class="ocf-campo"><span>Tipo de imóvel</span><div class="ocf-chips" role="group" aria-label="Tipo de imóvel">${chips('tipoImovel', IMOVEIS, (x) => x[1], (x) => x[0])}</div></div>
-<p class="ocf-erro" data-erro="tipoImovel"></p>
 <div class="ocf-campo"><span>Quando você precisa?</span><div class="ocf-chips" role="group" aria-label="Quando você precisa?">${chips('quando', QUANDO, (x) => x[1], (x) => x[0])}</div></div>
 <p class="ocf-erro" data-erro="quando"></p>
-<div class="ocf-taxa" data-taxa><b>Taxa de visita em <span data-cidade></span>: <span data-valor></span></b><br>Cobrada só se você não aprovar o orçamento do técnico.</div>
 </div>
 </fieldset>
 <fieldset data-contato hidden><legend>Como falamos com você?</legend>
@@ -89,6 +89,7 @@ ${sobre}
 <p class="ocf-erro" data-erro="nome"></p><p class="ocf-erro" data-erro="whatsapp"></p>
 <label class="ocf-aceite"><input type="checkbox" name="aceite"><span>Li e aceito os <a href="https://portal.oficinadeclientes.com.br/termos-de-uso" rel="noopener" target="_blank">Termos de Uso</a> e a <a href="https://portal.oficinadeclientes.com.br/politica-de-privacidade" rel="noopener" target="_blank">Política de Privacidade</a>, e estou ciente da taxa de visita informada.</span></label>
 <p class="ocf-erro" data-erro="aceite"></p>
+<div class="ocf-taxa" data-taxa><b>Taxa de visita em <span data-cidade></span>: <span data-valor></span></b><br>Cobrada só se você não aprovar o orçamento do técnico.</div>
 </fieldset>
 <div class="ocf-alerta" data-falha hidden>Não foi possível enviar agora. <a href="${esc(waLink)}" rel="noopener noreferrer" target="_blank">Fale com a gente pelo WhatsApp</a>.</div>
 <button type="submit" class="ocf-botao" data-enviar>Solicitar atendimento</button>
@@ -120,11 +121,6 @@ ${sobre}
 <div class="ocf-resumo" data-resumo></div>
 </div>
 </div>
-<div class="ocf-intro ocf-intro-mais">
-<p>${esc(textos.p)}</p>
-<div class="ocf-passos">${passo(1, 'Você descreve o problema', 'Equipamento, o que está acontecendo e onde fica.')}${passo(2, 'Um técnico da sua região aceita', 'Ele recebe seu pedido e fala com você pelo WhatsApp.')}${passo(3, 'Vocês combinam a visita', 'Horário, orçamento e serviço direto com o profissional.')}</div>
-<p class="ocf-conversar">Prefere conversar? <a href="${esc(waLink)}" rel="noopener noreferrer" target="_blank">Fale com a gente pelo WhatsApp</a></p>
-</div>
 </div>
 </section>
 ${FIM}`;
@@ -134,7 +130,7 @@ ${FIM}`;
 // (Coordenador, 13/12 11:45), igual em todos os equipamentos.
 const DICA_ETIQUETA = '<p class="ocf-dica" data-dica-etiqueta><b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.</p>';
 // Item 45 da V1 (Pablo, 14/12; texto aprovado pelo Coordenador 16:31): 2º equipamento na mesma visita, no mesmo card.
-const SEGUNDO_EQUIPAMENTO = '<label class="ocf-campo"><span>Outro equipamento para ver na mesma visita (opcional)</span><input type="text" name="segundoEquipamento" maxlength="200"></label>';
+const SEGUNDO_EQUIPAMENTO = '<label class="ocf-campo"><span>Outro equipamento para ver na mesma visita (opcional)</span><input type="text" name="segundoEquipamento" maxlength="200" placeholder="Ex.: uma máquina de lavar que vaza água"></label>';
 
 function marcaEFoto(exemplo) {
   return `<div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="${esc(exemplo)}"><span class="ocf-erro" data-erro="marcaModelo" role="alert"></span></label>
@@ -244,6 +240,12 @@ export function transformar(original, pagina) {
     if (!/class="ocf-flutuante"/.test(html) && !/class="oc-wa"/.test(html)) {
       html = html.replace(/<\/body>/, `<a aria-label="Fale conosco pelo WhatsApp" class="ocf-flutuante" href="${waLink}" rel="noopener noreferrer" target="_blank">${SVG_WA}</a>\n</body>`);
     }
+  }
+  if (pagina.equipamento) {
+    html = html.replace(/<a\b[^>]*\bdata-defeito="[^"]*"[^>]*>/g, (tag) => {
+      const cartao = attr(tag, 'data-defeito');
+      return tag.replace(/ data-marcar="[^"]*"/g, '').replace('data-defeito="' + cartao + '"', 'data-defeito="' + cartao + '"' + marcar(pagina, cartao));
+    });
   }
   html = inserirFormulario(html, pagina, waLink);
   return cabecaERodape(html, pagina);

@@ -79,25 +79,26 @@ test('trocarNumero cobre link, texto visível e telefone', () => {
   assert.equal(trocarNumero('wa.me/5519996665328 (19) 99666-5328 tel:+5519996665328'), 'wa.me/5519995176568 (19) 99517-6568 tel:+5519995176568');
 });
 
-test('a home tem os 10 equipamentos e "Outro", sem botões de defeito', () => {
+test('a home tem os 10 equipamentos da ordem, sem botões de defeito', () => {
   const html = ler('index.html');
   const eqs = [...html.matchAll(/data-campo="equipamento" data-valor="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(eqs, [...Object.keys(EQUIPAMENTOS), 'outro']);
+  assert.deepEqual(eqs, Object.keys(EQUIPAMENTOS));
   assert.doesNotMatch(html, /data-campo="defeitos"/);
-  assert.match(html, /Para outros equipamentos, <a [^>]*>fale com a gente pelo WhatsApp<\/a>/);
+  assert.doesNotMatch(html, /Para outros equipamentos, <a [^>]*>fale com a gente pelo WhatsApp<\/a>/);
   assert.doesNotMatch(html, /Como funciona →<\/a><\/div>/);
 });
 
-test('as páginas de equipamento trazem os defeitos e os tipos do equipamento', () => {
+test('as páginas de equipamento trazem os defeitos aprovados em ordem', () => {
   for (const p of paginas().filter((x) => x.tipo !== 'home')) {
     const html = ler(p.arquivo), e = EQUIPAMENTOS[p.equipamento];
-    for (const d of e.defeitos) assert.ok(html.includes(`data-campo="defeitos" data-valor="${d.replace(/&/g, '&amp;')}"`), `${p.arquivo}: falta ${d}`);
-    for (const t of e.tipos) assert.ok(html.includes(`data-campo="tipo" data-valor="${t.replace(/&/g, '&amp;')}"`), `${p.arquivo}: falta tipo ${t}`);
+    const opcoes = [...html.matchAll(/data-campo="defeitos" data-valor="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(opcoes, e.defeitos, p.arquivo);
+    assert.doesNotMatch(html, /data-campo="tipo(?:Imovel)?"/);
   }
 });
 
 test('cartão de defeito marca o defeito mais próximo; sem correspondência, nada é marcado', () => {
-  assert.equal(defeitoDoCartao('geladeira', 'Vazamento de água'), 'Vaza água');
+  assert.equal(defeitoDoCartao('geladeira', 'Vazamento de água'), null);
   assert.equal(defeitoDoCartao('geladeira', 'Freezer gela, geladeira não'), 'Não gela o refrigerador');
   for (const id of Object.keys(EQUIPAMENTOS)) {
     for (const c of Object.keys(EQUIPAMENTOS[id].cartoes || {})) {
@@ -151,10 +152,10 @@ test('CEP, nome, valor em reais', () => {
 
 test('conferir: aponta cada campo faltando e aceita o pedido completo', () => {
   const base = { home: false, equipamento: 'geladeira', defeitos: ['Não liga'], relato: '', marcaModelo: 'Marca Fictícia X1', cep: '13010-000', cobertura: true, nome: 'Ana', whatsappBruto: '(19) 90000-0000', aceite: true,
-    rua: 'Rua Fictícia', numero: '555', tipoImovel: 'CASA', quando: 'AMANHA' };
+    rua: 'Rua Fictícia', numero: '555', quando: 'AMANHA' };
   assert.deepEqual({ ...U.conferir(base) }, {});
-  // Card completo (13/12): com o CEP atendido, rua, número, tipo de imóvel e prazo são pedidos; o complemento é opcional.
-  assert.deepEqual(Object.keys(U.conferir({ ...base, rua: ' ', numero: '', tipoImovel: '', quando: '' })).sort(), ['numero', 'quando', 'rua', 'tipoImovel']);
+  // Card completo (13/12): com o CEP atendido, rua, número e prazo são pedidos; o complemento é opcional.
+  assert.deepEqual(Object.keys(U.conferir({ ...base, rua: ' ', numero: '', quando: '' })).sort(), ['numero', 'quando', 'rua']);
   const e = U.conferir({ ...base, defeitos: [], relato: '', marcaModelo: '', cobertura: false, nome: '', whatsappBruto: '123', aceite: false });
   assert.deepEqual(Object.keys(e).sort(), ['aceite', 'cep', 'defeitos', 'marcaModelo', 'nome', 'whatsapp']);
   assert.deepEqual({ ...U.conferir({ ...base, defeitos: [], relato: 'parou de gelar' }) }, {});
@@ -166,8 +167,8 @@ test('conferir: aponta cada campo faltando e aceita o pedido completo', () => {
 });
 
 test('montarPedido: só os campos da API, sem vazios', () => {
-  const p = U.montarPedido({ equipamento: 'geladeira', defeitos: ['Não liga'], relato: '  ', marcaModelo: ' Marca X ', cep: '13010-000', nome: ' Ana ', whatsapp: '+5519900000000', aceite: true, taxaVersao: 'v1', tipo: '', tipoImovel: 'CASA', fotos: [{ base64: 'AAA', previa: 'data:...' }], codigoAtendimento: '' });
-  assert.deepEqual({ ...p, defeitos: [...p.defeitos], fotos: p.fotos.map((f) => ({ ...f })) }, { equipamento: 'geladeira', defeitos: ['Não liga'], marcaModelo: 'Marca X', cep: '13010000', nome: 'Ana', whatsapp: '+5519900000000', aceite: true, taxaVersao: 'v1', tipoImovel: 'CASA', fotos: [{ base64: 'AAA' }] });
+  const p = U.montarPedido({ equipamento: 'geladeira', defeitos: ['Não liga'], relato: '  ', marcaModelo: ' Marca X ', cep: '13010-000', nome: ' Ana ', whatsapp: '+5519900000000', aceite: true, taxaVersao: 'v1', tipo: 'Antigo', tipoImovel: 'CASA', fotos: [{ base64: 'AAA', previa: 'data:...' }], codigoAtendimento: '' });
+  assert.deepEqual({ ...p, defeitos: [...p.defeitos], fotos: p.fotos.map((f) => ({ ...f })) }, { equipamento: 'geladeira', defeitos: ['Não liga'], marcaModelo: 'Marca X', cep: '13010000', nome: 'Ana', whatsapp: '+5519900000000', aceite: true, taxaVersao: 'v1', fotos: [{ base64: 'AAA' }] });
 });
 
 test('erroDaApi: cada resposta vira a mensagem certa', () => {
@@ -207,10 +208,12 @@ test('formulário gerado (Prop-Formulario): dica da etiqueta, rua, número, comp
     assert.ok(pg.includes('<b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.'), p);
   }
   assert.ok(!html.includes('parede interna'));
-  for (const t of ['name="rua"', 'name="numero"', 'name="complemento"', 'placeholder="Casa 2, bloco B, apto 31"',
-    'O endereço completo só aparece para o técnico que aceitar o seu pedido.', '<span>Tipo de imóvel</span>', '<span>Quando você precisa?</span>',
+  for (const t of ['name="rua"', 'name="numero"', 'name="complemento"', 'placeholder="Ex.: Bloco 1, apto 36"',
+    'O endereço completo só aparece para o técnico que aceitar o seu pedido.', '<span>Quando você precisa?</span>',
     'data-campo="quando" data-valor="HOJE"', '>Amanhã</button>', '>Esta semana</button>', '>Sem pressa</button>']) assert.ok(html.includes(t), t);
-  assert.ok(!html.includes('Tipo de imóvel <small>· opcional</small>'));
+  assert.doesNotMatch(html, /Tipo de imóvel|ocf-intro-mais/);
+  assert.ok(html.indexOf('name="aceite"') < html.indexOf('data-taxa'));
+  assert.ok(html.indexOf('data-taxa') < html.indexOf('data-enviar>'));
 });
 
 test('Tela A: tela inteira, número formatado, copiar e QR em destaque no computador', () => {
@@ -276,7 +279,7 @@ test('textos A e B: "Ou conte com suas palavras" sem "opcional"; "Tirar foto ago
   for (const pg of ['geladeiras/index.html', 'campinas/geladeiras/index.html', 'maquinas-de-lavar/index.html']) {
     const h = ler(pg);
     assert.match(h, /<span>Ou conte com suas palavras<\/span><textarea name="relato"/, pg);
-    assert.match(h, /<span>Outro equipamento para ver na mesma visita \(opcional\)<\/span><input type="text" name="segundoEquipamento" maxlength="200">/, pg);
+    assert.match(h, /<span>Outro equipamento para ver na mesma visita \(opcional\)<\/span><input type="text" name="segundoEquipamento" maxlength="200"[^>]*>/, pg);
     assert.doesNotMatch(h, /Quer contar mais/, pg);
     assert.match(h, /data-foto>\+ Enviar foto ou etiqueta<\/button><button type="button" class="ocf-foto" data-camera>Tirar foto agora<\/button>/, pg);
     assert.match(h, /<input type="file" accept="image\/\*" capture="environment" data-arquivo-camera hidden>/, pg);
