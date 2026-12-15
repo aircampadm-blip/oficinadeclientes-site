@@ -12,7 +12,8 @@
 .faq-intro p{color:#3b5068!important}.faq-intro a{color:#1d5fa8!important}
 .faq-list details{background:#fff!important;border:1px solid #d6e1ee!important;color:#10233a;box-shadow:0 4px 14px #0b20350d}
 .faq-list summary:after{color:#1d5fa8!important}.faq-list p{color:#3b5068}
-.reviews-section,.faq-section{position:relative}
+/* Limita o avanço lateral das curvas sem cortar a junção vertical das seções. */
+.reviews-section,.faq-section{position:relative;overflow-x:clip}
 .reviews-section{padding-top:70px!important;padding-bottom:70px!important}.faq-section{padding-top:70px!important;padding-bottom:70px!important}
 .reviews-section:before,.faq-section:before{content:'';position:absolute;left:-10%;right:-10%;top:-1px;height:44px;background:#061d35;border-radius:0 0 50% 50%/0 0 100% 100%}
 .reviews-section:after{content:'';position:absolute;left:-10%;right:-10%;bottom:-1px;height:44px;background:#061d35;border-radius:50% 50% 0 0/100% 100% 0 0}
