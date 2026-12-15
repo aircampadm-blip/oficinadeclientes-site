@@ -27,13 +27,14 @@ const MEDIR=`<!doctype html><meta charset="utf-8"><iframe id="f" style="border:0
 const f=document.getElementById('f'),r=document.getElementById('r'),dorme=ms=>new Promise(x=>setTimeout(x,ms));
 f.onload=async()=>{try{
  const w=f.contentWindow,d=w.document;await dorme(400);
- const links=[...d.querySelectorAll('a[href="#formulario"],a[href$="/#formulario"]')].filter(a=>a.getClientRects().length);
+ const campinas=!!d.querySelector('[data-campinas]');
+ const links=[...d.querySelectorAll(campinas?'a[href="#defeitos"]':'a[href="#formulario"],a[href$="/#formulario"]')].filter(a=>a.getClientRects().length);
  const res=[];
  for(const [i,a] of links.entries()){
   w.scrollTo({top:0,behavior:'instant'});await dorme(150);
   a.click();await dorme(1400);
-  const cab=d.querySelector('.oc-header'),h2=d.querySelector('#formulario h2'),
-   campo=[...d.querySelectorAll('#formulario .ocf-form button,#formulario .ocf-form input,#formulario .ocf-form textarea,#formulario .ocf-form select')].find(e=>e.getClientRects().length);
+  const cab=d.querySelector('.oc-header'),h2=d.querySelector(campinas?'#defeitos h2':'#formulario h2'),
+   campo=campinas?d.querySelector('.issue-card'):[...d.querySelectorAll('#formulario .ocf-form button,#formulario .ocf-form input,#formulario .ocf-form textarea,#formulario .ocf-form select')].find(e=>e.getClientRects().length);
   res.push({i,alto:w.innerHeight,texto:a.textContent.trim().slice(0,40),cab:cab?Math.round(cab.getBoundingClientRect().bottom):0,
    h2:Math.round(h2.getBoundingClientRect().top),campoTopo:Math.round(campo.getBoundingClientRect().top),campoFim:Math.round(campo.getBoundingClientRect().bottom)});
  }
@@ -42,7 +43,7 @@ f.onload=async()=>{try{
 const q=new URLSearchParams(location.search);f.style.width=q.get('w')+'px';f.style.height=q.get('h')+'px';f.src=q.get('p');
 </script>`;
 
-test('celular: todo link #formulario para com o título e o primeiro campo visíveis, abaixo do cabeçalho',{skip:!CHROMIUM&&'sem Chromium'},async()=>{
+test('celular: todo link de solicitação para com o título e o primeiro campo visíveis, abaixo do cabeçalho',{skip:!CHROMIUM&&'sem Chromium'},async()=>{
  const srv=createServer((q,s)=>{
   const url=decodeURIComponent(q.url.split('?')[0]);
   if(url==='/__medir')return s.writeHead(200,{'content-type':'text/html'}),s.end(MEDIR);
@@ -67,7 +68,7 @@ test('celular: todo link #formulario para com o título e o primeiro campo visí
    const m=/RES(\[.*?\])<\/pre>/s.exec(saida);
    assert.ok(m,pagina+': a medida não terminou: '+(/<pre id="r">([^<]*)/.exec(saida)?.[1]??'sem saída'));
    const res=JSON.parse(m[1].replace(/&quot;/g,'"').replace(/&amp;/g,'&'));
-   assert.ok(res.length>=2,pagina+': esperava ao menos 2 links #formulario visíveis');
+   assert.ok(res.length>=2,pagina+': esperava ao menos 2 links de solicitação visíveis');
    for(const x of res){
     const onde=`${pagina} (${largura}×${altura}), link ${x.i+1} ("${x.texto}"): `+JSON.stringify(x);
     assert.ok(x.h2>=x.cab,onde+' o cabeçalho cobre o título');

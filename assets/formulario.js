@@ -83,13 +83,13 @@
     if (!s.defeitos.length && relato.length < 3) e.defeitos = s.home ? 'Conte o que está acontecendo.' : 'Marque o que está acontecendo ou conte com suas palavras.';
     var mm = String(s.marcaModelo || '').trim();
     // Item 3 do lote 13/12: com foto (a etiqueta pode estar nela), marca e modelo ficam opcionais; a API confere o mesmo.
-    if ((mm.length || !(s.fotos && s.fotos.length)) && (mm.length < 2 || mm.length > 80)) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
+    if ((mm.length || !s.campinas && !(s.fotos && s.fotos.length)) && (mm.length < 2 || mm.length > 80)) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
     if (!s.cobertura) e.cep = U.cepValido(s.cep) ? 'Aguarde a consulta do CEP.' : 'Informe o CEP do local do equipamento.';
     else {
       var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim();
       if (rua.length < 2) e.rua = 'Informe a rua.';
       if (!numero) e.numero = 'Informe o número.';
-      if (!s.quando) e.quando = 'Escolha quando você precisa.';
+      if (!s.campinas && !s.quando) e.quando = 'Escolha quando você precisa.';
     }
     if (!U.nomeValido(s.nome)) e.nome = 'Informe seu primeiro nome.';
     var w = U.whatsapp(s.whatsappBruto);
@@ -108,7 +108,7 @@
     return 'outro';
   };
   U.confirmacaoOrdem = function (numero, link) {
-    var destino = /^https:\/\/wa\.me\/\d{10,15}(?=\?|$)/.exec(String(link || ''));
+    var destino = /^https:\/\/wa\.me\/5519995176568(?=\?|$)/.exec(String(link || ''));
     if (!/^\d+$/.test(String(numero)) || !destino) return null;
     var texto = 'Confirmo minha ordem de serviço nº ' + numero;
     return { texto: texto, link: destino[0] + '?text=' + encodeURIComponent(texto) };
@@ -129,6 +129,8 @@
   var raiz = document.getElementById('formulario');
   if (!raiz || !raiz.classList.contains('ocf')) return;
   var API = raiz.getAttribute('data-api'), HOME = !raiz.hasAttribute('data-equipamento');
+  var campinas = raiz.getAttribute('data-campinas');
+  var defeitos = campinas && document.getElementById('defeitos');
   var form = raiz.querySelector('.ocf-form');
   var $ = function (sel) { return raiz.querySelector(sel); };
   var todos = function (sel) { return Array.prototype.slice.call(raiz.querySelectorAll(sel)); };
@@ -169,6 +171,9 @@
   }
   function lerChips() {
     estado.defeitos = todos('.ocf-chip[data-campo="defeitos"][aria-pressed="true"]').map(function (b) { return b.getAttribute('data-valor'); });
+    if (defeitos) {
+      estado.defeitos = Array.from(defeitos.querySelectorAll('[aria-pressed="true"]'), function (b) { return b.dataset.valor; });
+    }
     var um = function (c) { var b = $('.ocf-chip[data-campo="' + c + '"][aria-pressed="true"]'); return b ? b.getAttribute('data-valor') : ''; };
     estado.quando = um('quando');
     if (HOME) estado.equipamento = um('equipamento');
@@ -200,6 +205,21 @@
     if (campo === 'defeitos') erro('defeitos', '');
   });
 
+  if (defeitos) {
+    defeitos.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-campo="defeitos"]');
+      if (!b) return;
+      iniciar();
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      lerChips();
+      erro('defeitos', '');
+    });
+    document.querySelector('a[href="#cep"]').addEventListener('click', function (ev) {
+      ev.preventDefault();
+      form.elements.cep.focus({ preventScroll: true });
+      form.elements.cep.scrollIntoView({ block: 'center' });
+    });
+  }
   /* ---------- cartões de defeito da página → formulário ---------- */
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest && ev.target.closest('a[href="#formulario"][data-defeito]');
@@ -252,7 +272,7 @@
         evento('formulario_fora_area');
         return;
       }
-      $('[data-lugar]').textContent = [l.rua, l.bairro, l.cidade + '/' + l.uf].filter(Boolean).join(', ');
+      $('[data-lugar]').textContent = campinas ? [l.bairro, l.cidade].filter(Boolean).join(', ') : [l.rua, l.bairro, l.cidade + '/' + l.uf].filter(Boolean).join(', ');
       mostrar($('[data-rua-manual]'), !l.rua || l.rua.trim().length < 2);
       // Trocar de endereço descarta o número e o complemento anteriores. Uma nova
       // consulta do mesmo CEP preserva as correções que o cliente já digitou.
@@ -354,7 +374,7 @@
     ev.preventDefault();
     if (estado.enviando) return;
     iniciar(); lerChips(); limparErros();
-    var s = { home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
+    var s = { campinas: !!campinas, home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos,
@@ -387,7 +407,7 @@
   function resumo(s) {
     var nomeEq = '';
     var chip = raiz.querySelector('.ocf-chip[data-campo="equipamento"][aria-pressed="true"]');
-    if (chip) nomeEq = chip.textContent; else { var leg = raiz.querySelector('.ocf-form legend'); nomeEq = leg ? leg.textContent.replace(/^Sobre (a sua|o seu) /, '') : ''; nomeEq = nomeEq.charAt(0).toUpperCase() + nomeEq.slice(1); }
+    if (campinas) nomeEq = campinas; else if (chip) nomeEq = chip.textContent; else { var leg = raiz.querySelector('.ocf-form legend'); nomeEq = leg ? leg.textContent.replace(/^Sobre (a sua|o seu) /, '') : ''; nomeEq = nomeEq.charAt(0).toUpperCase() + nomeEq.slice(1); }
     var o = s.defeitos.length ? s.defeitos.join(', ') : String(s.relato || '').trim().slice(0, 80);
     return { titulo: (nomeEq + ' ' + String(s.marcaModelo || '').trim()).trim(), oque: o, lugar: estado.local ? estado.local.bairro + ', ' + estado.local.cidade + '/' + estado.local.uf : '' };
   }
@@ -408,6 +428,24 @@
     }
     todos('.ocf-intro').forEach(function (intro) { ocultos.push({ el: intro, antes: intro.style.display }); intro.style.display = 'none'; });
   }
+  function qrComputador(link) {
+    var lugar = $('[data-qr]');
+    mostrar(lugar, false);
+    if (U.sistema(navigator.userAgent) !== 'outro') return;
+    function desenhar() {
+      if ($('[data-confirmar]').href !== link) return;
+      var q = window.qrcode(0, 'M');
+      q.addData(link);
+      q.make();
+      lugar.innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: 'Confirme a ordem de serviço pelo WhatsApp' });
+      mostrar(lugar, true);
+    }
+    if (window.qrcode) return desenhar();
+    var script = document.createElement('script');
+    script.src = '/assets/qrcode.js';
+    script.onload = desenhar;
+    document.head.appendChild(script);
+  }
   function telaA(p) {
     var confirmacao = U.confirmacaoOrdem(p.numero, p.link);
     if (!confirmacao) {
@@ -424,6 +462,7 @@
     var status = $('[data-copia-status]');
     if (status) status.textContent = '';
     mostrar($('[data-vencido]'), false);
+    qrComputador(confirmacao.link);
     foco(true);
     mostrar(a, true);
     window.scrollTo(0, 0);

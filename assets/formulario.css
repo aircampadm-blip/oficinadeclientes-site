@@ -156,3 +156,6 @@ html:has(.oc-header) .ocf{scroll-margin-top:64px} /* só com o cabeçalho fixo (
 .ocf-selo { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; display: none; }
 .ocf-opcao[aria-pressed="true"] .ocf-icone, .ocf-selo { background: #ffce08; }
 .ocf-opcao[aria-pressed="true"] .ocf-selo { display: flex; }
+
+.ocf-qr{width:208px;max-width:100%;margin:16px auto;background:white}
+.ocf-qr svg{display:block;width:100%;height:auto}

@@ -1,0 +1,26 @@
+.cidade{margin-top:56px;display:grid;gap:22px;padding:26px 22px;border:1px solid #37648c;border-radius:22px;background:linear-gradient(140deg,#12395d,#0a2948)}.cidade small{color:#ffce08;font-weight:700;font-size:12px;letter-spacing:1.5px}.cidade h2{margin:8px 0 6px;font-size:28px;line-height:1.15;letter-spacing:-.8px}.cidade p{margin:0 0 16px;color:#c3d3e2}.bairros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.bairros span{font-size:13px;padding:6px 11px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff22}.bairros .mais{background:none;border-style:dashed;color:#c3d3e2}.cidade-mapa{position:relative;border-radius:16px;overflow:hidden}.cidade-mapa img{display:block;width:100%;height:auto}.cidade-mapa b{position:absolute;left:12px;bottom:12px;background:#ffce08;color:#0b2035;font-size:13px;padding:6px 12px;border-radius:999px}@media(min-width:900px){.cidade{grid-template-columns:1.2fr 1fr;align-items:center;padding:40px}.cidade h2{font-size:38px}}
+.ocf-sub{margin:10px 0 0;color:#c3d3e2}.review-track{scrollbar-width:none}.review-track::-webkit-scrollbar{display:none}.cidade{grid-template-columns:1fr!important}#marcas{margin-top:48px}
+.ocf.ocf-colado:not(.ocf-foco){background:none;padding-top:0;margin-top:-30px;padding-bottom:20px}#como{padding-top:30px!important}
+.issue-check{flex:none;margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid #5a7f9c}
+.issue-card[aria-pressed="true"]{border-color:#ffce08;background:linear-gradient(145deg,#2a4a63,#173a57);box-shadow:0 0 0 1px #ffce08 inset}
+.issue-card[aria-pressed="true"] .issue-check{background:#ffce08;border-color:#ffce08;position:relative}
+.issue-card[aria-pressed="true"] .issue-check:after{content:'';position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #0b2035;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.cidade{margin-top:28px!important;margin-bottom:0}.final-cta{margin-top:28px!important;margin-bottom:40px!important}
+.cidade .btn{display:table;margin:4px auto 0}
+.faq-section{background:linear-gradient(135deg,#f5f8fc,#e8eff8)!important;color:#10233a!important;border-top:0!important}
+.faq-section small{color:#1d5fa8!important}.faq-intro h2 span{color:#e0a800!important}
+.faq-intro p{color:#3b5068!important}.faq-intro a{color:#1d5fa8!important}
+.faq-list details{background:#fff!important;border:1px solid #d6e1ee!important;color:#10233a;box-shadow:0 4px 14px #0b20350d}
+.faq-list summary:after{color:#1d5fa8!important}.faq-list p{color:#3b5068}
+.reviews-section,.faq-section{position:relative}
+.reviews-section{padding-top:70px!important;padding-bottom:70px!important}.faq-section{padding-top:70px!important;padding-bottom:70px!important}
+.reviews-section:before,.faq-section:before{content:'';position:absolute;left:-10%;right:-10%;top:-1px;height:44px;background:#061d35;border-radius:0 0 50% 50%/0 0 100% 100%}
+.reviews-section:after{content:'';position:absolute;left:-10%;right:-10%;bottom:-1px;height:44px;background:#061d35;border-radius:50% 50% 0 0/100% 100% 0 0}
+.faq-section:after{content:'';position:absolute;left:-10%;right:-10%;bottom:-1px;height:44px;background:#071829;border-radius:50% 50% 0 0/100% 100% 0 0}
+.hero-checks{list-style:none;padding:0;margin:16px 0 0;display:block!important;font-size:12px;line-height:1.9;color:#c3d3e2}
+
+.hero-checks li{display:inline-block!important;width:auto!important;margin:0 10px 0 0!important}.hero-checks li:before{content:'✓';color:#ffce08;font-weight:800;margin-right:4px}
+.hero .scene{height:270px!important;margin-top:8px!important}
+.hero .hero-grid{padding-bottom:40px!important}.hero>.curva-hero{position:absolute;left:-10%;right:-10%;bottom:-1px;height:36px;background:#061d35;border-radius:50% 50% 0 0/100% 100% 0 0;z-index:3}
+button.issue-card{font:inherit;color:inherit;text-align:left;cursor:pointer}
+#defeitos{scroll-margin-top:38px}

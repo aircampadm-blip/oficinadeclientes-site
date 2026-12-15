@@ -29,13 +29,32 @@ function cartao(campo, valor, nome, caminho) {
 }
 
 /** Seção #formulario completa de uma página (estática; o comportamento é do assets/formulario.js). */
+const EXEMPLOS_CAMPINAS = {
+  'adegas': { relato: 'Ex.: marca 12 °C, mas está quente', marca: 'Ex.: Brastemp BZC12 · se não souber, pode deixar em branco' },
+  'ar-condicionado': { relato: 'Ex.: liga, mas só sai vento', marca: 'Ex.: LG Dual Inverter 12000 · se não souber, pode deixar em branco' },
+  'bebedouros': { relato: 'Ex.: a água sai na temperatura ambiente', marca: 'Ex.: Libell Press · se não souber, pode deixar em branco' },
+  'camara-fria': { relato: 'Ex.: a temperatura sobe à tarde', marca: 'Ex.: unidade Elgin · se não souber, pode deixar em branco' },
+  'climatizadores': { relato: 'Ex.: liga, mas o vento sai quente', marca: 'Ex.: Britânia BCL40 · se não souber, pode deixar em branco' },
+  'geladeiras': { relato: 'Ex.: começou ontem, o freezer continua gelando', marca: 'Ex.: Brastemp BRM44 · se não souber, pode deixar em branco' },
+  'lava-e-seca': { relato: 'Ex.: lava normal, mas a roupa sai úmida', marca: 'Ex.: Samsung WD11M · se não souber, pode deixar em branco' },
+  'maquinas-de-lavar': { relato: 'Ex.: parou no meio do ciclo e ficou com água', marca: 'Ex.: Brastemp BWK12 · se não souber, pode deixar em branco' },
+  'micro-ondas': { relato: 'Ex.: o prato gira, mas a comida não esquenta', marca: 'Ex.: Electrolux MEF41 · se não souber, pode deixar em branco' },
+  'refrigeracao-comercial': { relato: 'Ex.: o expositor não passa de 10 °C', marca: 'Ex.: Metalfrio VB40 · se não souber, pode deixar em branco' },
+};
+const DICA_CAMPINAS = '<p class="ocf-dica" data-dica-etiqueta>Se encontrar a etiqueta com a marca e o modelo, mande uma foto. Ajuda o técnico a conhecer o equipamento antes da visita.</p>';
+
 export function secaoFormulario(pagina, waLink) {
   const home = pagina.tipo === 'home';
   const e = home ? null : EQUIPAMENTOS[pagina.equipamento];
   const caption = home ? 'SOLICITE PELO SITE' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.caption : 'SOLICITE ATENDIMENTO';
   const titulo = home ? 'Conte o que aconteceu. Um técnico parceiro entra em contato com você.' : e.sua + ' deu problema? Conte o que está acontecendo.';
   const relatoEx = home ? 'Ex.: parou de gelar embaixo, o freezer continua normal' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.relato : 'Ex.: começou ontem, depois de uma queda de energia';
-  const sobre = home
+  const campinas = pagina.tipo === 'campinas' && EXEMPLOS_CAMPINAS[e.pasta];
+  const sobre = campinas ? `<fieldset>
+<p class="ocf-erro" data-erro="defeitos" role="alert"></p>
+<label class="ocf-campo"><span>Quer contar mais? <small>· opcional</small></span><textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(campinas.relato)}"></textarea></label>
+${marcaEFoto(campinas.marca, DICA_CAMPINAS)}
+</fieldset>` : home
     ? `<fieldset><legend>Qual equipamento?</legend>
 <div class="ocf-carrossel ocf-equipamentos" role="group" aria-label="Equipamento">${Object.entries(EQUIPAMENTOS).map(([id, item]) => cartao('equipamento', id, item.nome, item.icone)).join('')}</div>
 <span class="ocf-instrucao">Arraste para o lado para ver todos os equipamentos.</span>
@@ -53,17 +72,17 @@ ${marcaEFoto(e.marca)}
 ${SEGUNDO_EQUIPAMENTO}
 </fieldset>`;
   return `${INICIO}
-<section class="ocf" id="formulario" data-api="${API}"${home ? '' : ` data-equipamento="${pagina.equipamento}"`}>
+<section class="ocf${campinas ? ' ocf-colado' : ''}"${campinas ? ` data-campinas="${esc(e.nome)}"` : ''} id="formulario" data-api="${API}"${home ? '' : ` data-equipamento="${pagina.equipamento}"`}>
 <div class="ocf-grade">
-<div class="ocf-intro">
+${campinas ? '' : `<div class="ocf-intro">
 <small>${esc(caption)}</small>
 <h2>${esc(titulo)}</h2>
-</div>
+</div>`}
 <div class="ocf-cartao">
 <form class="ocf-form" novalidate>
 ${sobre}
 <fieldset><legend>Onde fica o equipamento?</legend>
-<div class="ocf-cep"><label class="ocf-campo">CEP<input type="text" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><a href="https://buscacepinter.correios.com.br/app/endereco/index.php" rel="noopener noreferrer" target="_blank">Não sei meu CEP</a></div>
+<div class="ocf-cep"><label class="ocf-campo">CEP<input${campinas ? ' id="cep"' : ''} type="text" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><a href="https://buscacepinter.correios.com.br/app/endereco/index.php" rel="noopener noreferrer" target="_blank">Não sei meu CEP</a></div>
 <p class="ocf-erro" data-erro="cep"></p>
 <div class="ocf-local" data-local hidden>${SVG_OK}<span><b data-lugar></b> · temos técnicos parceiros na sua região</span></div>
 <div class="ocf-tela" data-fora hidden>
@@ -74,12 +93,12 @@ ${sobre}
 <div data-dentro hidden>
 <label class="ocf-campo" data-rua-manual hidden>Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120" placeholder="Ex.: Rua das Flores"></label>
 <div class="ocf-endereco"><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" maxlength="12" required placeholder="Ex.: 598"></label>
-<label class="ocf-campo"><span>Complemento <small>· se for prédio, bloco e apartamento</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Ex.: Bloco 1, apto 36"></label></div>
+<label class="ocf-campo"><span>Complemento <small>${campinas ? '· opcional' : '· se for prédio, bloco e apartamento'}</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Ex.: Bloco 1, apto 36"></label></div>
 <p class="ocf-erro" data-erro="rua"></p><p class="ocf-erro" data-erro="numero"></p>
 <p class="ocf-erro" data-erro="complemento"></p>
-<p class="ocf-dica">O endereço completo só aparece para o técnico que aceitar o seu pedido.</p>
-<div class="ocf-campo"><span>Quando você precisa?</span><div class="ocf-chips" role="group" aria-label="Quando você precisa?">${chips('quando', QUANDO, (x) => x[1], (x) => x[0])}</div></div>
-<p class="ocf-erro" data-erro="quando"></p>
+<p class="ocf-dica">O endereço completo só aparece para o técnico que ${campinas ? 'assumir o atendimento' : 'aceitar o seu pedido'}.</p>
+${campinas ? '' : `<div class="ocf-campo"><span>Quando você precisa?</span><div class="ocf-chips" role="group" aria-label="Quando você precisa?">${chips('quando', QUANDO, (x) => x[1], (x) => x[0])}</div></div>
+<p class="ocf-erro" data-erro="quando"></p>`}
 </div>
 </fieldset>
 <fieldset data-contato hidden><legend>Como falamos com você?</legend>
@@ -91,7 +110,7 @@ ${sobre}
 </fieldset>
 <div class="ocf-alerta" data-falha hidden>Não foi possível enviar agora. <a href="${esc(waLink)}" rel="noopener noreferrer" target="_blank">Fale com a gente pelo WhatsApp</a>.</div>
 <button type="submit" class="ocf-botao" data-enviar>Solicitar atendimento</button>
-<p class="ocf-nota">No próximo passo você confirma o pedido com uma mensagem no WhatsApp.</p>
+<p class="ocf-nota">${campinas ? 'No próximo passo, confirme sua solicitação pelo WhatsApp.' : 'No próximo passo você confirma o pedido com uma mensagem no WhatsApp.'}</p>
 </form>
 <div class="ocf-tela ocf-tela-a" data-tela-a hidden tabindex="-1">
 <h3>Falta só 1 toque</h3>
@@ -106,6 +125,7 @@ ${sobre}
 </div>
 <span class="ocf-copia-status" data-copia-status role="status"></span>
 </div>
+<div class="ocf-qr" data-qr hidden></div>
 <p class="ocf-pequeno" data-vencido hidden>O prazo para confirmar acabou. <button type="button" class="ocf-link" data-recomecar>Enviar a ordem de serviço de novo</button></p>
 </div>
 <div class="ocf-tela" data-tela-b hidden tabindex="-1">
@@ -126,9 +146,9 @@ const DICA_ETIQUETA = '<p class="ocf-dica" data-dica-etiqueta><b>Dica:</b> se en
 // Item 45 da V1 (Pablo, 14/12; texto aprovado pelo Coordenador 16:31): 2º equipamento na mesma visita, no mesmo card.
 const SEGUNDO_EQUIPAMENTO = '<label class="ocf-campo"><span>Outro equipamento para ver na mesma visita (opcional)</span><input type="text" name="segundoEquipamento" maxlength="200" placeholder="Ex.: uma máquina de lavar que vaza água"></label>';
 
-function marcaEFoto(exemplo) {
+function marcaEFoto(exemplo, dica = DICA_ETIQUETA) {
   return `<div class="ocf-linha"><label class="ocf-campo"><span>Marca e modelo</span><input type="text" name="marcaModelo" maxlength="80" placeholder="${esc(exemplo)}"><span class="ocf-erro" data-erro="marcaModelo" role="alert"></span></label>
-<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><div class="ocf-foto-botoes"><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><button type="button" class="ocf-foto" data-camera>Tirar foto agora</button></div><input type="file" accept="image/*" data-arquivo hidden multiple><input type="file" accept="image/*" capture="environment" data-arquivo-camera hidden><div class="ocf-fotos" data-fotos></div>${DICA_ETIQUETA}</div></div>
+<div class="ocf-campo"><span>Foto do equipamento <small>· opcional</small></span><div class="ocf-foto-botoes"><button type="button" class="ocf-foto" data-foto>+ Enviar foto ou etiqueta</button><button type="button" class="ocf-foto" data-camera>Tirar foto agora</button></div><input type="file" accept="image/*" data-arquivo hidden multiple><input type="file" accept="image/*" capture="environment" data-arquivo-camera hidden><div class="ocf-fotos" data-fotos></div>${dica}</div></div>
 <p class="ocf-erro" data-erro="fotos"></p>`;
 }
 
@@ -225,6 +245,10 @@ export function transformar(original, pagina) {
   let html = trocarNumero(original);
   const primeiro = html.match(/href="(https:\/\/wa\.me\/[^"]*)"/);
   const waLink = primeiro ? primeiro[1] : `https://wa.me/${WHATSAPP}`;
+  // A prancheta de Campinas já contém as chamadas e os cartões de defeito.
+  if (pagina.tipo === 'campinas' && html.includes('id="defeitos"')) {
+    return cabecaERodape(inserirFormulario(html, pagina, waLink), pagina);
+  }
   html = duvidasNoWhatsApp(html, pagina, waLink);
   html = botoesParaFormulario(html, pagina);
   for (const [de, para] of TEXTOS) html = typeof de === 'string' ? html.split(de).join(para) : html.replace(de, para);

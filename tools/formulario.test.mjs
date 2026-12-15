@@ -89,7 +89,7 @@ test('a home tem os 10 equipamentos da ordem, sem botões de defeito', () => {
 });
 
 test('as páginas de equipamento trazem os defeitos aprovados em ordem', () => {
-  for (const p of paginas().filter((x) => x.tipo !== 'home')) {
+  for (const p of paginas().filter((x) => x.tipo === 'nacional')) {
     const html = ler(p.arquivo), e = EQUIPAMENTOS[p.equipamento];
     const opcoes = [...html.matchAll(/data-campo="defeitos" data-valor="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(opcoes, e.defeitos, p.arquivo);
@@ -113,6 +113,7 @@ test('cartão de defeito marca o defeito mais próximo; sem correspondência, na
 test('ORD-003: as três telas seguem a prancheta nas 21 páginas', () => {
   for (const pagina of paginas()) {
     const html = ler(pagina.arquivo);
+    assert.match(html, /data-qr hidden/);
     assert.match(html, /<h3>Falta só 1 toque<\/h3>/);
     assert.match(html, /Clique abaixo para confirmar sua ordem de serviço/);
     assert.match(html, /data-confirmar[^>]*><span class="ocf-icone-wa"><svg.*<path d="M17\.47.*Clique aqui para confirmar<\/a>/);
@@ -201,7 +202,7 @@ test('montarPedido (card completo): rua e número juntos, complemento só com a 
 test('formulário gerado (Prop-Formulario): dica da etiqueta, rua, número, complemento, nota, imóvel e prazo', () => {
   const html = readFileSync(new URL('../geladeiras/index.html', import.meta.url), 'utf8');
   // Texto único aprovado (13/12 11:45), em todas as páginas.
-  for (const p of ['geladeiras', 'maquinas-de-lavar', 'campinas/geladeiras']) {
+  for (const p of ['geladeiras', 'maquinas-de-lavar']) {
     const pg = readFileSync(new URL('../' + p + '/index.html', import.meta.url), 'utf8');
     assert.ok(pg.includes('<b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.'), p);
   }
@@ -268,7 +269,7 @@ test('auditoria: máscara do WhatsApp, erro da marca junto do campo, número com
 
 // Textos aprovados pelo Pablo (Coordenador, 13/12 15:41), em todas as páginas com o formulário de equipamento.
 test('textos A e B: "Ou conte com suas palavras" sem "opcional"; "Tirar foto agora" abre a câmera, a galeria continua', () => {
-  for (const pg of ['geladeiras/index.html', 'campinas/geladeiras/index.html', 'maquinas-de-lavar/index.html']) {
+  for (const pg of ['geladeiras/index.html', 'maquinas-de-lavar/index.html']) {
     const h = ler(pg);
     assert.match(h, /<span>Ou conte com suas palavras<\/span><textarea name="relato"/, pg);
     assert.match(h, /<span>Outro equipamento para ver na mesma visita \(opcional\)<\/span><input type="text" name="segundoEquipamento" maxlength="200"[^>]*>/, pg);
@@ -326,4 +327,36 @@ test('item 45: o 2º equipamento vai no pedido só quando preenchido', () => {
   assert.equal(U.montarPedido({ ...base, segundoEquipamento: ' ' }).segundoEquipamento, undefined);
   assert.equal(U.montarPedido({ ...base }).segundoEquipamento, undefined);
   assert.equal(U.montarPedido({ ...base, segundoEquipamento: '<b>freezer</b>' }).segundoEquipamento, 'bfreezer/b');
+});
+
+test('Campinas mantém os oito defeitos, o formulário compacto e as avaliações aprovadas', () => {
+  const locais = paginas().filter(p => p.tipo === 'campinas');
+  assert.equal(locais.length, 10);
+  for (const p of locais) {
+    const h = ler(p.arquivo);
+    const opcoes = [...h.matchAll(/data-campo="defeitos" data-valor="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(new Set(opcoes).size, 8, p.arquivo);
+    assert.equal(h.match(/aria-pressed="false"/g).length, 8);
+    assert.equal(h.match(/href="#defeitos"/g).length, 3);
+    assert.match(h, /href="#cep"/);
+    assert.match(h, /id="cep"[^>]+inputmode="numeric"/);
+    assert.match(h, /Quer contar mais/);
+    assert.match(h, /Se encontrar a etiqueta com a marca e o modelo, mande uma foto/);
+    assert.match(h, /data-valor><\/span>/);
+    assert.doesNotMatch(h, /Quando você precisa|segundoEquipamento|ocf-carrossel|R\$ XX|data-avisar/);
+    const avaliacoes = h.split('id="avaliacoes"')[1].split('</section>')[0];
+    assert.equal(avaliacoes.match(/class="review-card"/g).length, p.equipamento === 'geladeira' ? 9 : 5);
+    if (p.equipamento !== 'geladeira') assert.doesNotMatch(avaliacoes.replace(/<[^>]+>/g, ''), /geladeira/i);
+    assert.equal(h.match(/<details/g).length, 6);
+    assert.match(h, /name="robots" content="noindex,follow"/);
+    assert.ok(h.includes('rel="canonical" href="https://oficinadeclientes.com.br/' + p.arquivo.replace('index.html', '') + '"'));
+  }
+});
+
+test('Campinas permite omitir marca, foto e prazo e envia todos os defeitos selecionados', () => {
+  const dados = { campinas: true, equipamento: 'geladeira', defeitos: ['Não liga', 'Barulho estranho'],
+    cep: '13010000', cobertura: true, rua: 'Rua de Teste', numero: '10', nome: 'Ana', whatsappBruto: '19900000000', aceite: true };
+  assert.deepEqual(Object.keys(U.conferir(dados)), []);
+  assert.deepEqual([...U.montarPedido(dados).defeitos], dados.defeitos);
+  assert.equal(U.confirmacaoOrdem(1100, 'https://wa.me/5519900000000'), null);
 });
