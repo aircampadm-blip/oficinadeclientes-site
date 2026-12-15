@@ -110,23 +110,21 @@ test('cartão de defeito marca o defeito mais próximo; sem correspondência, na
   for (const m of html.matchAll(/data-marcar="([^"]+)"/g)) assert.ok(EQUIPAMENTOS.geladeira.defeitos.includes(m[1].replace(/&amp;/g, '&')));
 });
 
-test('textos aprovados da Tela A, da Tela B e da Tela C', () => {
-  const html = ler('campinas/geladeiras/index.html');
-  // Tela A nova (Pablo, 13/12 14:18; desenho Celular-Depois).
-  assert.match(html, /Último passo · falta 1 de 2/);
-  assert.match(html, /<h3>Envie a mensagem no WhatsApp para confirmar seu pedido<\/h3>/);
-  assert.match(html, /Sem essa mensagem, <b>o pedido não vai para os técnicos\.<\/b>/);
-  assert.match(html, /Use o WhatsApp do número que você informou:/);
-  assert.match(html, /class="ocf-botao ocf-botao-wa" data-confirmar[^>]*>.*Abrir o WhatsApp e enviar<\/a>/);
-  assert.match(html, /Abriu o WhatsApp errado\? Copie a mensagem e envie para <b>\(19\) 99517-6568<\/b>\./);
-  assert.match(html, />Copiar a mensagem<\/button>/);
-  assert.match(html, />Está no computador\? Ler o QR code<\/button>/);
-  assert.doesNotMatch(html, /Falta só confirmar pelo WhatsApp/);
-  assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido nº <span data-codigo><\/span> foi confirmado\./);
-  assert.match(html, /Quando um técnico parceiro aceitar, ele fala com você pelo WhatsApp para combinar a visita\. Você também recebe um aviso nosso\./);
-  assert.match(html, /Ainda não temos técnicos parceiros em <span data-cidade><\/span>/);
-  assert.match(html, /Peça seu atendimento em menos de 2 minutos/);
-  assert.match(html, /class="ocf-flutuante"/);
+test('ORD-003: as três telas seguem a prancheta nas 21 páginas', () => {
+  for (const pagina of paginas()) {
+    const html = ler(pagina.arquivo);
+    assert.match(html, /<h3>Falta só 1 toque<\/h3>/);
+    assert.match(html, /Clique abaixo para confirmar seu pedido/);
+    assert.match(html, /data-confirmar[^>]*><span class="ocf-icone-wa"><svg.*<path d="M17\.47.*Clique aqui para confirmar<\/a>/);
+    assert.match(html, /O WhatsApp abre com a mensagem pronta\. É só enviar\./);
+    assert.match(html, /Se o WhatsApp não abrir, copie a mensagem e envie para <b>\(19\) 99517-6568<\/b>\./);
+    assert.match(html, /data-copiar-rotulo>Copiar<\/span>/);
+    assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido foi enviado aos técnicos da sua região\./);
+    assert.match(html, /Em breve um técnico entrará em contato com você pelo WhatsApp para combinar a visita\. Você também vai receber uma confirmação nossa\./);
+    assert.match(html, /Ainda não temos técnicos parceiros em <span data-cidade><\/span>[\s\S]*?Se o equipamento estiver em outro endereço, troque o CEP abaixo\.[\s\S]*?data-trocar-cep>Trocar o CEP/);
+    assert.doesNotMatch(html, /data-avisar|data-enviar-aviso|data-fone|data-ver-qr|class="ocf-progresso"/);
+  }
+  assert.doesNotMatch(ler('assets/formulario.js'), /aviso-cobertura|verQr/);
 });
 
 test('WhatsApp: mesma regra da API (celular com DDD; fixo recusado)', () => {
@@ -216,21 +214,15 @@ test('formulário gerado (Prop-Formulario): dica da etiqueta, rua, número, comp
   assert.ok(html.indexOf('data-taxa') < html.indexOf('data-enviar>'));
 });
 
-test('Tela A: tela inteira, número formatado, copiar e QR em destaque no computador', () => {
+test('Tela A: tela inteira, botão verde e alternativa de cópia', () => {
   const js = ler('assets/formulario.js'), css = ler('assets/formulario.css');
-  // O resto da página some (seções, chamadas e o botão flutuante, que tem display próprio) e volta na Tela B ou ao recomeçar.
   assert.match(js, /function foco\(sim\)/);
   assert.match(js, /irmao\.style\.display = 'none'/);
   assert.match(js, /foco\(true\);[\s\S]*window\.scrollTo\(0, 0\)/);
   assert.equal((js.match(/foco\(false\)/g) || []).length, 2);
-  assert.match(js, /b\.textContent = 'Copiado'/);
-  assert.match(js, /if \(computador\) verQr\(\)/);
-  assert.match(css, /\.ocf-botao\.ocf-botao-wa\{[^}]*background:#22c55e[^}]*min-height:64px/);
-  // Número como o cliente informou, formatado.
-  const f = new Function(js.slice(js.indexOf('function foneVisivel'), js.indexOf('// Tela A aprovada')) + 'return foneVisivel;')();
-  assert.equal(f('+5519989349777'), '(19) 98934-9777');
-  assert.equal(f('1932345678'), '(19) 3234-5678');
-  assert.equal(f(''), '');
+  assert.match(js, /rotulo\.textContent = 'Copiado'/);
+  assert.match(js, /navigator\.clipboard\.writeText\(texto\)\.then\(pronto, copiarAlternativo\)/);
+  assert.match(css, /\.ocf-botao\.ocf-botao-wa\{[^}]*background:#22c55e[^}]*min-height:68px/);
 });
 
 // Coordenador, 13/12 15:08: o botão abre o aplicativo do WhatsApp com um toque.
@@ -307,12 +299,12 @@ test('lote 13/12: Tela B sem moldura de foco (item 11), aviso some com o CEP ace
   assert.match(js, /pedir\('GET', caminho\)\.catch\(function \(\) \{\s*return new Promise\(function \(ok\) \{ setTimeout\(ok, 1000\); \}\)/);
 });
 
-test('lote 13/12, sim do Pablo (23:06): limite do dia com texto próprio (item 15) e número do pedido na Tela A (item 7)', () => {
+test('limite do dia com texto próprio e uso do código na cópia da Tela A', () => {
   assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'dia' }).mensagem, 'Este WhatsApp já fez muitos pedidos hoje. Tente de novo amanhã ou fale com a gente pelo WhatsApp.');
   assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'abertos' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
   assert.equal(U.erroDaApi(429, { erro: 'limite_telefone' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
   const js = ler('assets/formulario.js');
-  assert.ok(js.includes("p.numero ? 'Confirmo meu pedido nº ' + p.numero : 'Confirmo meu pedido #' + p.codigo"));
+  assert.ok(js.includes("'Confirmo meu pedido #' + p.codigo"));
   assert.ok(js.includes('telaB(p, r.corpo.pedido || p.numero || p.codigo)'));
 });
 

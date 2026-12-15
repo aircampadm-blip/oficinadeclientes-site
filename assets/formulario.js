@@ -271,21 +271,6 @@
   });
   $('[data-trocar-cep]').addEventListener('click', function () { form.elements.cep.value = ''; reiniciarLocal(); form.elements.cep.focus(); });
 
-  /* ---------- Tela C: "me avise" ---------- */
-  $('[data-avisar]').addEventListener('change', function () { mostrar($('[data-aviso]'), this.checked); if (this.checked) form.elements.whatsappAviso.focus(); });
-  $('[data-enviar-aviso]').addEventListener('click', function () {
-    var w = U.whatsapp(form.elements.whatsappAviso.value), botao = this;
-    erro('whatsappAviso', w.ok ? '' : w.mensagem);
-    if (!w.ok) return;
-    botao.disabled = true;
-    pedir('POST', '/publico/formulario/aviso-cobertura', { equipamento: estado.equipamento, cep: U.digitos(form.elements.cep.value), whatsapp: w.valor }).then(function (r) {
-      botao.disabled = false;
-      if (r.status === 204) { mostrar($('[data-aviso]'), false); mostrar($('[data-aviso-ok]'), true); evento('formulario_aviso'); return; }
-      var e = U.erroDaApi(r.status, r.corpo);
-      erro('whatsappAviso', e.mensagem || 'Não foi possível registrar agora. Tente de novo.');
-    }).catch(function () { botao.disabled = false; falha(); });
-  });
-
   /* ---------- fotos: até 2, reduzidas no próprio celular ---------- */
   var MAX_FOTOS = 2, MAX_LADO = 1600, MAX_BYTES = 5 * 1024 * 1024;
   $('[data-foto]').addEventListener('click', function () { iniciar(); $('[data-arquivo]').click(); });
@@ -380,7 +365,7 @@
       estado.enviando = false; botao.disabled = false; botao.textContent = 'Solicitar atendimento';
       if (r.status === 201 && r.corpo && r.corpo.codigo) {
         evento('formulario_enviado');
-        var pendente = { codigo: r.corpo.codigo, numero: r.corpo.numero, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s), fone: foneVisivel(s.whatsapp) };
+        var pendente = { codigo: r.corpo.codigo, numero: r.corpo.numero, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s) };
         try { sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify(pendente)); } catch (x) { /* sem sessionStorage: segue sem guardar */ }
         telaA(pendente);
         return;
@@ -403,13 +388,6 @@
 
   /* ---------- Tela A (confirmar pelo WhatsApp) e Tela B (pedido recebido) ---------- */
   var vigia = null;
-  // "(19) 98934-9777" a partir de 5519989349777 (ou do que vier); sem número reconhecível, a linha some.
-  function foneVisivel(v) {
-    var d = String(v || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
-    if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
-    if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
-    return '';
-  }
   // Tela A aprovada (Pablo, 13/12 14:18): ocupa a tela inteira; o resto da página (seções, chamadas, botão flutuante) some.
   // Some por estilo e não por hidden: o botão flutuante tem display próprio, que venceria o hidden.
   var ocultos = [];
@@ -424,36 +402,46 @@
     }
     todos('.ocf-intro').forEach(function (intro) { ocultos.push({ el: intro, antes: intro.style.display }); intro.style.display = 'none'; });
   }
-  // No computador, o QR code vem em destaque (item 8); no celular, só se pedir.
-  var computador = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches);
   function telaA(p) {
     mostrar(form, false); mostrar($('[data-tela-b]'), false);
     var a = $('[data-tela-a]');
-    // Item 7 do lote 13/12 (sim do Pablo, 23:06): o cliente vê o número do atendimento. Pedido guardado antes da mudança: as letras.
-    $('[data-mensagem]').textContent = p.numero ? 'Confirmo meu pedido nº ' + p.numero : 'Confirmo meu pedido #' + p.codigo;
+    $('[data-mensagem]').textContent = 'Confirmo meu pedido #' + p.codigo;
     $('[data-confirmar]').href = p.link;
-    // Página antiga no cache do navegador (sem os elementos novos): segue sem eles, sem quebrar.
-    var fone = p.fone || '', campoFone = $('[data-fone]'), copiar = $('[data-copiar]');
-    if (campoFone) { campoFone.textContent = fone; mostrar(campoFone, !!fone); mostrar($('[data-fone-rotulo]'), !!fone); }
-    if (copiar) copiar.textContent = 'Copiar a mensagem';
-    mostrar($('[data-qr]'), false); mostrar($('[data-vencido]'), false); mostrar($('[data-ver-qr]'), !computador);
+    var rotulo = $('[data-copiar-rotulo]');
+    if (rotulo) rotulo.textContent = 'Copiar';
+    var status = $('[data-copia-status]');
+    if (status) status.textContent = '';
+    mostrar($('[data-vencido]'), false);
     foco(true);
     mostrar(a, true);
     window.scrollTo(0, 0);
     a.focus({ preventScroll: true });
-    if (computador) verQr();
     acompanhar(p);
   }
-  if ($('[data-copiar]')) $('[data-copiar]').addEventListener('click', function () {
-    var b = this, texto = $('[data-mensagem]').textContent;
-    var pronto = function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar a mensagem'; }, 2500); };
-    var antigo = function () {
-      var t = document.createElement('textarea'); t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-      document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) { /* nada */ } document.body.removeChild(t); pronto();
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(pronto, antigo); else antigo();
+  $('[data-copiar]').addEventListener('click', function () {
+    var mensagem = $('[data-mensagem]'), rotulo = $('[data-copiar-rotulo]') || this;
+    var status = $('[data-copia-status]'), texto = mensagem.textContent;
+    function pronto() {
+      rotulo.textContent = 'Copiado';
+      if (status) status.textContent = 'Mensagem copiada.';
+    }
+    function copiarAlternativo() {
+      var campo = document.createElement('textarea');
+      campo.value = texto;
+      campo.setAttribute('readonly', '');
+      campo.style.position = 'fixed';
+      campo.style.opacity = '0';
+      document.body.appendChild(campo);
+      campo.select();
+      var copiou = false;
+      try { copiou = document.execCommand('copy'); } catch (e) { /* A seleção manual continua disponível. */ }
+      campo.remove();
+      if (copiou) pronto();
+      else if (status) status.textContent = 'Selecione e copie a mensagem acima.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(pronto, copiarAlternativo);
+    else copiarAlternativo();
   });
-  $('[data-ver-qr]').addEventListener('click', function () { verQr(); });
   // WhatsApp: formata enquanto digita (só quando o cursor está no fim, para não pular no meio da correção).
   if (form.elements.whatsapp) form.elements.whatsapp.addEventListener('input', function (ev) {
     var c = this, fim = c.selectionStart === c.value.length;
@@ -479,20 +467,6 @@
       if (!saiu && !document.hidden) window.location.href = links.web;
     }, 1500);
   });
-  function verQr() {
-    var lugar = $('[data-qr]'), link = $('[data-confirmar]').href;
-    var desenhar = function () {
-      try { var q = window.qrcode(0, 'M'); q.addData(link); q.make(); lugar.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true, alt: 'QR code para confirmar o pedido pelo WhatsApp' }); mostrar(lugar, true); }
-      catch (x) { lugar.textContent = 'Abra o WhatsApp no celular e envie a mensagem acima para ' + raiz.getAttribute('data-whatsapp') + '.'; mostrar(lugar, true); }
-    };
-    if (window.qrcode) return desenhar();
-    var s = document.createElement('script');
-    // O endereço do formulario.js vem com ?v=<versão> desde 13/12 (tools/versionar-assets.mjs): procura por "contém" e tira a versão.
-    var eu = document.querySelector('script[src*="assets/formulario.js"]');
-    s.src = eu ? eu.src.replace(/formulario\.js(\?[^#]*)?$/, 'qrcode.js') : '/assets/qrcode.js';
-    s.onload = desenhar; s.onerror = desenhar;
-    document.head.appendChild(s);
-  }
   function acompanhar(p) {
     if (vigia) clearInterval(vigia);
     var fim = Date.parse(p.expiraEm) + 60000;
@@ -515,7 +489,6 @@
     evento('formulario_confirmado');
     mostrar($('[data-tela-a]'), false); foco(false);
     $('[data-nome]').textContent = p.nome;
-    todos('[data-codigo]').forEach(function (s) { s.textContent = numero; });
     var r = $('[data-resumo]'); r.textContent = '';
     var b = document.createElement('b'); b.textContent = p.resumo.titulo; r.appendChild(b);
     if (p.resumo.oque) r.appendChild(document.createTextNode(' · ' + p.resumo.oque));

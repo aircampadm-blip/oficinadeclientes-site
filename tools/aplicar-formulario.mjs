@@ -53,7 +53,7 @@ ${marcaEFoto(e.marca)}
 ${SEGUNDO_EQUIPAMENTO}
 </fieldset>`;
   return `${INICIO}
-<section class="ocf" id="formulario" data-api="${API}" data-whatsapp="${WHATSAPP}"${home ? '' : ` data-equipamento="${pagina.equipamento}"`}>
+<section class="ocf" id="formulario" data-api="${API}"${home ? '' : ` data-equipamento="${pagina.equipamento}"`}>
 <div class="ocf-grade">
 <div class="ocf-intro">
 <small>${esc(caption)}</small>
@@ -68,9 +68,7 @@ ${sobre}
 <div class="ocf-local" data-local hidden>${SVG_OK}<span><b data-lugar></b> · temos técnicos parceiros na sua região</span></div>
 <div class="ocf-tela" data-fora hidden>
 <h3>Ainda não temos técnicos parceiros em <span data-cidade></span></h3>
-<label class="ocf-aceite"><input type="checkbox" data-avisar><span>Quero ser avisado pelo WhatsApp quando houver técnico na minha cidade</span></label>
-<div class="ocf-campo" data-aviso hidden><label class="ocf-campo">Seu WhatsApp<input type="tel" name="whatsappAviso" inputmode="tel" autocomplete="tel-national" placeholder="(19) 90000-0000"></label><p class="ocf-erro" data-erro="whatsappAviso"></p><button type="button" class="ocf-botao" data-enviar-aviso>Quero ser avisado</button></div>
-<p class="ocf-pequeno" data-aviso-ok hidden>Pronto. Avisamos você pelo WhatsApp quando houver técnico na sua cidade.</p>
+<p>Se o equipamento estiver em outro endereço, troque o CEP abaixo.</p>
 <button type="button" class="ocf-secundario" data-trocar-cep>Trocar o CEP</button>
 </div>
 <div data-dentro hidden>
@@ -96,28 +94,24 @@ ${sobre}
 <p class="ocf-nota">No próximo passo você confirma o pedido com uma mensagem no WhatsApp.</p>
 </form>
 <div class="ocf-tela ocf-tela-a" data-tela-a hidden tabindex="-1">
-<div class="ocf-progresso" aria-hidden="true"><span class="feito"></span><span class="agora"></span></div>
-<span class="ocf-ultimo">Último passo · falta 1 de 2</span>
-<h3>Envie a mensagem no WhatsApp para confirmar seu pedido</h3>
-<p>Sem essa mensagem, <b>o pedido não vai para os técnicos.</b></p>
-<div class="ocf-caixa-wa">
-<span data-fone-rotulo>Use o WhatsApp do número que você informou:</span>
-<strong data-fone></strong>
+<h3>Falta só 1 toque</h3>
+<p class="ocf-chamada">Clique abaixo para confirmar seu pedido</p>
+<a class="ocf-botao ocf-botao-wa" data-confirmar href="#" rel="noopener noreferrer" target="_blank"><span class="ocf-icone-wa">${SVG_WA}</span>Clique aqui para confirmar</a>
+<p class="ocf-abertura-wa">O WhatsApp abre com a mensagem pronta. É só enviar.</p>
+<div class="ocf-alternativa-wa">
+<span>Se o WhatsApp não abrir, copie a mensagem e envie para <b>${esc(WHATSAPP_VISIVEL)}</b>.</span>
+<div class="ocf-linha-copiar">
 <div class="ocf-mensagem" data-mensagem></div>
+<button type="button" class="ocf-copiar" data-copiar><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h10v12H9zM5 15V3h10"/></svg><span data-copiar-rotulo>Copiar</span></button>
 </div>
-<div class="ocf-qr" data-qr hidden></div>
-<a class="ocf-botao ocf-botao-wa" data-confirmar href="#" rel="noopener noreferrer" target="_blank">${SVG_WA.replace('<svg ', '<svg fill="#fff" ')}Abrir o WhatsApp e enviar</a>
-<div class="ocf-errado">
-<span>Abriu o WhatsApp errado? Copie a mensagem e envie para <b>${esc(WHATSAPP_VISIVEL)}</b>.</span>
-<button type="button" class="ocf-copiar" data-copiar>Copiar a mensagem</button>
-<button type="button" class="ocf-link" data-ver-qr>Está no computador? Ler o QR code</button>
+<span class="ocf-copia-status" data-copia-status role="status"></span>
 </div>
 <p class="ocf-pequeno" data-vencido hidden>O prazo para confirmar acabou. <button type="button" class="ocf-link" data-recomecar>Enviar o pedido de novo</button></p>
 </div>
 <div class="ocf-tela" data-tela-b hidden tabindex="-1">
 <div class="ocf-ok"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-<h3>Pronto, <span data-nome></span>. Seu pedido nº <span data-codigo></span> foi confirmado.</h3>
-<p>Quando um técnico parceiro aceitar, ele fala com você pelo WhatsApp para combinar a visita. Você também recebe um aviso nosso.</p>
+<h3>Pronto, <span data-nome></span>. Seu pedido foi enviado aos técnicos da sua região.</h3>
+<p>Em breve um técnico entrará em contato com você pelo WhatsApp para combinar a visita. Você também vai receber uma confirmação nossa.</p>
 <div class="ocf-resumo" data-resumo></div>
 </div>
 </div>
