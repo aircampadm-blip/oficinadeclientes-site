@@ -95,7 +95,7 @@ ${sobre}
 </form>
 <div class="ocf-tela ocf-tela-a" data-tela-a hidden tabindex="-1">
 <h3>Falta só 1 toque</h3>
-<p class="ocf-chamada">Clique abaixo para confirmar seu pedido</p>
+<p class="ocf-chamada">Clique abaixo para confirmar sua ordem de serviço</p>
 <a class="ocf-botao ocf-botao-wa" data-confirmar href="#" rel="noopener noreferrer" target="_blank"><span class="ocf-icone-wa">${SVG_WA}</span>Clique aqui para confirmar</a>
 <p class="ocf-abertura-wa">O WhatsApp abre com a mensagem pronta. É só enviar.</p>
 <div class="ocf-alternativa-wa">
@@ -106,11 +106,11 @@ ${sobre}
 </div>
 <span class="ocf-copia-status" data-copia-status role="status"></span>
 </div>
-<p class="ocf-pequeno" data-vencido hidden>O prazo para confirmar acabou. <button type="button" class="ocf-link" data-recomecar>Enviar o pedido de novo</button></p>
+<p class="ocf-pequeno" data-vencido hidden>O prazo para confirmar acabou. <button type="button" class="ocf-link" data-recomecar>Enviar a ordem de serviço de novo</button></p>
 </div>
 <div class="ocf-tela" data-tela-b hidden tabindex="-1">
 <div class="ocf-ok"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-<h3>Pronto, <span data-nome></span>. Seu pedido foi enviado aos técnicos da sua região.</h3>
+<h3>Pronto, <span data-nome></span>! Sua ordem de serviço nº <span data-numero-ordem></span> foi recebida.</h3>
 <p>Em breve um técnico entrará em contato com você pelo WhatsApp para combinar a visita. Você também vai receber uma confirmação nossa.</p>
 <div class="ocf-resumo" data-resumo></div>
 </div>

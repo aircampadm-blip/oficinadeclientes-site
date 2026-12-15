@@ -114,12 +114,12 @@ test('ORD-003: as três telas seguem a prancheta nas 21 páginas', () => {
   for (const pagina of paginas()) {
     const html = ler(pagina.arquivo);
     assert.match(html, /<h3>Falta só 1 toque<\/h3>/);
-    assert.match(html, /Clique abaixo para confirmar seu pedido/);
+    assert.match(html, /Clique abaixo para confirmar sua ordem de serviço/);
     assert.match(html, /data-confirmar[^>]*><span class="ocf-icone-wa"><svg.*<path d="M17\.47.*Clique aqui para confirmar<\/a>/);
     assert.match(html, /O WhatsApp abre com a mensagem pronta\. É só enviar\./);
     assert.match(html, /Se o WhatsApp não abrir, copie a mensagem e envie para <b>\(19\) 99517-6568<\/b>\./);
     assert.match(html, /data-copiar-rotulo>Copiar<\/span>/);
-    assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido foi enviado aos técnicos da sua região\./);
+    assert.match(html, /Pronto, <span data-nome><\/span>! Sua ordem de serviço nº <span data-numero-ordem><\/span> foi recebida\./);
     assert.match(html, /Em breve um técnico entrará em contato com você pelo WhatsApp para combinar a visita\. Você também vai receber uma confirmação nossa\./);
     assert.match(html, /Ainda não temos técnicos parceiros em <span data-cidade><\/span>[\s\S]*?Se o equipamento estiver em outro endereço, troque o CEP abaixo\.[\s\S]*?data-trocar-cep>Trocar o CEP/);
     assert.doesNotMatch(html, /data-avisar|data-enviar-aviso|data-fone|data-ver-qr|class="ocf-progresso"/);
@@ -299,19 +299,21 @@ test('lote 13/12: Tela B sem moldura de foco (item 11), aviso some com o CEP ace
   assert.match(js, /pedir\('GET', caminho\)\.catch\(function \(\) \{\s*return new Promise\(function \(ok\) \{ setTimeout\(ok, 1000\); \}\)/);
 });
 
-test('limite do dia com texto próprio e uso do código na cópia da Tela A', () => {
+test('limite do dia com texto próprio', () => {
   assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'dia' }).mensagem, 'Este WhatsApp já fez muitos pedidos hoje. Tente de novo amanhã ou fale com a gente pelo WhatsApp.');
   assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'abertos' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
   assert.equal(U.erroDaApi(429, { erro: 'limite_telefone' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
-  const js = ler('assets/formulario.js');
-  assert.ok(js.includes("'Confirmo meu pedido #' + p.codigo"));
-  assert.ok(js.includes('telaB(p, r.corpo.pedido || p.numero || p.codigo)'));
 });
 
-test('lote 13/12, item 26: o resumo da Tela B diz "Pedido nº 1080", sem o # junto do nº', () => {
+test('ORD-003: botão, cópia e tela recebida usam o número da ordem de serviço', () => {
+  const pronto = U.confirmacaoOrdem(1100, 'https://wa.me/5519995176568?text=mensagem-antiga');
+  assert.equal(pronto.texto, 'Confirmo minha ordem de serviço nº 1100');
+  assert.equal(decodeURIComponent(pronto.link.split('?text=')[1]), pronto.texto);
+  assert.equal(U.confirmacaoOrdem(undefined, pronto.link), null);
+  assert.equal(U.confirmacaoOrdem('5NR7', pronto.link), null);
   const js = ler('assets/formulario.js');
-  assert.match(js, /'Pedido nº ' \+ numero/);
-  assert.doesNotMatch(js, /nº #/);
+  assert.match(js, /'Ordem de serviço nº ' \+ p\.numero/);
+  assert.match(js, /'\[data-numero-ordem\]'\)\.textContent = p\.numero/);
 });
 
 test('lote 13/12, item 24: a consulta do CEP que dá certo limpa o "Aguarde a consulta do CEP."', () => {

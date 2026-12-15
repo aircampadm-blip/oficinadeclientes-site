@@ -100,12 +100,18 @@
   // Botão "Abrir o WhatsApp e enviar" (Coordenador, 13/12 15:08): o wa.me no Android abria a página da web do WhatsApp,
   // que mandava baixar o app. Do link wa.me da API saem os links que abrem o aplicativo direto.
   // Android: intent sem package (abre o WhatsApp ou pergunta entre ele e o Business; sem nenhum, cai no wa.me).
-  // iPhone: whatsapp:// (se não abrir, a página volta para o wa.me). Computador: fica o wa.me (e o QR).
+  // iPhone: whatsapp:// (se não abrir, a página volta para o wa.me). Computador: fica o wa.me.
   U.sistema = function (ua) {
     ua = String(ua || '');
     if (/Android/i.test(ua)) return 'android';
     if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && /Mobile/i.test(ua))) return 'ios';
     return 'outro';
+  };
+  U.confirmacaoOrdem = function (numero, link) {
+    var destino = /^https:\/\/wa\.me\/\d{10,15}(?=\?|$)/.exec(String(link || ''));
+    if (!/^\d+$/.test(String(numero)) || !destino) return null;
+    var texto = 'Confirmo minha ordem de serviço nº ' + numero;
+    return { texto: texto, link: destino[0] + '?text=' + encodeURIComponent(texto) };
   };
   U.linksWhatsApp = function (link) {
     var m = /^https:\/\/wa\.me\/(\d{10,15})(?:\?text=([^#]*))?/.exec(String(link || ''));
@@ -403,10 +409,16 @@
     todos('.ocf-intro').forEach(function (intro) { ocultos.push({ el: intro, antes: intro.style.display }); intro.style.display = 'none'; });
   }
   function telaA(p) {
+    var confirmacao = U.confirmacaoOrdem(p.numero, p.link);
+    if (!confirmacao) {
+      try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* sem sessionStorage */ }
+      falha();
+      return;
+    }
     mostrar(form, false); mostrar($('[data-tela-b]'), false);
     var a = $('[data-tela-a]');
-    $('[data-mensagem]').textContent = 'Confirmo meu pedido #' + p.codigo;
-    $('[data-confirmar]').href = p.link;
+    $('[data-mensagem]').textContent = confirmacao.texto;
+    $('[data-confirmar]').href = confirmacao.link;
     var rotulo = $('[data-copiar-rotulo]');
     if (rotulo) rotulo.textContent = 'Copiar';
     var status = $('[data-copia-status]');
@@ -475,7 +487,7 @@
       if (document.hidden) return;
       pedir('GET', '/publico/formulario/pedido/' + encodeURIComponent(p.codigo) + '?t=' + encodeURIComponent(p.token)).then(function (r) {
         if (r.status !== 200 || !r.corpo) return;
-        if (r.corpo.estado === 'confirmado') { pararVigia(); telaB(p, r.corpo.pedido || p.numero || p.codigo); }
+        if (r.corpo.estado === 'confirmado') { pararVigia(); telaB(p); }
         else if (r.corpo.estado === 'vencido') { pararVigia(); mostrar($('[data-vencido]'), true); try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ } }
       }).catch(function () { /* tenta de novo no próximo ciclo */ });
     };
@@ -484,16 +496,17 @@
     olhar();
   }
   function pararVigia() { if (vigia) clearInterval(vigia); vigia = null; }
-  function telaB(p, numero) {
+  function telaB(p) {
     try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ }
     evento('formulario_confirmado');
     mostrar($('[data-tela-a]'), false); foco(false);
     $('[data-nome]').textContent = p.nome;
+    $('[data-numero-ordem]').textContent = p.numero;
     var r = $('[data-resumo]'); r.textContent = '';
     var b = document.createElement('b'); b.textContent = p.resumo.titulo; r.appendChild(b);
     if (p.resumo.oque) r.appendChild(document.createTextNode(' · ' + p.resumo.oque));
     if (p.resumo.lugar) { r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode(p.resumo.lugar)); }
-    r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Pedido nº ' + numero));
+    r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Ordem de serviço nº ' + p.numero));
     var t = $('[data-tela-b]'); mostrar(t, true); if (t.scrollIntoView) t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true });
   }
   $('[data-recomecar]').addEventListener('click', function () {
