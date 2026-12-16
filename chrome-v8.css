@@ -15,3 +15,14 @@ body:has(#partner-nav:not([hidden])) .oc-app-header .oc-links{gap:12px}body:has(
   font-weight: 400 900;
   font-display: swap;
 }
+
+@media (min-width:900px) {
+  .oc-header .oc-brand b {
+    max-width: none !important;
+    white-space: nowrap;
+  }
+
+  .oc-header .oc-brand b br {
+    display: none;
+  }
+}

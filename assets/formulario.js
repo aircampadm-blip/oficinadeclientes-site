@@ -132,6 +132,16 @@
   var campinas = raiz.getAttribute('data-campinas');
   var defeitos = campinas && document.getElementById('defeitos');
   var form = raiz.querySelector('.ocf-form');
+  var larguraS1e = raiz.hasAttribute('data-campinas-s1e') && window.matchMedia('(min-width:900px)');
+  function noComputadorS1e() { return larguraS1e && larguraS1e.matches; }
+  if (larguraS1e) {
+    var marca = form.elements.marcaModelo, dicaCelular = marca.placeholder;
+    function atualizarDicaDaMarca() {
+      marca.placeholder = noComputadorS1e() ? marca.dataset.placeholderComputador : dicaCelular;
+    }
+    larguraS1e.addEventListener('change', atualizarDicaDaMarca);
+    atualizarDicaDaMarca();
+  }
   var $ = function (sel) { return raiz.querySelector(sel); };
   var todos = function (sel) { return Array.prototype.slice.call(raiz.querySelectorAll(sel)); };
   var CHAVE_PENDENTE = 'ocf_pendente';
@@ -171,11 +181,11 @@
   }
   function lerChips() {
     estado.defeitos = todos('.ocf-chip[data-campo="defeitos"][aria-pressed="true"]').map(function (b) { return b.getAttribute('data-valor'); });
-    if (defeitos) {
+    if (defeitos && !noComputadorS1e()) {
       estado.defeitos = Array.from(defeitos.querySelectorAll('[aria-pressed="true"]'), function (b) { return b.dataset.valor; });
     }
     var um = function (c) { var b = $('.ocf-chip[data-campo="' + c + '"][aria-pressed="true"]'); return b ? b.getAttribute('data-valor') : ''; };
-    estado.quando = um('quando');
+    estado.quando = larguraS1e && !noComputadorS1e() ? '' : um('quando');
     if (HOME) estado.equipamento = um('equipamento');
   }
   // D4 do reteste (13/12): o erro de um campo de texto some assim que o cliente digita nele.
@@ -374,11 +384,11 @@
     ev.preventDefault();
     if (estado.enviando) return;
     iniciar(); lerChips(); limparErros();
-    var s = { campinas: !!campinas, home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
+    var s = { campinas: !!campinas && !noComputadorS1e(), home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos,
-      segundoEquipamento: form.elements.segundoEquipamento ? form.elements.segundoEquipamento.value : '' };
+      segundoEquipamento: form.elements.segundoEquipamento && (!larguraS1e || noComputadorS1e()) ? form.elements.segundoEquipamento.value : '' };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
     // Item 24 do lote 13/12: a consulta do CEP falhou (sem rede) e nada está em curso: tenta de novo no toque, em vez de ficar em "Aguarde".
     if (!s.cobertura && U.cepValido(s.cep) && !cepConsultando) consultarCep();
