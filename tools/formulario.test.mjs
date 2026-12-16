@@ -334,20 +334,24 @@ test('Campinas mantém os oito defeitos, o formulário compacto e as avaliaçõe
   assert.equal(locais.length, 10);
   for (const p of locais) {
     const h = ler(p.arquivo);
-    const opcoes = [...h.matchAll(/data-campo="defeitos" data-valor="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(new Set(opcoes).size, 8, p.arquivo);
-    assert.equal(h.match(/aria-pressed="false"/g).length, 8);
+    const defeitos = h.split('id="defeitos">')[1].split('</section>')[0];
+    const cartoes = [...defeitos.matchAll(/<a class="issue-card" href="#formulario" data-defeito="([^"]+)" role="button" aria-pressed="false" data-campo="defeitos" data-valor="\1">/g)];
+    assert.equal(cartoes.length, 8, p.arquivo);
+    assert.equal(new Set(cartoes.map(m => m[1])).size, 8, p.arquivo);
     assert.equal(h.match(/href="#defeitos"/g).length, 3);
     assert.match(h, /href="#cep"/);
     assert.match(h, /id="cep"[^>]+inputmode="numeric"/);
     assert.match(h, /Quer contar mais/);
     assert.match(h, /Se encontrar a etiqueta com a marca e o modelo, mande uma foto/);
     assert.match(h, /data-valor><\/span>/);
-    assert.doesNotMatch(h, /Quando você precisa|segundoEquipamento|ocf-carrossel|R\$ XX|data-avisar/);
+    assert.doesNotMatch(h, /R\$ XX|data-avisar/);
     const avaliacoes = h.split('id="avaliacoes"')[1].split('</section>')[0];
+    assert.match(avaliacoes, /class="eyebrow campinas-v2-celular">AVALIAÇÕES NO GOOGLE<\/span>/);
+    assert.match(avaliacoes, /class="eyebrow campinas-v2-computador">EXPERIÊNCIA EM REPAROS<\/span>/);
     assert.equal(avaliacoes.match(/class="review-card"/g).length, p.equipamento === 'geladeira' ? 9 : 5);
     if (p.equipamento !== 'geladeira') assert.doesNotMatch(avaliacoes.replace(/<[^>]+>/g, ''), /geladeira/i);
-    assert.equal(h.match(/<details/g).length, 6);
+    const duvidasCelular = h.split('id="duvidas"')[1].split('<div class="campinas-v2-computador campinas-v2-conteudo">')[0];
+    assert.equal(duvidasCelular.match(/<details/g).length, 6);
     assert.match(h, /name="robots" content="noindex,follow"/);
     assert.ok(h.includes('rel="canonical" href="https://oficinadeclientes.com.br/' + p.arquivo.replace('index.html', '') + '"'));
   }

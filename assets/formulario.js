@@ -221,12 +221,18 @@
 
   if (defeitos) {
     defeitos.addEventListener('click', function (ev) {
-      var b = ev.target.closest('button[data-campo="defeitos"]');
+      var b = ev.target.closest('.issue-card[data-campo="defeitos"]');
       if (!b) return;
       iniciar();
       b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
       lerChips();
       erro('defeitos', '');
+    });
+    defeitos.addEventListener('keydown', function (ev) {
+      var cartao = ev.target.closest('a.issue-card[role="button"]');
+      if (!cartao || ev.key !== ' ') return;
+      ev.preventDefault();
+      if (!ev.repeat) cartao.click();
     });
     document.querySelector('a[href="#cep"]').addEventListener('click', function (ev) {
       ev.preventDefault();
@@ -237,7 +243,7 @@
   /* ---------- cartões de defeito da página → formulário ---------- */
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest && ev.target.closest('a[href="#formulario"][data-defeito]');
-    if (!a || HOME) return;
+    if (!a || HOME || (defeitos && defeitos.contains(a))) return;
     iniciar();
     var d = a.getAttribute('data-marcar');
     if (d) { marcarChip('defeitos', d, true); lerChips(); }
