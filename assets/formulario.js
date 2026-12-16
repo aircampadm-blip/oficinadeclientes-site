@@ -132,15 +132,19 @@
   var campinas = raiz.getAttribute('data-campinas');
   var defeitos = campinas && document.getElementById('defeitos');
   var form = raiz.querySelector('.ocf-form');
-  var larguraS1e = raiz.hasAttribute('data-campinas-s1e') && window.matchMedia('(min-width:900px)');
-  function noComputadorS1e() { return larguraS1e && larguraS1e.matches; }
-  if (larguraS1e) {
-    var marca = form.elements.marcaModelo, dicaCelular = marca.placeholder;
-    function atualizarDicaDaMarca() {
-      marca.placeholder = noComputadorS1e() ? marca.dataset.placeholderComputador : dicaCelular;
+  var larguraCampinasV2 = raiz.hasAttribute('data-campinas-computador-v2') && window.matchMedia('(min-width:900px)');
+  function noComputadorCampinasV2() { return larguraCampinasV2 && larguraCampinasV2.matches; }
+  if (larguraCampinasV2) {
+    var dicas = Array.from(form.querySelectorAll('[data-placeholder-computador]'), function (campo) {
+      return { campo: campo, celular: campo.placeholder };
+    });
+    function atualizarDicas() {
+      dicas.forEach(function (dica) {
+        dica.campo.placeholder = noComputadorCampinasV2() ? dica.campo.dataset.placeholderComputador : dica.celular;
+      });
     }
-    larguraS1e.addEventListener('change', atualizarDicaDaMarca);
-    atualizarDicaDaMarca();
+    larguraCampinasV2.addEventListener('change', atualizarDicas);
+    atualizarDicas();
   }
   var $ = function (sel) { return raiz.querySelector(sel); };
   var todos = function (sel) { return Array.prototype.slice.call(raiz.querySelectorAll(sel)); };
@@ -181,11 +185,11 @@
   }
   function lerChips() {
     estado.defeitos = todos('.ocf-chip[data-campo="defeitos"][aria-pressed="true"]').map(function (b) { return b.getAttribute('data-valor'); });
-    if (defeitos && !noComputadorS1e()) {
+    if (defeitos && !noComputadorCampinasV2()) {
       estado.defeitos = Array.from(defeitos.querySelectorAll('[aria-pressed="true"]'), function (b) { return b.dataset.valor; });
     }
     var um = function (c) { var b = $('.ocf-chip[data-campo="' + c + '"][aria-pressed="true"]'); return b ? b.getAttribute('data-valor') : ''; };
-    estado.quando = larguraS1e && !noComputadorS1e() ? '' : um('quando');
+    estado.quando = larguraCampinasV2 && !noComputadorCampinasV2() ? '' : um('quando');
     if (HOME) estado.equipamento = um('equipamento');
   }
   // D4 do reteste (13/12): o erro de um campo de texto some assim que o cliente digita nele.
@@ -384,11 +388,11 @@
     ev.preventDefault();
     if (estado.enviando) return;
     iniciar(); lerChips(); limparErros();
-    var s = { campinas: !!campinas && !noComputadorS1e(), home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
+    var s = { campinas: !!campinas && !noComputadorCampinasV2(), home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos,
-      segundoEquipamento: form.elements.segundoEquipamento && (!larguraS1e || noComputadorS1e()) ? form.elements.segundoEquipamento.value : '' };
+      segundoEquipamento: form.elements.segundoEquipamento && (!larguraCampinasV2 || noComputadorCampinasV2()) ? form.elements.segundoEquipamento.value : '' };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
     // Item 24 do lote 13/12: a consulta do CEP falhou (sem rede) e nada está em curso: tenta de novo no toque, em vez de ficar em "Aguarde".
     if (!s.cobertura && U.cepValido(s.cep) && !cepConsultando) consultarCep();
