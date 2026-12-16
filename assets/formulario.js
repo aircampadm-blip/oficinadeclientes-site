@@ -89,7 +89,7 @@
       var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim();
       if (rua.length < 2) e.rua = 'Informe a rua.';
       if (!numero) e.numero = 'Informe o número.';
-      if (!s.campinas && !s.quando) e.quando = 'Escolha quando você precisa.';
+      if (!s.campinas && !s.prazoOpcional && !s.quando) e.quando = 'Escolha quando você precisa.';
     }
     if (!U.nomeValido(s.nome)) e.nome = 'Informe seu primeiro nome.';
     var w = U.whatsapp(s.whatsappBruto);
@@ -176,20 +176,27 @@
   }
 
   /* ---------- botões de escolha (chips) ---------- */
+  function botoesDeDefeito() {
+    var chips = todos('.ocf-chip[data-campo="defeitos"]');
+    if (!defeitos) return chips;
+    var cartoes = Array.from(defeitos.querySelectorAll('.issue-card[data-campo="defeitos"]'));
+    return larguraCampinasV2 ? chips.concat(cartoes) : cartoes;
+  }
   function marcarChip(campo, valor, ligar) {
-    todos('.ocf-chip[data-campo="' + campo + '"]').forEach(function (b) {
+    var botoes = campo === 'defeitos' ? botoesDeDefeito() : todos('.ocf-chip[data-campo="' + campo + '"]');
+    botoes.forEach(function (b) {
       var este = b.getAttribute('data-valor') === valor;
       if (campo === 'defeitos') { if (este) b.setAttribute('aria-pressed', String(ligar)); }
       else b.setAttribute('aria-pressed', String(este && ligar));
     });
   }
   function lerChips() {
-    estado.defeitos = todos('.ocf-chip[data-campo="defeitos"][aria-pressed="true"]').map(function (b) { return b.getAttribute('data-valor'); });
-    if (defeitos && !noComputadorCampinasV2()) {
-      estado.defeitos = Array.from(defeitos.querySelectorAll('[aria-pressed="true"]'), function (b) { return b.dataset.valor; });
-    }
+    // As duas larguras editam a mesma seleção. Um defeito presente nas duas entra uma só vez.
+    estado.defeitos = Array.from(new Set(botoesDeDefeito()
+      .filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })
+      .map(function (b) { return b.getAttribute('data-valor'); })));
     var um = function (c) { var b = $('.ocf-chip[data-campo="' + c + '"][aria-pressed="true"]'); return b ? b.getAttribute('data-valor') : ''; };
-    estado.quando = larguraCampinasV2 && !noComputadorCampinasV2() ? '' : um('quando');
+    estado.quando = um('quando');
     if (HOME) estado.equipamento = um('equipamento');
   }
   // D4 do reteste (13/12): o erro de um campo de texto some assim que o cliente digita nele.
@@ -224,7 +231,7 @@
       var b = ev.target.closest('.issue-card[data-campo="defeitos"]');
       if (!b) return;
       iniciar();
-      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      marcarChip('defeitos', b.getAttribute('data-valor'), b.getAttribute('aria-pressed') !== 'true');
       lerChips();
       erro('defeitos', '');
     });
@@ -398,7 +405,7 @@
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos,
-      segundoEquipamento: form.elements.segundoEquipamento && (!larguraCampinasV2 || noComputadorCampinasV2()) ? form.elements.segundoEquipamento.value : '' };
+      prazoOpcional: !!larguraCampinasV2, segundoEquipamento: form.elements.segundoEquipamento ? form.elements.segundoEquipamento.value : '' };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
     // Item 24 do lote 13/12: a consulta do CEP falhou (sem rede) e nada está em curso: tenta de novo no toque, em vez de ficar em "Aguarde".
     if (!s.cobertura && U.cepValido(s.cep) && !cepConsultando) consultarCep();

@@ -338,6 +338,8 @@ test('Campinas mantém os oito defeitos, o formulário compacto e as avaliaçõe
     const cartoes = [...defeitos.matchAll(/<a class="issue-card" href="#formulario" data-defeito="([^"]+)" role="button" aria-pressed="false" data-campo="defeitos" data-valor="\1">/g)];
     assert.equal(cartoes.length, 8, p.arquivo);
     assert.equal(new Set(cartoes.map(m => m[1])).size, 8, p.arquivo);
+    const opcoes = [...h.matchAll(/data-campo="defeitos" data-valor="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(new Set(opcoes).size <= 12, 'As duas larguras devem caber no mesmo pedido: ' + p.arquivo);
     assert.equal(h.match(/href="#defeitos"/g).length, 3);
     assert.match(h, /href="#cep"/);
     assert.match(h, /id="cep"[^>]+inputmode="numeric"/);
@@ -363,4 +365,18 @@ test('Campinas permite omitir marca, foto e prazo e envia todos os defeitos sele
   assert.deepEqual(Object.keys(U.conferir(dados)), []);
   assert.deepEqual([...U.montarPedido(dados).defeitos], dados.defeitos);
   assert.equal(U.confirmacaoOrdem(1100, 'https://wa.me/5519900000000'), null);
+});
+
+test('o rascunho de Campinas v2 envia o prazo e o segundo equipamento só enquanto preenchidos', () => {
+  const base = { campinas: false, prazoOpcional: true, equipamento: 'geladeira', defeitos: ['Não liga'],
+    marcaModelo: 'Marca de teste', cep: '13010000', cobertura: true, rua: 'Rua de Teste', numero: '10',
+    nome: 'Ana', whatsappBruto: '19900000000', aceite: true };
+  assert.deepEqual(Object.keys(U.conferir(base)), []);
+  assert.equal(U.conferir({ ...base, prazoOpcional: false }).quando, 'Escolha quando você precisa.');
+  const escolhido = U.montarPedido({ ...base, quando: 'HOJE', segundoEquipamento: 'Freezer de teste' });
+  assert.equal(escolhido.quando, 'HOJE');
+  assert.equal(escolhido.segundoEquipamento, 'Freezer de teste');
+  const desfeito = U.montarPedido({ ...base, quando: '', segundoEquipamento: ' ' });
+  assert.equal(Object.hasOwn(desfeito, 'quando'), false);
+  assert.equal(Object.hasOwn(desfeito, 'segundoEquipamento'), false);
 });
