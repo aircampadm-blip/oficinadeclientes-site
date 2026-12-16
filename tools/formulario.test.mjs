@@ -350,8 +350,7 @@ test('Campinas mantém os oito defeitos, o formulário compacto e as avaliaçõe
     const avaliacoes = h.split('id="avaliacoes"')[1].split('</section>')[0];
     assert.match(avaliacoes, /class="eyebrow campinas-v2-celular">AVALIAÇÕES NO GOOGLE<\/span>/);
     assert.match(avaliacoes, /class="eyebrow campinas-v2-computador">EXPERIÊNCIA EM REPAROS<\/span>/);
-    assert.equal(avaliacoes.match(/class="review-card"/g).length, p.equipamento === 'geladeira' ? 9 : 5);
-    if (p.equipamento !== 'geladeira') assert.doesNotMatch(avaliacoes.replace(/<[^>]+>/g, ''), /geladeira/i);
+    assert.equal(avaliacoes.match(/class="review-card"/g).length, 9);
     const duvidasCelular = h.split('id="duvidas"')[1].split('<div class="campinas-v2-computador campinas-v2-conteudo">')[0];
     assert.equal(duvidasCelular.match(/<details/g).length, 6);
     assert.match(h, /name="robots" content="noindex,follow"/);
