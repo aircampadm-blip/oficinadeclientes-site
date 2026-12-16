@@ -11,3 +11,33 @@
 /* V4: contacts and footer only */
 .footer-v4{grid-template-columns:1.3fr .8fr .95fr 1.5fr;gap:24px}.footer-v4 .footer-desc{grid-column:auto;grid-row:auto}.footer-v4 .footer-links{min-width:0}.footer-v4 .footer-links a{overflow-wrap:anywhere}.footer-v4 .footer-links span{font-size:13px;color:#b9cde0}.footer-v4 .brand{grid-column:auto}.issue-card{text-decoration:none}.floating,.home-wa{text-decoration:none}@media(max-width:950px){.footer-v4{grid-template-columns:1fr 1fr}}@media(max-width:540px){.footer-v4{grid-template-columns:1fr 1fr;gap:22px}.footer-v4 .footer-desc,.footer-v4 .footer-links:last-child{grid-column:1/-1}}
 /* Alvos de toque no celular (06/12) */.reviews-foot a{display:inline-block;padding:10px 0}.faq-list summary{min-height:44px}.choice .cadastro{padding:10px 0}
+
+@media (min-width:900px) {
+  .hero:where(:has(> .hero-grid > .scene))::before {
+    display: none;
+  }
+
+  .hero:where(:has(> .hero-grid > .scene)) .hero-grid {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hero:where(:has(> .hero-grid > .scene)) .hero-grid::before {
+    content: '';
+    position: absolute;
+    left: 44%;
+    right: -6%;
+    height: 38%;
+    bottom: -12%;
+    border-radius: 50% 50% 50% 50%/60% 60% 40% 40%;
+    transform: rotate(-14deg);
+    background: linear-gradient(100deg,#e4a300,#ffce08 55%,#b88700);
+    z-index: -1;
+    box-shadow: 0 0 80px #ffcf0855;
+    pointer-events: none;
+  }
+
+  .hero:where(:has(> .hero-grid > .scene)) {
+    overflow: hidden;
+  }
+}
