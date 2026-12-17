@@ -243,6 +243,10 @@ function cabecaERodape(html, pagina) {
 /** Transforma uma página (idempotente). */
 export function transformar(original, pagina) {
   let html = trocarNumero(original);
+  // Campinas v2 usa o formulário das duas pranchetas diretamente no HTML.
+  if (pagina.tipo === 'campinas' && html.includes('data-campinas-computador-v2')) {
+    return cabecaERodape(html, pagina);
+  }
   const primeiro = html.match(/href="(https:\/\/wa\.me\/[^"]*)"/);
   const waLink = primeiro ? primeiro[1] : `https://wa.me/${WHATSAPP}`;
   // A prancheta de Campinas já contém as chamadas e os cartões de defeito.

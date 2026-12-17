@@ -23,5 +23,5 @@
 .hero-checks li{display:inline-block!important;width:auto!important;margin:0 10px 0 0!important}.hero-checks li:before{content:'✓';color:#ffce08;font-weight:800;margin-right:4px}
 .hero .scene{height:270px!important;margin-top:8px!important}
 .hero .hero-grid{padding-bottom:40px!important}.hero>.curva-hero{position:absolute;left:-10%;right:-10%;bottom:-1px;height:36px;background:#061d35;border-radius:50% 50% 0 0/100% 100% 0 0;z-index:3}
-button.issue-card{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.issue-card{font:inherit;color:inherit;text-align:left;cursor:pointer}
 #defeitos{scroll-margin-top:38px}

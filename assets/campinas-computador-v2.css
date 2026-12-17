@@ -1,0 +1,42 @@
+/* Estrutura de computador das dez pranchetas aprovadas de Campinas. */
+.campinas-v2-conteudo { display: contents; }
+
+@media not all and (min-width:900px) {
+  .campinas-v2-computador { display: none !important; }
+}
+
+@media (min-width:900px) {
+  .campinas-v2-celular { display: none !important; }
+
+  .scene[data-campinas-v2-largo] .fridge {
+    height: 92%;
+    width: 82%;
+    max-width: 82%;
+    top: 4%;
+    object-fit: contain;
+  }
+
+  .scene[data-campinas-v2-largo] .tag { z-index: 3; }
+
+  .cidade{margin-top:56px;display:grid;gap:22px;padding:26px 22px;border:1px solid #37648c;border-radius:22px;background:linear-gradient(140deg,#12395d,#0a2948)}
+  .cidade h2{margin:8px 0 6px;font-size:28px;line-height:1.15;letter-spacing:-.8px}
+  .cidade-mapa{position:relative;border-radius:16px;overflow:hidden}
+  .cidade-mapa b{position:absolute;left:12px;bottom:12px;background:#ffce08;color:#0b2035;font-size:13px;padding:6px 12px;border-radius:999px}
+  .cidade h2{font-size:38px}
+  .cidade{grid-template-columns:1fr!important}
+  .cidade{margin-top:28px!important;margin-bottom:0}
+  .cidade .btn{display:table;margin:4px auto 0}
+  .cidade small{color:#ffce08;font-weight:700;font-size:12px;letter-spacing:1.5px}
+  .bairros{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+  .bairros span{font-size:13px;padding:6px 11px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff22;color:#fff}
+  .bairros .mais{background:none;border-style:dashed;color:#c3d3e2}
+  .cidade p{color:#c3d3e2}
+  .cidade{padding:30px 32px!important;color:#fff}
+  .cidade .btn{display:inline-flex!important;margin:0!important}
+  .cidade{margin-top:56px!important}
+  .wrap.brands{margin-bottom:0!important}
+  .wrap.banner{margin-top:104px!important;margin-bottom:80px!important}
+  .wrap.brands strong{display:flex;align-items:center;justify-content:center}
+  section.ocf{padding-bottom:28px!important}
+  .wrap.how{margin-top:0!important;padding-top:24px!important}
+}

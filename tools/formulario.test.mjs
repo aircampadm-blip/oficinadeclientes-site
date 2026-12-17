@@ -334,20 +334,25 @@ test('Campinas mantém os oito defeitos, o formulário compacto e as avaliaçõe
   assert.equal(locais.length, 10);
   for (const p of locais) {
     const h = ler(p.arquivo);
+    const defeitos = h.split('id="defeitos">')[1].split('</section>')[0];
+    const cartoes = [...defeitos.matchAll(/<a class="issue-card" href="#formulario" data-defeito="([^"]+)" role="button" aria-pressed="false" data-campo="defeitos" data-valor="\1">/g)];
+    assert.equal(cartoes.length, 8, p.arquivo);
+    assert.equal(new Set(cartoes.map(m => m[1])).size, 8, p.arquivo);
     const opcoes = [...h.matchAll(/data-campo="defeitos" data-valor="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(new Set(opcoes).size, 8, p.arquivo);
-    assert.equal(h.match(/aria-pressed="false"/g).length, 8);
+    assert.ok(new Set(opcoes).size <= 12, 'As duas larguras devem caber no mesmo pedido: ' + p.arquivo);
     assert.equal(h.match(/href="#defeitos"/g).length, 3);
     assert.match(h, /href="#cep"/);
     assert.match(h, /id="cep"[^>]+inputmode="numeric"/);
     assert.match(h, /Quer contar mais/);
     assert.match(h, /Se encontrar a etiqueta com a marca e o modelo, mande uma foto/);
     assert.match(h, /data-valor><\/span>/);
-    assert.doesNotMatch(h, /Quando você precisa|segundoEquipamento|ocf-carrossel|R\$ XX|data-avisar/);
+    assert.doesNotMatch(h, /R\$ XX|data-avisar/);
     const avaliacoes = h.split('id="avaliacoes"')[1].split('</section>')[0];
-    assert.equal(avaliacoes.match(/class="review-card"/g).length, p.equipamento === 'geladeira' ? 9 : 5);
-    if (p.equipamento !== 'geladeira') assert.doesNotMatch(avaliacoes.replace(/<[^>]+>/g, ''), /geladeira/i);
-    assert.equal(h.match(/<details/g).length, 6);
+    assert.match(avaliacoes, /class="eyebrow campinas-v2-celular">AVALIAÇÕES NO GOOGLE<\/span>/);
+    assert.match(avaliacoes, /class="eyebrow campinas-v2-computador">EXPERIÊNCIA EM REPAROS<\/span>/);
+    assert.equal(avaliacoes.match(/class="review-card"/g).length, 9);
+    const duvidasCelular = h.split('id="duvidas"')[1].split('<div class="campinas-v2-computador campinas-v2-conteudo">')[0];
+    assert.equal(duvidasCelular.match(/<details/g).length, 6);
     assert.match(h, /name="robots" content="noindex,follow"/);
     assert.ok(h.includes('rel="canonical" href="https://oficinadeclientes.com.br/' + p.arquivo.replace('index.html', '') + '"'));
   }
@@ -359,4 +364,43 @@ test('Campinas permite omitir marca, foto e prazo e envia todos os defeitos sele
   assert.deepEqual(Object.keys(U.conferir(dados)), []);
   assert.deepEqual([...U.montarPedido(dados).defeitos], dados.defeitos);
   assert.equal(U.confirmacaoOrdem(1100, 'https://wa.me/5519900000000'), null);
+});
+
+test('o rascunho de Campinas v2 envia o prazo e o segundo equipamento só enquanto preenchidos', () => {
+  const base = { campinas: false, prazoOpcional: true, equipamento: 'geladeira', defeitos: ['Não liga'],
+    marcaModelo: 'Marca de teste', cep: '13010000', cobertura: true, rua: 'Rua de Teste', numero: '10',
+    nome: 'Ana', whatsappBruto: '19900000000', aceite: true };
+  assert.deepEqual(Object.keys(U.conferir(base)), []);
+  assert.equal(U.conferir({ ...base, prazoOpcional: false }).quando, 'Escolha quando você precisa.');
+  const escolhido = U.montarPedido({ ...base, quando: 'HOJE', segundoEquipamento: 'Freezer de teste' });
+  assert.equal(escolhido.quando, 'HOJE');
+  assert.equal(escolhido.segundoEquipamento, 'Freezer de teste');
+  const desfeito = U.montarPedido({ ...base, quando: '', segundoEquipamento: ' ' });
+  assert.equal(Object.hasOwn(desfeito, 'quando'), false);
+  assert.equal(Object.hasOwn(desfeito, 'segundoEquipamento'), false);
+});
+
+test('desktop: todas as 20 páginas de equipamento exibem marcas em cards brancos com logos e respiro sobre o banner', () => {
+  const equipamentos = paginas().filter(p => p.tipo === 'nacional' || p.tipo === 'campinas');
+  assert.equal(equipamentos.length, 20);
+  for (const p of equipamentos) {
+    const h = ler(p.arquivo);
+    const marcas = h.split('id="marcas">')[1]?.split('</section>')[0] ?? '';
+    const cards = [...marcas.matchAll(/<strong\b([^>]*)>([\s\S]*?)<\/strong>/g)];
+    assert.ok(cards.length >= 5, `${p.arquivo}: esperava ao menos 5 cards em #marcas`);
+    let comImg = 0;
+    for (const [, attrs, corpo] of cards) {
+      assert.match(attrs, /background:#fff/, `${p.arquivo}: card sem fundo branco`);
+      const mImg = corpo.match(/src="(\/assets\/marcas\/[^"]+)"/);
+      if (mImg) {
+        comImg++;
+        assert.ok(statSync(join(RAIZ, mImg[1].slice(1))).isFile(), `${p.arquivo}: logo inexistente ${mImg[1]}`);
+      }
+    }
+    assert.ok(comImg >= 4, `${p.arquivo}: esperava ao menos 4 logos em #marcas`);
+  }
+  const style = ler('style.css');
+  assert.match(style, /\.brands strong\{[^}]*display:flex;align-items:center;justify-content:center/);
+  assert.match(style, /\.banner\{[^}]*margin-top:104px/);
+  assert.match(ler('assets/campinas-computador-v2.css'), /\.wrap\.banner\{margin-top:104px!important;/);
 });

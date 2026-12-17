@@ -89,7 +89,7 @@
       var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim();
       if (rua.length < 2) e.rua = 'Informe a rua.';
       if (!numero) e.numero = 'Informe o número.';
-      if (!s.campinas && !s.quando) e.quando = 'Escolha quando você precisa.';
+      if (!s.campinas && !s.prazoOpcional && !s.quando) e.quando = 'Escolha quando você precisa.';
     }
     if (!U.nomeValido(s.nome)) e.nome = 'Informe seu primeiro nome.';
     var w = U.whatsapp(s.whatsappBruto);
@@ -132,6 +132,20 @@
   var campinas = raiz.getAttribute('data-campinas');
   var defeitos = campinas && document.getElementById('defeitos');
   var form = raiz.querySelector('.ocf-form');
+  var larguraCampinasV2 = raiz.hasAttribute('data-campinas-computador-v2') && window.matchMedia('(min-width:900px)');
+  function noComputadorCampinasV2() { return larguraCampinasV2 && larguraCampinasV2.matches; }
+  if (larguraCampinasV2) {
+    var dicas = Array.from(form.querySelectorAll('[data-placeholder-computador]'), function (campo) {
+      return { campo: campo, celular: campo.placeholder };
+    });
+    function atualizarDicas() {
+      dicas.forEach(function (dica) {
+        dica.campo.placeholder = noComputadorCampinasV2() ? dica.campo.dataset.placeholderComputador : dica.celular;
+      });
+    }
+    larguraCampinasV2.addEventListener('change', atualizarDicas);
+    atualizarDicas();
+  }
   var $ = function (sel) { return raiz.querySelector(sel); };
   var todos = function (sel) { return Array.prototype.slice.call(raiz.querySelectorAll(sel)); };
   var CHAVE_PENDENTE = 'ocf_pendente';
@@ -162,18 +176,25 @@
   }
 
   /* ---------- botões de escolha (chips) ---------- */
+  function botoesDeDefeito() {
+    var chips = todos('.ocf-chip[data-campo="defeitos"]');
+    if (!defeitos) return chips;
+    var cartoes = Array.from(defeitos.querySelectorAll('.issue-card[data-campo="defeitos"]'));
+    return larguraCampinasV2 ? chips.concat(cartoes) : cartoes;
+  }
   function marcarChip(campo, valor, ligar) {
-    todos('.ocf-chip[data-campo="' + campo + '"]').forEach(function (b) {
+    var botoes = campo === 'defeitos' ? botoesDeDefeito() : todos('.ocf-chip[data-campo="' + campo + '"]');
+    botoes.forEach(function (b) {
       var este = b.getAttribute('data-valor') === valor;
       if (campo === 'defeitos') { if (este) b.setAttribute('aria-pressed', String(ligar)); }
       else b.setAttribute('aria-pressed', String(este && ligar));
     });
   }
   function lerChips() {
-    estado.defeitos = todos('.ocf-chip[data-campo="defeitos"][aria-pressed="true"]').map(function (b) { return b.getAttribute('data-valor'); });
-    if (defeitos) {
-      estado.defeitos = Array.from(defeitos.querySelectorAll('[aria-pressed="true"]'), function (b) { return b.dataset.valor; });
-    }
+    // As duas larguras editam a mesma seleção. Um defeito presente nas duas entra uma só vez.
+    estado.defeitos = Array.from(new Set(botoesDeDefeito()
+      .filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })
+      .map(function (b) { return b.getAttribute('data-valor'); })));
     var um = function (c) { var b = $('.ocf-chip[data-campo="' + c + '"][aria-pressed="true"]'); return b ? b.getAttribute('data-valor') : ''; };
     estado.quando = um('quando');
     if (HOME) estado.equipamento = um('equipamento');
@@ -207,12 +228,18 @@
 
   if (defeitos) {
     defeitos.addEventListener('click', function (ev) {
-      var b = ev.target.closest('button[data-campo="defeitos"]');
+      var b = ev.target.closest('.issue-card[data-campo="defeitos"]');
       if (!b) return;
       iniciar();
-      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      marcarChip('defeitos', b.getAttribute('data-valor'), b.getAttribute('aria-pressed') !== 'true');
       lerChips();
       erro('defeitos', '');
+    });
+    defeitos.addEventListener('keydown', function (ev) {
+      var cartao = ev.target.closest('a.issue-card[role="button"]');
+      if (!cartao || ev.key !== ' ') return;
+      ev.preventDefault();
+      if (!ev.repeat) cartao.click();
     });
     document.querySelector('a[href="#cep"]').addEventListener('click', function (ev) {
       ev.preventDefault();
@@ -223,7 +250,7 @@
   /* ---------- cartões de defeito da página → formulário ---------- */
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest && ev.target.closest('a[href="#formulario"][data-defeito]');
-    if (!a || HOME) return;
+    if (!a || HOME || (defeitos && defeitos.contains(a))) return;
     iniciar();
     var d = a.getAttribute('data-marcar');
     if (d) { marcarChip('defeitos', d, true); lerChips(); }
@@ -374,11 +401,11 @@
     ev.preventDefault();
     if (estado.enviando) return;
     iniciar(); lerChips(); limparErros();
-    var s = { campinas: !!campinas, home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
+    var s = { campinas: !!campinas && !noComputadorCampinasV2(), home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos,
-      segundoEquipamento: form.elements.segundoEquipamento ? form.elements.segundoEquipamento.value : '' };
+      prazoOpcional: !!larguraCampinasV2, segundoEquipamento: form.elements.segundoEquipamento ? form.elements.segundoEquipamento.value : '' };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
     // Item 24 do lote 13/12: a consulta do CEP falhou (sem rede) e nada está em curso: tenta de novo no toque, em vez de ficar em "Aguarde".
     if (!s.cobertura && U.cepValido(s.cep) && !cepConsultando) consultarCep();
