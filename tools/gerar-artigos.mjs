@@ -30,7 +30,7 @@ const CATEGORIAS = {
     slug: 'ar-condicionado',
     rota: '/ar-condicionado/',
     servico: 'Conserto de ar-condicionado',
-    capa: '/assets/ar-condicionado-contexto.webp',
+    capa: '/assets/ar-condicionado.webp',
     capaAlt: 'Aparelho de ar-condicionado residencial',
     og: '/assets/og/ar-condicionado.jpg',
     ctaLabel: 'Ver atendimento para ar-condicionado →',
@@ -48,7 +48,7 @@ const CATEGORIAS = {
     slug: 'lava-e-seca',
     rota: '/lava-e-seca/',
     servico: 'Conserto de lava e seca',
-    capa: '/assets/lava-e-seca-contexto.webp',
+    capa: '/assets/lava-e-seca.webp',
     capaAlt: 'Máquina lava e seca',
     og: '/assets/og/lava-e-seca.jpg',
     ctaLabel: 'Ver atendimento para lava e seca →',
@@ -656,6 +656,13 @@ function renderListagem(artigos) {
       catsAtivas.push({ nome: a.meta.categoria, slug: a.catInfo.slug });
     }
   }
+  const ordemPilulas = ['Geladeiras', 'Máquinas de lavar', 'Micro-ondas', 'Lava e seca', 'Ar-condicionado'];
+  catsAtivas.sort((a, b) => {
+    const ia = ordemPilulas.indexOf(a.nome);
+    const ib = ordemPilulas.indexOf(b.nome);
+    if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    return a.nome.localeCompare(b.nome, 'pt-BR');
+  });
 
   const pilulasHtml = [
     `<button type="button" class="art-pilula" data-categoria="todos" aria-pressed="true">Todos</button>`,

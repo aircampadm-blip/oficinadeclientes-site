@@ -21,11 +21,11 @@ function existeRotaLocal(url) {
 
 test('gerador de artigos é idempotente (--conferir sem pendências)', () => {
   const res = gerarTudo({ conferir: true });
-  assert.equal(res.total, 23);
+  assert.equal(res.total, 43);
   assert.deepEqual(res.alterados, []);
 });
 
-test('listagem /artigos/ tem 23 cards, destaque, busca, paginação e só pílulas com artigo publicado', () => {
+test('listagem /artigos/ tem 43 cards, destaque, busca, paginação e só pílulas com artigo publicado', () => {
   const html = readFileSync(join(RAIZ, 'artigos/index.html'), 'utf8');
   assert.match(html, /<h1>Artigos da Oficina de Clientes<\/h1>/);
   assert.match(html, /id="art-destaque"/);
@@ -39,15 +39,15 @@ test('listagem /artigos/ tem 23 cards, destaque, busca, paginação e só pílul
   assert.doesNotMatch(html, /assets\/formulario\.(css|js)/);
 
   const cards = html.match(/class="art-card"/g) || [];
-  assert.equal(cards.length, 23);
+  assert.equal(cards.length, 43);
 
   const pilulas = [...html.matchAll(/class="art-pilula"[^>]*data-categoria="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(pilulas, ['todos', 'geladeiras', 'maquinas-de-lavar', 'micro-ondas']);
+  assert.deepEqual(pilulas, ['todos', 'geladeiras', 'maquinas-de-lavar', 'micro-ondas', 'lava-e-seca', 'ar-condicionado']);
 });
 
-test('cada um dos 23 artigos tem estrutura, JSON-LD, data-defeito, relacionados e sem links quebrados', () => {
+test('cada um dos 43 artigos tem estrutura, JSON-LD, data-defeito, relacionados e sem links quebrados', () => {
   const artigos = carregarArtigos();
-  assert.equal(artigos.length, 23);
+  assert.equal(artigos.length, 43);
 
   for (const a of artigos) {
     const html = readFileSync(join(RAIZ, 'artigos', a.meta.slug, 'index.html'), 'utf8');
@@ -111,7 +111,7 @@ test('cada um dos 23 artigos tem estrutura, JSON-LD, data-defeito, relacionados 
   }
 });
 
-test('sitemap.xml inclui /artigos/, os 23 artigos e /geladeiras/ atualizado, sem /campinas/', () => {
+test('sitemap.xml inclui /artigos/, os 43 artigos e /geladeiras/ atualizado, sem /campinas/', () => {
   const sm = readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8');
   assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/geladeiras\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
   assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/artigos\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
@@ -154,5 +154,5 @@ test('links internos de artigos/index.html existem no repositório', () => {
     assert.ok(existeRotaLocal(m[1]), `link quebrado "${m[1]}" em artigos/index.html`);
   }
   const pastas = readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true }).filter(d => d.isDirectory());
-  assert.equal(pastas.length, 23);
+  assert.equal(pastas.length, 43);
 });
