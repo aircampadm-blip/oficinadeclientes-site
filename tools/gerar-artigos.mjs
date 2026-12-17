@@ -7,7 +7,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WHATSAPP, WHATSAPP_VISIVEL } from './formulario/dados.mjs';
+import { EQUIPAMENTOS, WHATSAPP, WHATSAPP_VISIVEL } from './formulario/dados.mjs';
+import { secaoFormulario } from './aplicar-formulario.mjs';
 import { medidas } from './dimensoes-imagens.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -107,6 +108,10 @@ const CATEGORIAS = {
     ctaLabel: 'Ver atendimento para refrigeração comercial →',
   },
 };
+
+const EQUIPAMENTO_POR_PASTA = Object.fromEntries(
+  Object.entries(EQUIPAMENTOS).map(([id, item]) => [item.pasta, id]),
+);
 
 const ORDEM_EDITORIAL = [
   'geladeira-nao-gela-embaixo',
@@ -300,7 +305,7 @@ function renderBlockquote(texto, catInfo) {
     return `<aside class="art-aviso" role="note">${SVG_ALERTA}<p>${inlineMd(limpo)}</p></aside>`;
   }
   if (limpo.includes(`(${catInfo.rota})`) || /\(\/[a-z-]+\/\)/.test(limpo)) {
-    return `<aside class="art-cta-meio"><p>${inlineMd(limpo)}</p><a class="art-btn-inline" href="${catInfo.rota}">${esc(catInfo.ctaLabel)}</a></aside>`;
+    return `<aside class="art-cta-meio"><p>${inlineMd(limpo)}</p><a class="art-btn-inline" href="#formulario">Solicitar atendimento →</a></aside>`;
   }
   return `<aside class="art-nota" role="note"><p>${inlineMd(limpo)}</p></aside>`;
 }
@@ -488,6 +493,9 @@ function renderPaginaArtigo(art, todos) {
 
   const waMsg = `Olá! Li o artigo "${meta.titulo}" e preciso de atendimento para ${catInfo.servico.toLowerCase()} (${defeito}).`;
   const waHref = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
+  const equipId = EQUIPAMENTO_POR_PASTA[catInfo.slug];
+  if (!equipId) throw new Error(`Equipamento do formulário não encontrado para a categoria "${meta.categoria}" (${catInfo.slug}).`);
+  const formularioHtml = secaoFormulario({ tipo: 'nacional', equipamento: equipId }, waHref);
 
   const graph = [
     {
@@ -547,6 +555,7 @@ ${GTM_HEAD}
 <link rel="canonical" href="${esc(url)}"/>
 <link rel="stylesheet" href="/chrome-v8.css"/>
 <link rel="stylesheet" href="/artigos/artigos.css"/>
+<link rel="stylesheet" href="/assets/formulario.css"/>
 <meta property="og:type" content="article"/>
 <meta property="og:locale" content="pt_BR"/>
 <meta property="og:site_name" content="Oficina de Clientes"/>
@@ -608,17 +617,7 @@ ${headerHtml()}
 </section>
 </article>
 
-<section class="art-equip-sec" aria-label="Página do serviço">
-  <div class="art-wrap-narrow">
-    <div class="art-equip-card">
-      <div>
-        <h2>Precisa de atendimento?</h2>
-        <p>Veja nossa página de ${esc(catInfo.servico.toLowerCase())} e solicite a visita de um técnico parceiro na sua região.</p>
-      </div>
-      <a class="art-btn-primario" href="${esc(catInfo.rota)}">${esc(catInfo.ctaLabel)}</a>
-    </div>
-  </div>
-</section>
+${formularioHtml}
 
 ${relHtml}
 
@@ -638,6 +637,7 @@ ${footerHtml()}
 ${waFlutuanteHtml(waMsg, defeito)}
 <script defer src="/chrome-v8.js"></script>
 <script defer src="/assets/oc-tracking.js"></script>
+<script defer src="/assets/formulario.js"></script>
 <script defer src="/artigos/artigo.js"></script>
 </body>
 </html>

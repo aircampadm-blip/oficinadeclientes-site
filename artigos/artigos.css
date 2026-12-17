@@ -628,21 +628,14 @@ body.art-page :focus-visible{
   font-style:italic;
 }
 
-/* Bloco link interno para o equipamento */
-.art-equip-sec{
-  background:var(--art-bg);
-  padding:44px 0 0;
-}
-.art-equip-card{
-  background:var(--art-surface);
-  border:1px solid var(--art-border);
-  border-radius:var(--art-radius-lg);
-  padding:24px 28px;
-  display:flex;align-items:center;justify-content:space-between;gap:20px;
-  flex-wrap:wrap;
-}
-.art-equip-card h2{margin:0 0 4px;font-size:20px;font-weight:750;color:var(--art-text)}
-.art-equip-card p{margin:0;font-size:15px;color:var(--art-muted);max-width:600px}
+/* Integração do formulário oficial F3 (.ocf) sem sobrescrever suas cores */
+body.art-page .ocf a{color:#0b5fae}
+body.art-page .ocf a:hover{color:#083f74}
+body.art-page .ocf .ocf-alerta a{color:#7a1a12}
+body.art-page .ocf .ocf-botao{color:#0b2035}
+body.art-page .ocf .ocf-botao-wa{color:#fff}
+body.art-page .ocf-opcao:focus-visible{outline-offset:-3px}
+@media(min-width:900px){body.art-page .ocf{scroll-margin-top:82px}}
 
 /* Relacionados */
 .art-rel-sec{
@@ -718,6 +711,5 @@ body.art-page :focus-visible{
   .art-pilula{min-height:44px}
   .art-topo{padding:20px 0 28px}
   .art-corpo-sec{padding:28px 0 44px}
-  .art-equip-card{padding:20px}
   .art-cta-final{padding:42px 0}
 }

@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { carregarArtigos, gerarTudo } from './gerar-artigos.mjs';
-import { WHATSAPP, WHATSAPP_ANTIGO } from './formulario/dados.mjs';
+import { EQUIPAMENTOS, WHATSAPP, WHATSAPP_ANTIGO, WHATSAPP_VISIVEL } from './formulario/dados.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -36,6 +36,7 @@ test('listagem /artigos/ tem 10 cards, destaque, busca, paginação e só pílul
   assert.match(html, /\/assets\/logo\.webp/);
   assert.doesNotMatch(html, /icon-512\.png/);
   assert.doesNotMatch(html, new RegExp(WHATSAPP_ANTIGO));
+  assert.doesNotMatch(html, /assets\/formulario\.(css|js)/);
 
   const cards = html.match(/class="art-card"/g) || [];
   assert.equal(cards.length, 10);
@@ -63,6 +64,24 @@ test('cada um dos 10 artigos tem estrutura, JSON-LD, data-defeito, 3 relacionado
     assert.match(html, new RegExp(`data-defeito="${a.meta.data_defeito}"`));
     assert.match(html, new RegExp(`https://wa\\.me/${WHATSAPP}`));
     assert.doesNotMatch(html, new RegExp(WHATSAPP_ANTIGO));
+
+    // Formulário oficial F3 no lugar do antigo card .art-equip-card
+    const equipId = Object.entries(EQUIPAMENTOS).find(([, item]) => item.pasta === a.catInfo.slug)?.[0];
+    assert.ok(equipId, `sem equipamento para categoria ${a.meta.categoria}`);
+    assert.doesNotMatch(html, /art-equip-sec|art-equip-card/);
+    assert.match(html, /<link rel="stylesheet" href="\/assets\/formulario\.css"\/>/);
+    assert.match(html, /<script defer src="\/assets\/formulario\.js"><\/script>/);
+    assert.equal(html.split('<!-- formulario:inicio -->').length, 2, `esperado 1 formulario em ${a.meta.slug}`);
+    assert.equal(html.split('id="formulario"').length, 2, `esperado 1 #formulario em ${a.meta.slug}`);
+    assert.match(html, new RegExp(`data-whatsapp="${WHATSAPP}"`));
+    assert.match(html, new RegExp(`data-equipamento="${equipId}"`));
+    assert.ok(html.includes(WHATSAPP_VISIVEL), `sem número visível vigente em ${a.meta.slug}`);
+
+    // Bloco discreto do meio: mantém link SEO no texto e botão aponta para #formulario
+    const ctaMeio = html.match(/<aside class="art-cta-meio">[\s\S]*?<\/aside>/);
+    assert.ok(ctaMeio, `sem .art-cta-meio em ${a.meta.slug}`);
+    assert.match(ctaMeio[0], new RegExp(`<p>[\\s\\S]*href="${a.catInfo.rota}"[\\s\\S]*<\\/p>`), `link SEO ausente em .art-cta-meio de ${a.meta.slug}`);
+    assert.match(ctaMeio[0], /<a class="art-btn-inline" href="#formulario">Solicitar atendimento →<\/a>/, `botão .art-btn-inline incorreto em ${a.meta.slug}`);
 
     // Sem vazamento de markdown cru
     assert.doesNotMatch(html, /\*\*\[Falar no WhatsApp/);
