@@ -144,6 +144,7 @@ test('15 páginas institucionais têm link Artigos no menu superior e no rodapé
     const nav = html.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
     const foot = html.match(/<b>Para clientes<\/b>[\s\S]*?<\/div>/)?.[0] || '';
     assert.match(nav, /<a href="\/artigos\/">Artigos<\/a>/, `sem Artigos no nav de ${p}`);
+    assert.doesNotMatch(nav, /Sou técnico|\/#?parceiros/i, `Sou técnico ainda presente no nav de ${p}`);
     assert.match(foot, /<a href="\/artigos\/">Artigos<\/a>/, `sem Artigos no rodapé de ${p}`);
   }
 });
@@ -155,4 +156,9 @@ test('links internos de artigos/index.html existem no repositório', () => {
   }
   const pastas = readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true }).filter(d => d.isDirectory());
   assert.equal(pastas.length, 43);
+  for (const rel of ['artigos/index.html', ...pastas.map(d => `artigos/${d.name}/index.html`)]) {
+    const arq = readFileSync(join(RAIZ, rel), 'utf8');
+    const nav = arq.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
+    assert.doesNotMatch(nav, /Sou técnico|\/#?parceiros/i, `Sou técnico ainda presente no nav de ${rel}`);
+  }
 });
