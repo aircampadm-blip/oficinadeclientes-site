@@ -379,3 +379,28 @@ test('o rascunho de Campinas v2 envia o prazo e o segundo equipamento só enquan
   assert.equal(Object.hasOwn(desfeito, 'quando'), false);
   assert.equal(Object.hasOwn(desfeito, 'segundoEquipamento'), false);
 });
+
+test('desktop: todas as 20 páginas de equipamento exibem marcas em cards brancos com logos e respiro sobre o banner', () => {
+  const equipamentos = paginas().filter(p => p.tipo === 'nacional' || p.tipo === 'campinas');
+  assert.equal(equipamentos.length, 20);
+  for (const p of equipamentos) {
+    const h = ler(p.arquivo);
+    const marcas = h.split('id="marcas">')[1]?.split('</section>')[0] ?? '';
+    const cards = [...marcas.matchAll(/<strong\b([^>]*)>([\s\S]*?)<\/strong>/g)];
+    assert.ok(cards.length >= 5, `${p.arquivo}: esperava ao menos 5 cards em #marcas`);
+    let comImg = 0;
+    for (const [, attrs, corpo] of cards) {
+      assert.match(attrs, /background:#fff/, `${p.arquivo}: card sem fundo branco`);
+      const mImg = corpo.match(/src="(\/assets\/marcas\/[^"]+)"/);
+      if (mImg) {
+        comImg++;
+        assert.ok(statSync(join(RAIZ, mImg[1].slice(1))).isFile(), `${p.arquivo}: logo inexistente ${mImg[1]}`);
+      }
+    }
+    assert.ok(comImg >= 4, `${p.arquivo}: esperava ao menos 4 logos em #marcas`);
+  }
+  const style = ler('style.css');
+  assert.match(style, /\.brands strong\{[^}]*display:flex;align-items:center;justify-content:center/);
+  assert.match(style, /\.banner\{[^}]*margin-top:104px/);
+  assert.match(ler('assets/campinas-computador-v2.css'), /\.wrap\.banner\{margin-top:104px!important;/);
+});
