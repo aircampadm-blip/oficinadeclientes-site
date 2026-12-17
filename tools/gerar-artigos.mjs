@@ -39,7 +39,7 @@ const CATEGORIAS = {
     slug: 'maquinas-de-lavar',
     rota: '/maquinas-de-lavar/',
     servico: 'Conserto de máquina de lavar',
-    capa: '/assets/maquinas-de-lavar-contexto.webp',
+    capa: '/assets/maquinas-de-lavar.webp',
     capaAlt: 'Máquina de lavar roupas',
     og: '/assets/og/maquinas-de-lavar.jpg',
     ctaLabel: 'Ver atendimento para máquina de lavar →',
@@ -57,7 +57,7 @@ const CATEGORIAS = {
     slug: 'micro-ondas',
     rota: '/micro-ondas/',
     servico: 'Conserto de micro-ondas',
-    capa: '/assets/micro-ondas-contexto.webp',
+    capa: '/assets/micro-ondas.webp',
     capaAlt: 'Forno de micro-ondas',
     og: '/assets/og/micro-ondas.jpg',
     ctaLabel: 'Ver atendimento para micro-ondas →',
@@ -301,7 +301,7 @@ function renderTabela(linhas) {
 
 function renderBlockquote(texto, catInfo) {
   const limpo = texto.trim();
-  if (/^\*\*Aviso de segurança/i.test(limpo)) {
+  if (/^\*\*Aviso de (?:segurança|alta tensão)/i.test(limpo)) {
     return `<aside class="art-aviso" role="note">${SVG_ALERTA}<p>${inlineMd(limpo)}</p></aside>`;
   }
   if (limpo.includes(`(${catInfo.rota})`) || /\(\/[a-z-]+\/\)/.test(limpo)) {
@@ -430,9 +430,11 @@ function infoImagem(caminhoWeb, raiz) {
   const rel = caminhoWeb.replace(/^\//, '');
   const abs = join(raiz, ...rel.split('/'));
   if (!existsSync(abs)) return { w: 1200, h: 675, contain: false };
-  const m = medidas(readFileSync(abs));
+  const buf = readFileSync(abs);
+  const m = medidas(buf);
   if (!m) return { w: 1200, h: 675, contain: false };
-  return { w: m.w, h: m.h, contain: m.h > m.w };
+  const temAlpha = buf.length > 20 && buf.toString('ascii', 12, 16) === 'VP8X' && Boolean(buf[20] & 0x10);
+  return { w: m.w, h: m.h, contain: m.h > m.w || temAlpha };
 }
 
 function renderCard(art, lazy = true) {

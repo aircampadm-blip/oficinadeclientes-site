@@ -21,11 +21,11 @@ function existeRotaLocal(url) {
 
 test('gerador de artigos é idempotente (--conferir sem pendências)', () => {
   const res = gerarTudo({ conferir: true });
-  assert.equal(res.total, 10);
+  assert.equal(res.total, 23);
   assert.deepEqual(res.alterados, []);
 });
 
-test('listagem /artigos/ tem 10 cards, destaque, busca, paginação e só pílulas com artigo publicado', () => {
+test('listagem /artigos/ tem 23 cards, destaque, busca, paginação e só pílulas com artigo publicado', () => {
   const html = readFileSync(join(RAIZ, 'artigos/index.html'), 'utf8');
   assert.match(html, /<h1>Artigos da Oficina de Clientes<\/h1>/);
   assert.match(html, /id="art-destaque"/);
@@ -39,15 +39,15 @@ test('listagem /artigos/ tem 10 cards, destaque, busca, paginação e só pílul
   assert.doesNotMatch(html, /assets\/formulario\.(css|js)/);
 
   const cards = html.match(/class="art-card"/g) || [];
-  assert.equal(cards.length, 10);
+  assert.equal(cards.length, 23);
 
   const pilulas = [...html.matchAll(/class="art-pilula"[^>]*data-categoria="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(pilulas, ['todos', 'geladeiras']);
+  assert.deepEqual(pilulas, ['todos', 'geladeiras', 'maquinas-de-lavar', 'micro-ondas']);
 });
 
-test('cada um dos 10 artigos tem estrutura, JSON-LD, data-defeito, 3 relacionados e sem links quebrados', () => {
+test('cada um dos 23 artigos tem estrutura, JSON-LD, data-defeito, relacionados e sem links quebrados', () => {
   const artigos = carregarArtigos();
-  assert.equal(artigos.length, 10);
+  assert.equal(artigos.length, 23);
 
   for (const a of artigos) {
     const html = readFileSync(join(RAIZ, 'artigos', a.meta.slug, 'index.html'), 'utf8');
@@ -88,11 +88,12 @@ test('cada um dos 10 artigos tem estrutura, JSON-LD, data-defeito, 3 relacionado
     assert.doesNotMatch(html, /atendimento com `data-defeito/);
     assert.doesNotMatch(html, /atendimento com <code>data-defeito/);
 
-    // 3 relacionados
+    // Até 3 relacionados da mesma categoria (Micro-ondas tem 3 artigos, logo 2 relacionados)
     const relSec = html.match(/class="art-rel-sec"[\s\S]*?<\/section>/);
     assert.ok(relSec, `sem seção Leia também em ${a.meta.slug}`);
     const relCards = relSec[0].match(/class="art-card"/g) || [];
-    assert.equal(relCards.length, 3, `esperado 3 relacionados em ${a.meta.slug}`);
+    const mesmaCat = artigos.filter(x => x.meta.categoria === a.meta.categoria && x.meta.slug !== a.meta.slug).length;
+    assert.equal(relCards.length, Math.min(3, mesmaCat), `esperado ${Math.min(3, mesmaCat)} relacionados em ${a.meta.slug}`);
 
     // JSON-LD válido e com Article, BreadcrumbList e FAQPage
     const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -110,7 +111,7 @@ test('cada um dos 10 artigos tem estrutura, JSON-LD, data-defeito, 3 relacionado
   }
 });
 
-test('sitemap.xml inclui /artigos/, os 10 artigos e /geladeiras/ atualizado, sem /campinas/', () => {
+test('sitemap.xml inclui /artigos/, os 23 artigos e /geladeiras/ atualizado, sem /campinas/', () => {
   const sm = readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8');
   assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/geladeiras\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
   assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/artigos\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
@@ -153,5 +154,5 @@ test('links internos de artigos/index.html existem no repositório', () => {
     assert.ok(existeRotaLocal(m[1]), `link quebrado "${m[1]}" em artigos/index.html`);
   }
   const pastas = readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true }).filter(d => d.isDirectory());
-  assert.equal(pastas.length, 10);
+  assert.equal(pastas.length, 23);
 });
