@@ -1,0 +1,138 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { carregarArtigos, gerarTudo } from './gerar-artigos.mjs';
+import { WHATSAPP, WHATSAPP_ANTIGO } from './formulario/dados.mjs';
+
+const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+function existeRotaLocal(url) {
+  if (!url.startsWith('/') || url.startsWith('//')) return true;
+  const limpo = url.split('#')[0].split('?')[0];
+  if (limpo === '/') return existsSync(join(RAIZ, 'index.html'));
+  const rel = limpo.replace(/^\//, '');
+  const alvo = join(RAIZ, ...rel.split('/'));
+  if (existsSync(alvo) && statSync(alvo).isFile()) return true;
+  if (existsSync(join(alvo, 'index.html'))) return true;
+  return false;
+}
+
+test('gerador de artigos é idempotente (--conferir sem pendências)', () => {
+  const res = gerarTudo({ conferir: true });
+  assert.equal(res.total, 10);
+  assert.deepEqual(res.alterados, []);
+});
+
+test('listagem /artigos/ tem 10 cards, destaque, busca, paginação e só pílulas com artigo publicado', () => {
+  const html = readFileSync(join(RAIZ, 'artigos/index.html'), 'utf8');
+  assert.match(html, /<h1>Artigos da Oficina de Clientes<\/h1>/);
+  assert.match(html, /id="art-destaque"/);
+  assert.match(html, /id="art-busca"/);
+  assert.match(html, /id="art-paginacao"/);
+  assert.match(html, /id="art-vazio"/);
+  assert.match(html, /href="\/artigos\/" aria-current="page"/);
+  assert.match(html, /\/assets\/logo\.webp/);
+  assert.doesNotMatch(html, /icon-512\.png/);
+  assert.doesNotMatch(html, new RegExp(WHATSAPP_ANTIGO));
+
+  const cards = html.match(/class="art-card"/g) || [];
+  assert.equal(cards.length, 10);
+
+  const pilulas = [...html.matchAll(/class="art-pilula"[^>]*data-categoria="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(pilulas, ['todos', 'geladeiras']);
+});
+
+test('cada um dos 10 artigos tem estrutura, JSON-LD, data-defeito, 3 relacionados e sem links quebrados', () => {
+  const artigos = carregarArtigos();
+  assert.equal(artigos.length, 10);
+
+  for (const a of artigos) {
+    const html = readFileSync(join(RAIZ, 'artigos', a.meta.slug, 'index.html'), 'utf8');
+    assert.match(html, /GTM-TJB9ZRHP/);
+    assert.match(html, /\/assets\/oc-tracking\.js/);
+    assert.match(html, /\/assets\/logo\.webp/);
+    assert.doesNotMatch(html, /icon-512\.png/);
+    assert.match(html, /class="art-breadcrumb"/);
+    assert.match(html, /class="art-sumario-desk"/);
+    assert.match(html, /class="art-sumario-mobile"/);
+    assert.match(html, /class="art-resumo"/);
+    assert.match(html, /class="art-aviso"/);
+    assert.match(html, /class="art-faq"/);
+    assert.match(html, new RegExp(`data-defeito="${a.meta.data_defeito}"`));
+    assert.match(html, new RegExp(`https://wa\\.me/${WHATSAPP}`));
+    assert.doesNotMatch(html, new RegExp(WHATSAPP_ANTIGO));
+
+    // Sem vazamento de markdown cru
+    assert.doesNotMatch(html, /\*\*\[Falar no WhatsApp/);
+    assert.doesNotMatch(html, /atendimento com `data-defeito/);
+    assert.doesNotMatch(html, /atendimento com <code>data-defeito/);
+
+    // 3 relacionados
+    const relSec = html.match(/class="art-rel-sec"[\s\S]*?<\/section>/);
+    assert.ok(relSec, `sem seção Leia também em ${a.meta.slug}`);
+    const relCards = relSec[0].match(/class="art-card"/g) || [];
+    assert.equal(relCards.length, 3, `esperado 3 relacionados em ${a.meta.slug}`);
+
+    // JSON-LD válido e com Article, BreadcrumbList e FAQPage
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(ldMatch, `sem JSON-LD em ${a.meta.slug}`);
+    const ld = JSON.parse(ldMatch[1]);
+    const tipos = ld['@graph'].map(n => n['@type']);
+    assert.ok(tipos.includes('Article'));
+    assert.ok(tipos.includes('BreadcrumbList'));
+    assert.ok(tipos.includes('FAQPage'));
+
+    // Links e assets internos válidos
+    for (const m of html.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)) {
+      assert.ok(existeRotaLocal(m[1]), `link quebrado "${m[1]}" em ${a.meta.slug}`);
+    }
+  }
+});
+
+test('sitemap.xml inclui /artigos/, os 10 artigos e /geladeiras/ atualizado, sem /campinas/', () => {
+  const sm = readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8');
+  assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/geladeiras\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
+  assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/artigos\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
+  assert.doesNotMatch(sm, /\/campinas\//);
+  for (const a of carregarArtigos()) {
+    assert.match(sm, new RegExp(`<loc>https://oficinadeclientes\\.com\\.br/artigos/${a.meta.slug}/</loc>`));
+  }
+});
+
+test('/geladeiras/ está em escopo nacional e /campinas/geladeiras/ segue noindex,follow', () => {
+  const gel = readFileSync(join(RAIZ, 'geladeiras/index.html'), 'utf8');
+  const title = gel.match(/<title>([^<]+)<\/title>/)?.[1] || '';
+  assert.doesNotMatch(title, /Campinas/i);
+  assert.match(gel, /"areaServed":\s*\{"@type":\s*"Country",\s*"name":\s*"BR"\}/);
+  assert.match(gel, /perto de você/);
+
+  const camp = readFileSync(join(RAIZ, 'campinas/geladeiras/index.html'), 'utf8');
+  assert.match(camp, /<meta name="robots" content="noindex,follow">/);
+});
+
+test('15 páginas institucionais têm link Artigos no menu superior e no rodapé', () => {
+  const paginas = [
+    'index.html', '404.html', 'entrar/index.html', 'parceiros/index.html', 'parceiros/manual/index.html',
+    'adegas/index.html', 'ar-condicionado/index.html', 'bebedouros/index.html', 'camara-fria/index.html',
+    'climatizadores/index.html', 'geladeiras/index.html', 'lava-e-seca/index.html',
+    'maquinas-de-lavar/index.html', 'micro-ondas/index.html', 'refrigeracao-comercial/index.html',
+  ];
+  for (const p of paginas) {
+    const html = readFileSync(join(RAIZ, p), 'utf8');
+    const nav = html.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
+    const foot = html.match(/<b>Para clientes<\/b>[\s\S]*?<\/div>/)?.[0] || '';
+    assert.match(nav, /<a href="\/artigos\/">Artigos<\/a>/, `sem Artigos no nav de ${p}`);
+    assert.match(foot, /<a href="\/artigos\/">Artigos<\/a>/, `sem Artigos no rodapé de ${p}`);
+  }
+});
+
+test('links internos de artigos/index.html existem no repositório', () => {
+  const html = readFileSync(join(RAIZ, 'artigos/index.html'), 'utf8');
+  for (const m of html.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)) {
+    assert.ok(existeRotaLocal(m[1]), `link quebrado "${m[1]}" em artigos/index.html`);
+  }
+  const pastas = readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true }).filter(d => d.isDirectory());
+  assert.equal(pastas.length, 10);
+});
