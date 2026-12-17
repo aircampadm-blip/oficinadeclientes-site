@@ -21,11 +21,11 @@ function existeRotaLocal(url) {
 
 test('gerador de artigos é idempotente (--conferir sem pendências)', () => {
   const res = gerarTudo({ conferir: true });
-  assert.equal(res.total, 43);
+  assert.equal(res.total, 54);
   assert.deepEqual(res.alterados, []);
 });
 
-test('listagem /artigos/ tem 43 cards, destaque, busca, paginação e só pílulas com artigo publicado', () => {
+test('listagem /artigos/ tem 54 cards, destaque, busca, paginação e só pílulas com artigo publicado', () => {
   const html = readFileSync(join(RAIZ, 'artigos/index.html'), 'utf8');
   assert.match(html, /<h1>Artigos da Oficina de Clientes<\/h1>/);
   assert.match(html, /id="art-destaque"/);
@@ -39,15 +39,20 @@ test('listagem /artigos/ tem 43 cards, destaque, busca, paginação e só pílul
   assert.doesNotMatch(html, /assets\/formulario\.(css|js)/);
 
   const cards = html.match(/class="art-card"/g) || [];
-  assert.equal(cards.length, 43);
+  assert.equal(cards.length, 54);
 
   const pilulas = [...html.matchAll(/class="art-pilula"[^>]*data-categoria="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(pilulas, ['todos', 'geladeiras', 'maquinas-de-lavar', 'micro-ondas', 'lava-e-seca', 'ar-condicionado']);
+  assert.deepEqual(pilulas, [
+    'todos',
+    'geladeiras', 'maquinas-de-lavar', 'micro-ondas', 'lava-e-seca', 'ar-condicionado',
+    'adegas', 'bebedouros', 'camara-fria', 'climatizadores', 'refrigeracao-comercial',
+    'guias-gerais',
+  ]);
 });
 
-test('cada um dos 43 artigos tem estrutura, JSON-LD, data-defeito, relacionados e sem links quebrados', () => {
+test('cada um dos 54 artigos tem estrutura, JSON-LD, data-defeito, relacionados e sem links quebrados', () => {
   const artigos = carregarArtigos();
-  assert.equal(artigos.length, 43);
+  assert.equal(artigos.length, 54);
 
   for (const a of artigos) {
     const html = readFileSync(join(RAIZ, 'artigos', a.meta.slug, 'index.html'), 'utf8');
@@ -66,15 +71,21 @@ test('cada um dos 43 artigos tem estrutura, JSON-LD, data-defeito, relacionados 
     assert.doesNotMatch(html, new RegExp(WHATSAPP_ANTIGO));
 
     // Formulário oficial F3 no lugar do antigo card .art-equip-card
-    const equipId = Object.entries(EQUIPAMENTOS).find(([, item]) => item.pasta === a.catInfo.slug)?.[0];
-    assert.ok(equipId, `sem equipamento para categoria ${a.meta.categoria}`);
+    const ehHome = a.catInfo.formularioTipo === 'home';
     assert.doesNotMatch(html, /art-equip-sec|art-equip-card/);
     assert.match(html, /<link rel="stylesheet" href="\/assets\/formulario\.css"\/>/);
     assert.match(html, /<script defer src="\/assets\/formulario\.js"><\/script>/);
     assert.equal(html.split('<!-- formulario:inicio -->').length, 2, `esperado 1 formulario em ${a.meta.slug}`);
     assert.equal(html.split('id="formulario"').length, 2, `esperado 1 #formulario em ${a.meta.slug}`);
     assert.match(html, new RegExp(`data-whatsapp="${WHATSAPP}"`));
-    assert.match(html, new RegExp(`data-equipamento="${equipId}"`));
+    if (ehHome) {
+      assert.doesNotMatch(html, /id="formulario"[^>]*data-equipamento=/, `Guias gerais não deve fixar data-equipamento em ${a.meta.slug}`);
+      assert.match(html, /class="ocf-carrossel ocf-equipamentos"/, `esperado seletor de equipamentos (home) em ${a.meta.slug}`);
+    } else {
+      const equipId = Object.entries(EQUIPAMENTOS).find(([, item]) => item.pasta === a.catInfo.slug)?.[0];
+      assert.ok(equipId, `sem equipamento para categoria ${a.meta.categoria}`);
+      assert.match(html, new RegExp(`data-equipamento="${equipId}"`));
+    }
     assert.ok(html.includes(WHATSAPP_VISIVEL), `sem número visível vigente em ${a.meta.slug}`);
 
     // Bloco discreto do meio: mantém link SEO no texto e botão aponta para #formulario
@@ -88,12 +99,16 @@ test('cada um dos 43 artigos tem estrutura, JSON-LD, data-defeito, relacionados 
     assert.doesNotMatch(html, /atendimento com `data-defeito/);
     assert.doesNotMatch(html, /atendimento com <code>data-defeito/);
 
-    // Até 3 relacionados da mesma categoria (Micro-ondas tem 3 artigos, logo 2 relacionados)
+    // Até 3 relacionados da mesma categoria (categorias com 1 artigo não renderizam seção vazia)
     const relSec = html.match(/class="art-rel-sec"[\s\S]*?<\/section>/);
-    assert.ok(relSec, `sem seção Leia também em ${a.meta.slug}`);
-    const relCards = relSec[0].match(/class="art-card"/g) || [];
     const mesmaCat = artigos.filter(x => x.meta.categoria === a.meta.categoria && x.meta.slug !== a.meta.slug).length;
-    assert.equal(relCards.length, Math.min(3, mesmaCat), `esperado ${Math.min(3, mesmaCat)} relacionados em ${a.meta.slug}`);
+    if (mesmaCat > 0) {
+      assert.ok(relSec, `sem seção Leia também em ${a.meta.slug}`);
+      const relCards = relSec[0].match(/class="art-card"/g) || [];
+      assert.equal(relCards.length, Math.min(3, mesmaCat), `esperado ${Math.min(3, mesmaCat)} relacionados em ${a.meta.slug}`);
+    } else {
+      assert.equal(relSec, null, `seção Leia também não deve aparecer sem relacionados em ${a.meta.slug}`);
+    }
 
     // JSON-LD válido e com Article, BreadcrumbList e FAQPage
     const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -111,7 +126,7 @@ test('cada um dos 43 artigos tem estrutura, JSON-LD, data-defeito, relacionados 
   }
 });
 
-test('sitemap.xml inclui /artigos/, os 43 artigos e /geladeiras/ atualizado, sem /campinas/', () => {
+test('sitemap.xml inclui /artigos/, os 54 artigos e /geladeiras/ atualizado, sem /campinas/', () => {
   const sm = readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8');
   assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/geladeiras\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
   assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/artigos\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
@@ -155,7 +170,7 @@ test('links internos de artigos/index.html existem no repositório', () => {
     assert.ok(existeRotaLocal(m[1]), `link quebrado "${m[1]}" em artigos/index.html`);
   }
   const pastas = readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true }).filter(d => d.isDirectory());
-  assert.equal(pastas.length, 43);
+  assert.equal(pastas.length, 54);
   for (const rel of ['artigos/index.html', ...pastas.map(d => `artigos/${d.name}/index.html`)]) {
     const arq = readFileSync(join(RAIZ, rel), 'utf8');
     const nav = arq.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';

@@ -66,7 +66,7 @@ const CATEGORIAS = {
     slug: 'adegas',
     rota: '/adegas/',
     servico: 'Conserto de adega climatizada',
-    capa: '/assets/adegas-contexto.webp',
+    capa: '/assets/adegas.webp',
     capaAlt: 'Adega climatizada',
     og: '/assets/og/adegas.jpg',
     ctaLabel: 'Ver atendimento para adegas →',
@@ -75,7 +75,7 @@ const CATEGORIAS = {
     slug: 'bebedouros',
     rota: '/bebedouros/',
     servico: 'Conserto de bebedouro',
-    capa: '/assets/bebedouros-contexto.webp',
+    capa: '/assets/bebedouros.webp',
     capaAlt: 'Bebedouro',
     og: '/assets/og/bebedouros.jpg',
     ctaLabel: 'Ver atendimento para bebedouros →',
@@ -84,7 +84,7 @@ const CATEGORIAS = {
     slug: 'camara-fria',
     rota: '/camara-fria/',
     servico: 'Manutenção e conserto de câmara fria',
-    capa: '/assets/camara-fria-contexto.webp',
+    capa: '/assets/camara-fria.webp',
     capaAlt: 'Câmara fria',
     og: '/assets/og/camara-fria.jpg',
     ctaLabel: 'Ver atendimento para câmara fria →',
@@ -93,7 +93,7 @@ const CATEGORIAS = {
     slug: 'climatizadores',
     rota: '/climatizadores/',
     servico: 'Conserto de climatizador',
-    capa: '/assets/climatizadores-contexto.webp',
+    capa: '/assets/climatizadores.webp',
     capaAlt: 'Climatizador',
     og: '/assets/og/climatizadores.jpg',
     ctaLabel: 'Ver atendimento para climatizadores →',
@@ -102,10 +102,20 @@ const CATEGORIAS = {
     slug: 'refrigeracao-comercial',
     rota: '/refrigeracao-comercial/',
     servico: 'Conserto de refrigeração comercial',
-    capa: '/assets/refrigeracao-comercial-contexto.webp',
+    capa: '/assets/refrigeracao-comercial.webp',
     capaAlt: 'Equipamento de refrigeração comercial',
     og: '/assets/og/refrigeracao-comercial.jpg',
     ctaLabel: 'Ver atendimento para refrigeração comercial →',
+  },
+  'Guias gerais': {
+    slug: 'guias-gerais',
+    rota: '/#servicos',
+    servico: 'Todos os serviços',
+    capa: '/assets/og/home.jpg',
+    capaAlt: 'Assistência técnica da Oficina de Clientes para casa e negócio',
+    og: '/assets/og/home.jpg',
+    ctaLabel: 'Ver todos os serviços →',
+    formularioTipo: 'home',
   },
 };
 
@@ -233,7 +243,7 @@ function extrairCtaFinal(body) {
   }
 
   const h2Wa = texto.match(/\n##\s+([^\n]*WhatsApp[^\n]*)\n([\s\S]*)$/);
-  if (h2Wa) {
+  if (h2Wa && !/\n##\s/.test(h2Wa[2])) {
     ctaTitulo = stripMd(h2Wa[1]);
     const bloco = h2Wa[2].trim();
     const linhas = bloco.split('\n').map(l => l.trim()).filter(Boolean);
@@ -304,7 +314,7 @@ function renderBlockquote(texto, catInfo) {
   if (/^\*\*Aviso de (?:segurança|alta tensão)/i.test(limpo)) {
     return `<aside class="art-aviso" role="note">${SVG_ALERTA}<p>${inlineMd(limpo)}</p></aside>`;
   }
-  if (limpo.includes(`(${catInfo.rota})`) || /\(\/[a-z-]+\/\)/.test(limpo)) {
+  if (limpo.includes(`(${catInfo.rota})`) || /\(\/(?:[a-z-]+\/|#[a-z-]+)\)/.test(limpo)) {
     return `<aside class="art-cta-meio"><p>${inlineMd(limpo)}</p><a class="art-btn-inline" href="#formulario">Solicitar atendimento →</a></aside>`;
   }
   return `<aside class="art-nota" role="note"><p>${inlineMd(limpo)}</p></aside>`;
@@ -493,11 +503,19 @@ function renderPaginaArtigo(art, todos) {
     ? `<section class="art-rel-sec" aria-labelledby="art-rel-titulo"><div class="art-wrap-narrow"><h2 class="art-rel-titulo" id="art-rel-titulo">Leia também</h2><div class="art-grid">${relacionados.map(r => renderCard(r, true)).join('\n')}</div></div></section>`
     : '';
 
-  const waMsg = `Olá! Li o artigo "${meta.titulo}" e preciso de atendimento para ${catInfo.servico.toLowerCase()} (${defeito}).`;
+  const ehHome = catInfo.formularioTipo === 'home';
+  const waMsg = ehHome
+    ? `Olá! Li o artigo "${meta.titulo}" e gostaria de solicitar atendimento da Oficina de Clientes.`
+    : `Olá! Li o artigo "${meta.titulo}" e preciso de atendimento para ${catInfo.servico.toLowerCase()} (${defeito}).`;
   const waHref = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
-  const equipId = EQUIPAMENTO_POR_PASTA[catInfo.slug];
-  if (!equipId) throw new Error(`Equipamento do formulário não encontrado para a categoria "${meta.categoria}" (${catInfo.slug}).`);
-  const formularioHtml = secaoFormulario({ tipo: 'nacional', equipamento: equipId }, waHref);
+  let formularioHtml;
+  if (ehHome) {
+    formularioHtml = secaoFormulario({ tipo: 'home' }, waHref);
+  } else {
+    const equipId = EQUIPAMENTO_POR_PASTA[catInfo.slug];
+    if (!equipId) throw new Error(`Equipamento do formulário não encontrado para a categoria "${meta.categoria}" (${catInfo.slug}).`);
+    formularioHtml = secaoFormulario({ tipo: 'nacional', equipamento: equipId }, waHref);
+  }
 
   const graph = [
     {
@@ -656,7 +674,11 @@ function renderListagem(artigos) {
       catsAtivas.push({ nome: a.meta.categoria, slug: a.catInfo.slug });
     }
   }
-  const ordemPilulas = ['Geladeiras', 'Máquinas de lavar', 'Micro-ondas', 'Lava e seca', 'Ar-condicionado'];
+  const ordemPilulas = [
+    'Geladeiras', 'Máquinas de lavar', 'Micro-ondas', 'Lava e seca', 'Ar-condicionado',
+    'Adegas', 'Bebedouros', 'Câmara fria', 'Climatizadores', 'Refrigeração comercial',
+    'Guias gerais',
+  ];
   catsAtivas.sort((a, b) => {
     const ia = ordemPilulas.indexOf(a.nome);
     const ib = ordemPilulas.indexOf(b.nome);
