@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { carregarArtigos, gerarTudo } from './gerar-artigos.mjs';
+import { carregarArtigos, gerarTudo, tituloSeo } from './gerar-artigos.mjs';
 import { medidas } from './dimensoes-imagens.mjs';
 import { EQUIPAMENTOS, WHATSAPP, WHATSAPP_ANTIGO, WHATSAPP_VISIVEL } from './formulario/dados.mjs';
 
@@ -269,4 +269,73 @@ test('sem "Conheça nosso aplicativo" nem links para /aplicativo/ nos HTMLs (pre
   const gerador = readFileSync(join(RAIZ, 'tools/gerar-artigos.mjs'), 'utf8');
   assert.doesNotMatch(gerador, /conhe[cç]a\s+nosso\s+aplicativo/i, 'gerador ainda contém "Conheça nosso aplicativo"');
   assert.doesNotMatch(gerador, /href="\/aplicativo\/"/i, 'gerador ainda contém link para /aplicativo/');
+});
+
+test('SEO P0+P1: titles <= 60 únicos nos 54 artigos, licencas noindex, areaServed BR, desc refrigeração, width/height e guias contextuais', () => {
+  // 1. P0: titles dos 54 artigos <= 60, únicos, H1 completo e suporte a title_seo
+  assert.equal(tituloSeo('Título curto'), 'Título curto | Oficina de Clientes');
+  assert.equal(tituloSeo('Qualquer título', 'Custom SEO | Oficina'), 'Custom SEO | Oficina');
+  const artigos = carregarArtigos();
+  const titlesVistos = new Set();
+  const decodeHtml = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+  for (const a of artigos) {
+    const html = readFileSync(join(RAIZ, 'artigos', a.meta.slug, 'index.html'), 'utf8');
+    const titleRaw = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert.ok(titleRaw, `sem <title> em ${a.meta.slug}`);
+    const title = decodeHtml(titleRaw);
+    assert.ok(title.length <= 60, `<title> > 60 chars (${title.length}) em ${a.meta.slug}: ${title}`);
+    assert.ok(!titlesVistos.has(title), `<title> duplicado em ${a.meta.slug}: ${title}`);
+    titlesVistos.add(title);
+    if (a.meta.title_seo) {
+      assert.equal(title, a.meta.title_seo.trim(), `title_seo não aplicado em ${a.meta.slug}`);
+    }
+    const h1Raw = html.match(/<h1>([^<]+)<\/h1>/)?.[1];
+    assert.equal(decodeHtml(h1Raw || ''), a.meta.titulo, `H1 alterado indevidamente em ${a.meta.slug}`);
+  }
+  assert.equal(titlesVistos.size, 54);
+
+  // 2. P1: licencas.html noindex,nofollow
+  const licencas = readFileSync(join(RAIZ, 'aplicativo/assets/licencas.html'), 'utf8');
+  assert.match(licencas, /<meta name="robots" content="noindex,nofollow">/i);
+
+  // 3. P1: areaServed BR nos 10 schemas Service + bloco #guias
+  const servicos = [
+    ['geladeiras', 3], ['ar-condicionado', 3], ['maquinas-de-lavar', 3],
+    ['lava-e-seca', 3], ['micro-ondas', 3], ['adegas', 1],
+    ['bebedouros', 1], ['camara-fria', 1], ['climatizadores', 1],
+    ['refrigeracao-comercial', 1],
+  ];
+  for (const [rota, qtdEsperada] of servicos) {
+    const html = readFileSync(join(RAIZ, rota, 'index.html'), 'utf8');
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+    assert.ok(ldMatch, `sem JSON-LD em ${rota}`);
+    const ld = JSON.parse(ldMatch[1]);
+    const svc = (ld['@graph'] || [ld]).find(n => n['@type'] === 'Service');
+    assert.deepEqual(svc?.areaServed, { '@type': 'Country', name: 'BR' }, `areaServed inválido em ${rota}`);
+
+    const guiasSec = html.match(/<section class="guides-section" id="guias"[\s\S]*?<\/section>/);
+    assert.ok(guiasSec, `sem seção #guias em ${rota}`);
+    assert.match(guiasSec[0], /<h2 id="guias-titulo">Guias e artigos<\/h2>/);
+    const links = [...guiasSec[0].matchAll(/<a class="guide-card" href="(\/artigos\/[^"]+)"/g)].map(m => m[1]);
+    assert.equal(links.length, qtdEsperada, `esperados ${qtdEsperada} guias em ${rota}, encontrados ${links.length}`);
+    for (const href of links) {
+      assert.ok(existeRotaLocal(href), `link quebrado ${href} em #guias de ${rota}`);
+    }
+  }
+
+  // 4. P1: meta description refrigeracao-comercial <= 155
+  const rc = readFileSync(join(RAIZ, 'refrigeracao-comercial/index.html'), 'utf8');
+  const rcDescTag = rc.match(/<meta[^>]*name=["']description["'][^>]*>/i)?.[0] || '';
+  const rcDesc = rcDescTag.match(/content=["']([^"']*)["']/i)?.[1] || '';
+  assert.ok(rcDesc.length > 0 && rcDesc.length <= 155, `meta description de refrigeracao-comercial tem ${rcDesc.length} chars`);
+
+  // 5. P1: width/height em todas as <img> institucionais (home, 10 serviços, /parceiros/)
+  const inst = ['index.html', 'parceiros/index.html', ...servicos.map(([r]) => `${r}/index.html`)];
+  for (const rel of inst) {
+    const html = readFileSync(join(RAIZ, rel), 'utf8');
+    for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
+      assert.match(tag, /\bwidth="\d+"/, `<img> sem width em ${rel}: ${tag.slice(0, 120)}`);
+      assert.match(tag, /\bheight="\d+"/, `<img> sem height em ${rel}: ${tag.slice(0, 120)}`);
+    }
+  }
 });

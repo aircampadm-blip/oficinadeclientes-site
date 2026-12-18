@@ -463,18 +463,41 @@ function renderCard(art, lazy = true) {
 </a>`;
 }
 
-function tituloSeo(titulo) {
-  const sufixo = ' | Oficina de Clientes';
-  if (titulo.length + sufixo.length <= 68) return titulo + sufixo;
-  const curto = titulo.split(':')[0].trim();
-  if (curto.length >= 24 && curto.length + sufixo.length <= 68) return curto + sufixo;
-  return curto.length >= 24 ? curto + sufixo : titulo + sufixo;
+export function tituloSeo(titulo, titleSeo) {
+  const explicito = String(titleSeo || '').trim();
+  if (explicito) return explicito;
+  const base = String(titulo || '').trim();
+  const sufixoLongo = ' | Oficina de Clientes';
+  const sufixoCurto = ' | Oficina';
+
+  if (base.length + sufixoLongo.length <= 60) return base + sufixoLongo;
+  if (base.length + sufixoCurto.length <= 60) return base + sufixoCurto;
+  if (base.length <= 60) return base;
+
+  const cortePontuacao = base.match(/^([^:?—–]+[:?])(?:\s+|$)/);
+  if (cortePontuacao) {
+    const parte = cortePontuacao[1].replace(/:$/, '').trim();
+    if (parte.length >= 20) {
+      if (parte.length + sufixoLongo.length <= 60) return parte + sufixoLongo;
+      if (parte.length + sufixoCurto.length <= 60) return parte + sufixoCurto;
+      if (parte.length <= 60) return parte;
+    }
+  }
+
+  let cortado = base.slice(0, 61);
+  const ultimoEspaco = cortado.lastIndexOf(' ');
+  cortado = ultimoEspaco >= 20 ? cortado.slice(0, ultimoEspaco) : base.slice(0, 60);
+  cortado = cortado.replace(/[\s,:;—–-]+$/, '').trim();
+  while (/\s+(?:d[aoe]s?|n[ao]s?|em|a|as|o|os|e|ou|para|com|sem|por|que|um|uma)$/i.test(cortado) && cortado.length > 24) {
+    cortado = cortado.replace(/\s+\S+$/, '').replace(/[\s,:;—–-]+$/, '').trim();
+  }
+  return cortado;
 }
 
 function renderPaginaArtigo(art, todos) {
   const { meta, catInfo, imgInfo, ogImgInfo, capa, capaAlt, og, htmlCorpo, sumario, faqs, ctaTitulo, ctaTexto, ctaBotao, disclaimer, introResumo } = art;
   const url = `${BASE_URL}/artigos/${meta.slug}/`;
-  const titleTag = tituloSeo(meta.titulo);
+  const titleTag = tituloSeo(meta.titulo, meta.title_seo);
   const ogImg = `${BASE_URL}${og}`;
   const ogTipo = og.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
   const dataFmt = formatarData(meta.data);
