@@ -453,7 +453,7 @@ function renderCard(art, lazy = true) {
   const busca = `${art.meta.titulo} ${art.meta.meta_description} ${art.meta.palavra_chave || ''} ${art.meta.categoria} ${art.meta.data_defeito || ''}`;
   const load = lazy ? ' loading="lazy"' : '';
   return `<a class="art-card" href="/artigos/${esc(art.meta.slug)}/" data-categoria="${esc(cat.slug)}" data-busca="${esc(busca)}">
-  <div class="art-media art-card-media${img.contain ? ' is-contain' : ''}"><img src="${esc(cat.capa)}" alt="${esc(cat.capaAlt)}" width="${img.w}" height="${img.h}"${load}/></div>
+  <div class="art-media art-card-media${img.contain ? ' is-contain' : ''}"><img src="${esc(art.capa)}" alt="${esc(art.capaAlt)}" width="${img.w}" height="${img.h}"${load}/></div>
   <div class="art-card-body">
     <span class="art-tag">${esc(art.meta.categoria)}</span>
     <h3>${esc(art.meta.titulo)}</h3>
@@ -472,10 +472,11 @@ function tituloSeo(titulo) {
 }
 
 function renderPaginaArtigo(art, todos) {
-  const { meta, catInfo, imgInfo, htmlCorpo, sumario, faqs, ctaTitulo, ctaTexto, ctaBotao, disclaimer, introResumo } = art;
+  const { meta, catInfo, imgInfo, ogImgInfo, capa, capaAlt, og, htmlCorpo, sumario, faqs, ctaTitulo, ctaTexto, ctaBotao, disclaimer, introResumo } = art;
   const url = `${BASE_URL}/artigos/${meta.slug}/`;
   const titleTag = tituloSeo(meta.titulo);
-  const ogImg = `${BASE_URL}${catInfo.og}`;
+  const ogImg = `${BASE_URL}${og}`;
+  const ogTipo = og.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
   const dataFmt = formatarData(meta.data);
   const defeito = meta.data_defeito || 'geral';
 
@@ -584,9 +585,9 @@ ${GTM_HEAD}
 <meta property="og:url" content="${esc(url)}"/>
 <meta property="og:image" content="${esc(ogImg)}"/>
 <meta property="og:image:secure_url" content="${esc(ogImg)}"/>
-<meta property="og:image:type" content="image/jpeg"/>
-<meta property="og:image:width" content="1200"/>
-<meta property="og:image:height" content="630"/>
+<meta property="og:image:type" content="${ogTipo}"/>
+<meta property="og:image:width" content="${ogImgInfo.w}"/>
+<meta property="og:image:height" content="${ogImgInfo.h}"/>
 <meta property="article:published_time" content="${esc(meta.data)}"/>
 <meta property="article:section" content="${esc(meta.categoria)}"/>
 <meta name="twitter:card" content="summary_large_image"/>
@@ -611,7 +612,7 @@ ${headerHtml()}
     <h1>${esc(meta.titulo)}</h1>
     <p class="art-resumo-intro">${esc(introResumo)}</p>
     <p class="art-meta">Por ${esc(meta.autor || 'Equipe Oficina de Clientes')} • <time datetime="${esc(meta.data)}">${esc(dataFmt)}</time> • ${esc(meta.tempo_leitura || '5 min')} de leitura</p>
-    <div class="art-media art-capa${imgInfo.contain ? ' is-contain' : ''}"><img src="${esc(catInfo.capa)}" alt="${esc(catInfo.capaAlt)}" width="${imgInfo.w}" height="${imgInfo.h}" fetchpriority="high"/></div>
+    <div class="art-media art-capa${imgInfo.contain ? ' is-contain' : ''}"><img src="${esc(capa)}" alt="${esc(capaAlt)}" width="${imgInfo.w}" height="${imgInfo.h}" fetchpriority="high"/></div>
   </div>
 </header>
 
@@ -692,7 +693,7 @@ function renderListagem(artigos) {
   ].join('\n');
 
   const destaqueHtml = destaque ? `<article class="art-destaque" id="art-destaque">
-  <div class="art-media art-destaque-media${destaque.imgInfo.contain ? ' is-contain' : ''}"><img src="${esc(destaque.catInfo.capa)}" alt="${esc(destaque.catInfo.capaAlt)}" width="${destaque.imgInfo.w}" height="${destaque.imgInfo.h}" fetchpriority="high"/></div>
+  <div class="art-media art-destaque-media${destaque.imgInfo.contain ? ' is-contain' : ''}"><img src="${esc(destaque.capa)}" alt="${esc(destaque.capaAlt)}" width="${destaque.imgInfo.w}" height="${destaque.imgInfo.h}" fetchpriority="high"/></div>
   <div class="art-destaque-body">
     <div class="art-tags">
       <span class="art-badge-destaque">Destaque</span>
@@ -847,7 +848,15 @@ function atualizarSitemap(sitemapAtual, artigos) {
 
 export function carregarArtigos(origem = ORIGEM_PADRAO, raiz = RAIZ) {
   const arquivos = readdirSync(origem).filter(f => f.endsWith('.md')).sort();
+  const altPath = existsSync(join(origem, 'capa-alt.json'))
+    ? join(origem, 'capa-alt.json')
+    : join(ORIGEM_PADRAO, 'capa-alt.json');
+  const capaAlts = existsSync(altPath) ? JSON.parse(readFileSync(altPath, 'utf8')) : {};
   const imgCache = new Map();
+  const getImg = caminho => {
+    if (!imgCache.has(caminho)) imgCache.set(caminho, infoImagem(caminho, raiz));
+    return imgCache.get(caminho);
+  };
   const lista = arquivos.map(arq => {
     const raw = readFileSync(join(origem, arq), 'utf8');
     const { meta, body } = parseFrontmatter(raw);
@@ -856,8 +865,21 @@ export function carregarArtigos(origem = ORIGEM_PADRAO, raiz = RAIZ) {
     }
     const catInfo = CATEGORIAS[meta.categoria];
     if (!catInfo) throw new Error(`Categoria desconhecida "${meta.categoria}" em ${arq}`);
-    if (!imgCache.has(catInfo.capa)) imgCache.set(catInfo.capa, infoImagem(catInfo.capa, raiz));
-    const imgInfo = imgCache.get(catInfo.capa);
+
+    const webpRel = `/assets/artigos/${meta.slug}.webp`;
+    const jpgRel = `/assets/artigos/${meta.slug}.jpg`;
+    const temWebp = existsSync(join(raiz, 'assets', 'artigos', `${meta.slug}.webp`));
+    const temJpg = existsSync(join(raiz, 'assets', 'artigos', `${meta.slug}.jpg`));
+    const capa = temWebp ? webpRel : (temJpg ? jpgRel : catInfo.capa);
+    const og = temJpg ? jpgRel : (temWebp ? webpRel : catInfo.og);
+    const capaAlt = typeof capaAlts[meta.slug] === 'string' && capaAlts[meta.slug].trim()
+      ? capaAlts[meta.slug].trim()
+      : catInfo.capaAlt;
+    if ((temWebp || temJpg) && capaAlt === catInfo.capaAlt && existsSync(altPath)) {
+      throw new Error(`Texto alternativo único ausente em capa-alt.json para "${meta.slug}".`);
+    }
+    const imgInfo = getImg(capa);
+    const ogImgInfo = getImg(og);
 
     const { bodySemCta, ctaTitulo, ctaTexto, ctaBotao, disclaimer } = extrairCtaFinal(body);
     const { corpo, faqs } = extrairFaq(bodySemCta);
@@ -867,7 +889,11 @@ export function carregarArtigos(origem = ORIGEM_PADRAO, raiz = RAIZ) {
       arquivo: arq,
       meta,
       catInfo,
+      capa,
+      capaAlt,
+      og,
       imgInfo,
+      ogImgInfo,
       htmlCorpo,
       sumario,
       faqs,

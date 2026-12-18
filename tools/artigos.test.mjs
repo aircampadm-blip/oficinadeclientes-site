@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { carregarArtigos, gerarTudo } from './gerar-artigos.mjs';
+import { medidas } from './dimensoes-imagens.mjs';
 import { EQUIPAMENTOS, WHATSAPP, WHATSAPP_ANTIGO, WHATSAPP_VISIVEL } from './formulario/dados.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -177,4 +178,64 @@ test('links internos de artigos/index.html existem no repositório', () => {
     const nav = arq.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
     assert.doesNotMatch(nav, /Sou técnico|\/#?parceiros/i, `Sou técnico ainda presente no nav de ${rel}`);
   }
+});
+
+test('54 artigos possuem capas próprias 16:9 (1280x720) únicas, alts únicos e og:image único sem .is-contain', () => {
+  const artigos = carregarArtigos();
+  assert.equal(artigos.length, 54);
+
+  const altsJson = JSON.parse(readFileSync(join(RAIZ, 'tools/artigos/capa-alt.json'), 'utf8'));
+  const jpgs = readdirSync(join(RAIZ, 'assets/artigos')).filter(f => f.endsWith('.jpg')).sort();
+  assert.equal(jpgs.length, 54, 'esperados exatamente 54 arquivos JPG em assets/artigos/');
+  assert.equal(Object.keys(altsJson).length, 54, 'esperadas exatamente 54 chaves em tools/artigos/capa-alt.json');
+
+  const capasVistas = new Set();
+  const altsVistos = new Set();
+  const ogsVistos = new Set();
+  const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const listagem = readFileSync(join(RAIZ, 'artigos/index.html'), 'utf8');
+  assert.doesNotMatch(listagem, /\bis-contain\b/, 'listagem /artigos/ não deve conter .is-contain com capas 16:9');
+
+  for (const a of artigos) {
+    const slug = a.meta.slug;
+    const expectedJpg = `/assets/artigos/${slug}.jpg`;
+    const expectedOg = `https://oficinadeclientes.com.br${expectedJpg}`;
+    const expectedAlt = altsJson[slug]?.trim();
+    assert.ok(expectedAlt, `alt ausente para ${slug} em capa-alt.json`);
+    assert.equal(a.capa, expectedJpg, `capa incorreta em ${slug}`);
+    assert.equal(a.og, expectedJpg, `og incorreto em ${slug}`);
+    assert.equal(a.capaAlt, expectedAlt, `capaAlt divergente em ${slug}`);
+
+    assert.ok(!capasVistas.has(a.capa), `capa duplicada: ${a.capa}`);
+    assert.ok(!altsVistos.has(a.capaAlt), `alt duplicado: ${a.capaAlt}`);
+    assert.ok(!ogsVistos.has(a.og), `og duplicado: ${a.og}`);
+    capasVistas.add(a.capa);
+    altsVistos.add(a.capaAlt);
+    ogsVistos.add(a.og);
+
+    const dims = medidas(readFileSync(join(RAIZ, 'assets/artigos', `${slug}.jpg`)));
+    assert.deepEqual(dims, { w: 1280, h: 720 }, `dimensões inválidas em ${slug}.jpg`);
+
+    const html = readFileSync(join(RAIZ, 'artigos', slug, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, /\bis-contain\b/, `${slug} não deve conter .is-contain`);
+    const altEsc = escHtml(expectedAlt);
+    assert.ok(
+      html.includes(`<div class="art-media art-capa"><img src="${expectedJpg}" alt="${altEsc}" width="1280" height="720" fetchpriority="high"/></div>`),
+      `hero de capa inválido em ${slug}`,
+    );
+    assert.ok(html.includes(`<meta property="og:image" content="${expectedOg}"/>`), `og:image inválido em ${slug}`);
+    assert.ok(html.includes(`<meta property="og:image:secure_url" content="${expectedOg}"/>`), `og:image:secure_url inválido em ${slug}`);
+    assert.ok(html.includes(`<meta property="og:image:width" content="1280"/>`), `og:image:width inválido em ${slug}`);
+    assert.ok(html.includes(`<meta property="og:image:height" content="720"/>`), `og:image:height inválido em ${slug}`);
+    assert.ok(html.includes(`<meta name="twitter:image" content="${expectedOg}"/>`), `twitter:image inválido em ${slug}`);
+    assert.ok(
+      listagem.includes(`<div class="art-media art-card-media"><img src="${expectedJpg}" alt="${altEsc}" width="1280" height="720"`),
+      `card na listagem inválido para ${slug}`,
+    );
+  }
+
+  assert.equal(capasVistas.size, 54);
+  assert.equal(altsVistos.size, 54);
+  assert.equal(ogsVistos.size, 54);
 });
