@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { carregarArtigos, gerarTudo } from './gerar-artigos.mjs';
+import { carregarArtigos, gerarTudo, tituloSeo } from './gerar-artigos.mjs';
+import { medidas } from './dimensoes-imagens.mjs';
 import { EQUIPAMENTOS, WHATSAPP, WHATSAPP_ANTIGO, WHATSAPP_VISIVEL } from './formulario/dados.mjs';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -176,5 +177,165 @@ test('links internos de artigos/index.html existem no repositório', () => {
     const arq = readFileSync(join(RAIZ, rel), 'utf8');
     const nav = arq.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
     assert.doesNotMatch(nav, /Sou técnico|\/#?parceiros/i, `Sou técnico ainda presente no nav de ${rel}`);
+  }
+});
+
+test('54 artigos possuem capas próprias 16:9 (1280x720) únicas, alts únicos e og:image único sem .is-contain', () => {
+  const artigos = carregarArtigos();
+  assert.equal(artigos.length, 54);
+
+  const altsJson = JSON.parse(readFileSync(join(RAIZ, 'tools/artigos/capa-alt.json'), 'utf8'));
+  const jpgs = readdirSync(join(RAIZ, 'assets/artigos')).filter(f => f.endsWith('.jpg')).sort();
+  assert.equal(jpgs.length, 54, 'esperados exatamente 54 arquivos JPG em assets/artigos/');
+  assert.equal(Object.keys(altsJson).length, 54, 'esperadas exatamente 54 chaves em tools/artigos/capa-alt.json');
+
+  const capasVistas = new Set();
+  const altsVistos = new Set();
+  const ogsVistos = new Set();
+  const escHtml = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const listagem = readFileSync(join(RAIZ, 'artigos/index.html'), 'utf8');
+  assert.doesNotMatch(listagem, /\bis-contain\b/, 'listagem /artigos/ não deve conter .is-contain com capas 16:9');
+
+  for (const a of artigos) {
+    const slug = a.meta.slug;
+    const expectedJpg = `/assets/artigos/${slug}.jpg`;
+    const expectedOg = `https://oficinadeclientes.com.br${expectedJpg}`;
+    const expectedAlt = altsJson[slug]?.trim();
+    assert.ok(expectedAlt, `alt ausente para ${slug} em capa-alt.json`);
+    assert.equal(a.capa, expectedJpg, `capa incorreta em ${slug}`);
+    assert.equal(a.og, expectedJpg, `og incorreto em ${slug}`);
+    assert.equal(a.capaAlt, expectedAlt, `capaAlt divergente em ${slug}`);
+
+    assert.ok(!capasVistas.has(a.capa), `capa duplicada: ${a.capa}`);
+    assert.ok(!altsVistos.has(a.capaAlt), `alt duplicado: ${a.capaAlt}`);
+    assert.ok(!ogsVistos.has(a.og), `og duplicado: ${a.og}`);
+    capasVistas.add(a.capa);
+    altsVistos.add(a.capaAlt);
+    ogsVistos.add(a.og);
+
+    const dims = medidas(readFileSync(join(RAIZ, 'assets/artigos', `${slug}.jpg`)));
+    assert.deepEqual(dims, { w: 1280, h: 720 }, `dimensões inválidas em ${slug}.jpg`);
+
+    const html = readFileSync(join(RAIZ, 'artigos', slug, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, /\bis-contain\b/, `${slug} não deve conter .is-contain`);
+    const altEsc = escHtml(expectedAlt);
+    assert.ok(
+      html.includes(`<div class="art-media art-capa"><img src="${expectedJpg}" alt="${altEsc}" width="1280" height="720" fetchpriority="high"/></div>`),
+      `hero de capa inválido em ${slug}`,
+    );
+    assert.ok(html.includes(`<meta property="og:image" content="${expectedOg}"/>`), `og:image inválido em ${slug}`);
+    assert.ok(html.includes(`<meta property="og:image:secure_url" content="${expectedOg}"/>`), `og:image:secure_url inválido em ${slug}`);
+    assert.ok(html.includes(`<meta property="og:image:width" content="1280"/>`), `og:image:width inválido em ${slug}`);
+    assert.ok(html.includes(`<meta property="og:image:height" content="720"/>`), `og:image:height inválido em ${slug}`);
+    assert.ok(html.includes(`<meta name="twitter:image" content="${expectedOg}"/>`), `twitter:image inválido em ${slug}`);
+    assert.ok(
+      listagem.includes(`<div class="art-media art-card-media"><img src="${expectedJpg}" alt="${altEsc}" width="1280" height="720"`),
+      `card na listagem inválido para ${slug}`,
+    );
+  }
+
+  assert.equal(capasVistas.size, 54);
+  assert.equal(altsVistos.size, 54);
+  assert.equal(ogsVistos.size, 54);
+});
+
+test('sem "Conheça nosso aplicativo" nem links para /aplicativo/ nos HTMLs (preservando /aplicativo/ e rodapé Para técnicos)', () => {
+  assert.ok(existeRotaLocal('/aplicativo/'), 'página /aplicativo/ deve continuar acessível por link direto');
+  const htmls = [
+    'index.html', '404.html', 'entrar/index.html', 'parceiros/index.html', 'parceiros/manual/index.html',
+    'adegas/index.html', 'ar-condicionado/index.html', 'bebedouros/index.html', 'camara-fria/index.html',
+    'climatizadores/index.html', 'geladeiras/index.html', 'lava-e-seca/index.html',
+    'maquinas-de-lavar/index.html', 'micro-ondas/index.html', 'refrigeracao-comercial/index.html',
+    'campinas/adegas/index.html', 'campinas/ar-condicionado/index.html', 'campinas/bebedouros/index.html',
+    'campinas/camara-fria/index.html', 'campinas/climatizadores/index.html', 'campinas/geladeiras/index.html',
+    'campinas/lava-e-seca/index.html', 'campinas/maquinas-de-lavar/index.html', 'campinas/micro-ondas/index.html',
+    'campinas/refrigeracao-comercial/index.html',
+    'artigos/index.html',
+    ...readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true })
+      .filter(d => d.isDirectory())
+      .map(d => `artigos/${d.name}/index.html`),
+  ];
+  assert.equal(htmls.length, 80);
+  for (const rel of htmls) {
+    const html = readFileSync(join(RAIZ, rel), 'utf8');
+    assert.doesNotMatch(html, /conhe[cç]a\s+nosso\s+aplicativo/i, `"Conheça nosso aplicativo" ainda presente em ${rel}`);
+    assert.doesNotMatch(html, /href="\/aplicativo\/"/i, `link para /aplicativo/ ainda presente em ${rel}`);
+    assert.ok(
+      html.includes('<b>Para técnicos</b><a href="/parceiros/">Seja parceiro</a><a href="/entrar/">Entrar</a></div>'),
+      `coluna Para técnicos alterada indevidamente em ${rel}`,
+    );
+  }
+  const gerador = readFileSync(join(RAIZ, 'tools/gerar-artigos.mjs'), 'utf8');
+  assert.doesNotMatch(gerador, /conhe[cç]a\s+nosso\s+aplicativo/i, 'gerador ainda contém "Conheça nosso aplicativo"');
+  assert.doesNotMatch(gerador, /href="\/aplicativo\/"/i, 'gerador ainda contém link para /aplicativo/');
+});
+
+test('SEO P0+P1: titles <= 60 únicos nos 54 artigos, licencas noindex, areaServed BR, desc refrigeração, width/height e guias contextuais', () => {
+  // 1. P0: titles dos 54 artigos <= 60, únicos, H1 completo e suporte a title_seo
+  assert.equal(tituloSeo('Título curto'), 'Título curto | Oficina de Clientes');
+  assert.equal(tituloSeo('Qualquer título', 'Custom SEO | Oficina'), 'Custom SEO | Oficina');
+  const artigos = carregarArtigos();
+  const titlesVistos = new Set();
+  const decodeHtml = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+  for (const a of artigos) {
+    const html = readFileSync(join(RAIZ, 'artigos', a.meta.slug, 'index.html'), 'utf8');
+    const titleRaw = html.match(/<title>([^<]+)<\/title>/)?.[1];
+    assert.ok(titleRaw, `sem <title> em ${a.meta.slug}`);
+    const title = decodeHtml(titleRaw);
+    assert.ok(title.length <= 60, `<title> > 60 chars (${title.length}) em ${a.meta.slug}: ${title}`);
+    assert.ok(!titlesVistos.has(title), `<title> duplicado em ${a.meta.slug}: ${title}`);
+    titlesVistos.add(title);
+    if (a.meta.title_seo) {
+      assert.equal(title, a.meta.title_seo.trim(), `title_seo não aplicado em ${a.meta.slug}`);
+    }
+    const h1Raw = html.match(/<h1>([^<]+)<\/h1>/)?.[1];
+    assert.equal(decodeHtml(h1Raw || ''), a.meta.titulo, `H1 alterado indevidamente em ${a.meta.slug}`);
+  }
+  assert.equal(titlesVistos.size, 54);
+
+  // 2. P1: licencas.html noindex,nofollow
+  const licencas = readFileSync(join(RAIZ, 'aplicativo/assets/licencas.html'), 'utf8');
+  assert.match(licencas, /<meta name="robots" content="noindex,nofollow">/i);
+
+  // 3. P1: areaServed BR nos 10 schemas Service + bloco #guias
+  const servicos = [
+    ['geladeiras', 3], ['ar-condicionado', 3], ['maquinas-de-lavar', 3],
+    ['lava-e-seca', 3], ['micro-ondas', 3], ['adegas', 1],
+    ['bebedouros', 1], ['camara-fria', 1], ['climatizadores', 1],
+    ['refrigeracao-comercial', 1],
+  ];
+  for (const [rota, qtdEsperada] of servicos) {
+    const html = readFileSync(join(RAIZ, rota, 'index.html'), 'utf8');
+    const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+    assert.ok(ldMatch, `sem JSON-LD em ${rota}`);
+    const ld = JSON.parse(ldMatch[1]);
+    const svc = (ld['@graph'] || [ld]).find(n => n['@type'] === 'Service');
+    assert.deepEqual(svc?.areaServed, { '@type': 'Country', name: 'BR' }, `areaServed inválido em ${rota}`);
+
+    const guiasSec = html.match(/<section class="guides-section" id="guias"[\s\S]*?<\/section>/);
+    assert.ok(guiasSec, `sem seção #guias em ${rota}`);
+    assert.match(guiasSec[0], /<h2 id="guias-titulo">Guias e artigos<\/h2>/);
+    const links = [...guiasSec[0].matchAll(/<a class="guide-card" href="(\/artigos\/[^"]+)"/g)].map(m => m[1]);
+    assert.equal(links.length, qtdEsperada, `esperados ${qtdEsperada} guias em ${rota}, encontrados ${links.length}`);
+    for (const href of links) {
+      assert.ok(existeRotaLocal(href), `link quebrado ${href} em #guias de ${rota}`);
+    }
+  }
+
+  // 4. P1: meta description refrigeracao-comercial <= 155
+  const rc = readFileSync(join(RAIZ, 'refrigeracao-comercial/index.html'), 'utf8');
+  const rcDescTag = rc.match(/<meta[^>]*name=["']description["'][^>]*>/i)?.[0] || '';
+  const rcDesc = rcDescTag.match(/content=["']([^"']*)["']/i)?.[1] || '';
+  assert.ok(rcDesc.length > 0 && rcDesc.length <= 155, `meta description de refrigeracao-comercial tem ${rcDesc.length} chars`);
+
+  // 5. P1: width/height em todas as <img> institucionais (home, 10 serviços, /parceiros/)
+  const inst = ['index.html', 'parceiros/index.html', ...servicos.map(([r]) => `${r}/index.html`)];
+  for (const rel of inst) {
+    const html = readFileSync(join(RAIZ, rel), 'utf8');
+    for (const tag of html.match(/<img\b[^>]*>/gi) || []) {
+      assert.match(tag, /\bwidth="\d+"/, `<img> sem width em ${rel}: ${tag.slice(0, 120)}`);
+      assert.match(tag, /\bheight="\d+"/, `<img> sem height em ${rel}: ${tag.slice(0, 120)}`);
+    }
   }
 });

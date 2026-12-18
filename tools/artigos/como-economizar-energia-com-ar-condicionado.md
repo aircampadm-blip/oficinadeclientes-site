@@ -1,6 +1,7 @@
 ---
 slug: "como-economizar-energia-com-ar-condicionado"
 titulo: "Como economizar energia com ar-condicionado sem abrir mão do conforto"
+title_seo: "Como economizar energia com ar-condicionado | Oficina"
 categoria: "Ar-condicionado"
 autor: "Equipe Oficina de Clientes"
 data: "2026-12-17"

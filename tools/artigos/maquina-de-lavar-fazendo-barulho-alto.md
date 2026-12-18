@@ -1,6 +1,7 @@
 ---
 slug: "maquina-de-lavar-fazendo-barulho-alto"
 titulo: "Máquina de lavar fazendo barulho alto ou batendo na centrifugação"
+title_seo: "Máquina de lavar fazendo barulho alto ou batendo | Oficina"
 categoria: "Máquinas de lavar"
 autor: "Equipe Oficina de Clientes"
 data: "2026-12-17"

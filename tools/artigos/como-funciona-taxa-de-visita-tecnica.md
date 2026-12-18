@@ -1,6 +1,7 @@
 ---
 slug: "como-funciona-taxa-de-visita-tecnica"
 titulo: "Como funciona a taxa de visita técnica e o orçamento em domicílio?"
+title_seo: "Como funciona a taxa de visita técnica? | Oficina"
 categoria: "Guias gerais"
 autor: "Equipe Oficina de Clientes"
 data: "2026-12-17"
