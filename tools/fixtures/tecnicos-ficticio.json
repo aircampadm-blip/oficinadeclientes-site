@@ -3,7 +3,7 @@
   "cidade": { "slug": "campinas", "nome": "Campinas" },
   "tecnicos": [
     {
-      "codigo": "4821", "slug": "marcos-4821", "primeiroNome": "Marcos", "fotoUrl": null,
+      "codigo": "4821", "slug": "marcos-4821", "primeiroNome": "Marcos", "nomeExibicao": "Marcos, da Gelo Fictício", "fotoUrl": null,
       "nota": 4.9, "avaliacoes": 23, "servicosFeitos": 62,
       "servicos": ["geladeiras", "maquinas-de-lavar", "ar-condicionado"],
       "regioes": ["Campinas", "Valinhos"],
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "codigo": "3310", "slug": "joao-paulo-3310", "primeiroNome": "João Paulo", "fotoUrl": null,
+      "codigo": "3310", "slug": "joao-paulo-3310", "primeiroNome": "João", "nomeExibicao": "João Paulo", "fotoUrl": null,
       "nota": 4.8, "avaliacoes": 41, "servicosFeitos": 80,
       "servicos": ["ar-condicionado", "camara-fria"],
       "regioes": ["Campinas"],
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "codigo": "7702", "slug": "renata-7702", "primeiroNome": "Renata", "fotoUrl": null,
+      "codigo": "7702", "slug": "renata-7702", "primeiroNome": "Renata", "nomeExibicao": "Renata", "fotoUrl": null,
       "nota": 5, "avaliacoes": 2, "servicosFeitos": 4,
       "servicos": ["maquinas-de-lavar", "lava-e-seca"],
       "regioes": ["Valinhos"],

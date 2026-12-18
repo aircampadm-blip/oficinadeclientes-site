@@ -77,7 +77,8 @@ test('cada um dos 54 artigos tem estrutura, JSON-LD, data-defeito, relacionados 
     assert.match(html, /<script defer src="\/assets\/formulario\.js"><\/script>/);
     assert.equal(html.split('<!-- formulario:inicio -->').length, 2, `esperado 1 formulario em ${a.meta.slug}`);
     assert.equal(html.split('id="formulario"').length, 2, `esperado 1 #formulario em ${a.meta.slug}`);
-    assert.match(html, new RegExp(`data-whatsapp="${WHATSAPP}"`));
+    assert.match(html, /id="formulario"[^>]*data-api=/);
+    assert.match(html, /data-numero-ordem/);
     if (ehHome) {
       assert.doesNotMatch(html, /id="formulario"[^>]*data-equipamento=/, `Guias gerais não deve fixar data-equipamento em ${a.meta.slug}`);
       assert.match(html, /class="ocf-carrossel ocf-equipamentos"/, `esperado seletor de equipamentos (home) em ${a.meta.slug}`);

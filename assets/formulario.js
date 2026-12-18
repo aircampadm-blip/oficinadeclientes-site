@@ -83,13 +83,13 @@
     if (!s.defeitos.length && relato.length < 3) e.defeitos = s.home ? 'Conte o que está acontecendo.' : 'Marque o que está acontecendo ou conte com suas palavras.';
     var mm = String(s.marcaModelo || '').trim();
     // Item 3 do lote 13/12: com foto (a etiqueta pode estar nela), marca e modelo ficam opcionais; a API confere o mesmo.
-    if ((mm.length || !(s.fotos && s.fotos.length)) && (mm.length < 2 || mm.length > 80)) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
+    if ((mm.length || !s.campinas && !(s.fotos && s.fotos.length)) && (mm.length < 2 || mm.length > 80)) e.marcaModelo = 'Informe a marca e o modelo (ou o que estiver na etiqueta).';
     if (!s.cobertura) e.cep = U.cepValido(s.cep) ? 'Aguarde a consulta do CEP.' : 'Informe o CEP do local do equipamento.';
     else {
       var rua = String(s.rua || '').trim(), numero = String(s.numero || '').trim();
       if (rua.length < 2) e.rua = 'Informe a rua.';
       if (!numero) e.numero = 'Informe o número.';
-      if (!s.quando) e.quando = 'Escolha quando você precisa.';
+      if (!s.campinas && !s.prazoOpcional && !s.quando) e.quando = 'Escolha quando você precisa.';
     }
     if (!U.nomeValido(s.nome)) e.nome = 'Informe seu primeiro nome.';
     var w = U.whatsapp(s.whatsappBruto);
@@ -100,12 +100,18 @@
   // Botão "Abrir o WhatsApp e enviar" (Coordenador, 13/12 15:08): o wa.me no Android abria a página da web do WhatsApp,
   // que mandava baixar o app. Do link wa.me da API saem os links que abrem o aplicativo direto.
   // Android: intent sem package (abre o WhatsApp ou pergunta entre ele e o Business; sem nenhum, cai no wa.me).
-  // iPhone: whatsapp:// (se não abrir, a página volta para o wa.me). Computador: fica o wa.me (e o QR).
+  // iPhone: whatsapp:// (se não abrir, a página volta para o wa.me). Computador: fica o wa.me.
   U.sistema = function (ua) {
     ua = String(ua || '');
     if (/Android/i.test(ua)) return 'android';
     if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && /Mobile/i.test(ua))) return 'ios';
     return 'outro';
+  };
+  U.confirmacaoOrdem = function (numero, link) {
+    var destino = /^https:\/\/wa\.me\/5519995176568(?=\?|$)/.exec(String(link || ''));
+    if (!/^\d+$/.test(String(numero)) || !destino) return null;
+    var texto = 'Confirmo minha ordem de serviço nº ' + numero;
+    return { texto: texto, link: destino[0] + '?text=' + encodeURIComponent(texto) };
   };
   U.linksWhatsApp = function (link) {
     var m = /^https:\/\/wa\.me\/(\d{10,15})(?:\?text=([^#]*))?/.exec(String(link || ''));
@@ -123,7 +129,23 @@
   var raiz = document.getElementById('formulario');
   if (!raiz || !raiz.classList.contains('ocf')) return;
   var API = raiz.getAttribute('data-api'), HOME = !raiz.hasAttribute('data-equipamento');
+  var campinas = raiz.getAttribute('data-campinas');
+  var defeitos = campinas && document.getElementById('defeitos');
   var form = raiz.querySelector('.ocf-form');
+  var larguraCampinasV2 = raiz.hasAttribute('data-campinas-computador-v2') && window.matchMedia('(min-width:900px)');
+  function noComputadorCampinasV2() { return larguraCampinasV2 && larguraCampinasV2.matches; }
+  if (larguraCampinasV2) {
+    var dicas = Array.from(form.querySelectorAll('[data-placeholder-computador]'), function (campo) {
+      return { campo: campo, celular: campo.placeholder };
+    });
+    function atualizarDicas() {
+      dicas.forEach(function (dica) {
+        dica.campo.placeholder = noComputadorCampinasV2() ? dica.campo.dataset.placeholderComputador : dica.celular;
+      });
+    }
+    larguraCampinasV2.addEventListener('change', atualizarDicas);
+    atualizarDicas();
+  }
   var $ = function (sel) { return raiz.querySelector(sel); };
   var todos = function (sel) { return Array.prototype.slice.call(raiz.querySelectorAll(sel)); };
   var CHAVE_PENDENTE = 'ocf_pendente';
@@ -154,15 +176,25 @@
   }
 
   /* ---------- botões de escolha (chips) ---------- */
+  function botoesDeDefeito() {
+    var chips = todos('.ocf-chip[data-campo="defeitos"]');
+    if (!defeitos) return chips;
+    var cartoes = Array.from(defeitos.querySelectorAll('.issue-card[data-campo="defeitos"]'));
+    return larguraCampinasV2 ? chips.concat(cartoes) : cartoes;
+  }
   function marcarChip(campo, valor, ligar) {
-    todos('.ocf-chip[data-campo="' + campo + '"]').forEach(function (b) {
+    var botoes = campo === 'defeitos' ? botoesDeDefeito() : todos('.ocf-chip[data-campo="' + campo + '"]');
+    botoes.forEach(function (b) {
       var este = b.getAttribute('data-valor') === valor;
       if (campo === 'defeitos') { if (este) b.setAttribute('aria-pressed', String(ligar)); }
       else b.setAttribute('aria-pressed', String(este && ligar));
     });
   }
   function lerChips() {
-    estado.defeitos = todos('.ocf-chip[data-campo="defeitos"][aria-pressed="true"]').map(function (b) { return b.getAttribute('data-valor'); });
+    // As duas larguras editam a mesma seleção. Um defeito presente nas duas entra uma só vez.
+    estado.defeitos = Array.from(new Set(botoesDeDefeito()
+      .filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })
+      .map(function (b) { return b.getAttribute('data-valor'); })));
     var um = function (c) { var b = $('.ocf-chip[data-campo="' + c + '"][aria-pressed="true"]'); return b ? b.getAttribute('data-valor') : ''; };
     estado.quando = um('quando');
     if (HOME) estado.equipamento = um('equipamento');
@@ -194,10 +226,31 @@
     if (campo === 'defeitos') erro('defeitos', '');
   });
 
+  if (defeitos) {
+    defeitos.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.issue-card[data-campo="defeitos"]');
+      if (!b) return;
+      iniciar();
+      marcarChip('defeitos', b.getAttribute('data-valor'), b.getAttribute('aria-pressed') !== 'true');
+      lerChips();
+      erro('defeitos', '');
+    });
+    defeitos.addEventListener('keydown', function (ev) {
+      var cartao = ev.target.closest('a.issue-card[role="button"]');
+      if (!cartao || ev.key !== ' ') return;
+      ev.preventDefault();
+      if (!ev.repeat) cartao.click();
+    });
+    document.querySelector('a[href="#cep"]').addEventListener('click', function (ev) {
+      ev.preventDefault();
+      form.elements.cep.focus({ preventScroll: true });
+      form.elements.cep.scrollIntoView({ block: 'center' });
+    });
+  }
   /* ---------- cartões de defeito da página → formulário ---------- */
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest && ev.target.closest('a[href="#formulario"][data-defeito]');
-    if (!a || HOME) return;
+    if (!a || HOME || (defeitos && defeitos.contains(a))) return;
     iniciar();
     var d = a.getAttribute('data-marcar');
     if (d) { marcarChip('defeitos', d, true); lerChips(); }
@@ -246,7 +299,7 @@
         evento('formulario_fora_area');
         return;
       }
-      $('[data-lugar]').textContent = [l.rua, l.bairro, l.cidade + '/' + l.uf].filter(Boolean).join(', ');
+      $('[data-lugar]').textContent = campinas ? [l.bairro, l.cidade].filter(Boolean).join(', ') : [l.rua, l.bairro, l.cidade + '/' + l.uf].filter(Boolean).join(', ');
       mostrar($('[data-rua-manual]'), !l.rua || l.rua.trim().length < 2);
       // Trocar de endereço descarta o número e o complemento anteriores. Uma nova
       // consulta do mesmo CEP preserva as correções que o cliente já digitou.
@@ -270,21 +323,6 @@
     if (U.digitos(v).length === 8) consultarCep(); else reiniciarLocal();
   });
   $('[data-trocar-cep]').addEventListener('click', function () { form.elements.cep.value = ''; reiniciarLocal(); form.elements.cep.focus(); });
-
-  /* ---------- Tela C: "me avise" ---------- */
-  $('[data-avisar]').addEventListener('change', function () { mostrar($('[data-aviso]'), this.checked); if (this.checked) form.elements.whatsappAviso.focus(); });
-  $('[data-enviar-aviso]').addEventListener('click', function () {
-    var w = U.whatsapp(form.elements.whatsappAviso.value), botao = this;
-    erro('whatsappAviso', w.ok ? '' : w.mensagem);
-    if (!w.ok) return;
-    botao.disabled = true;
-    pedir('POST', '/publico/formulario/aviso-cobertura', { equipamento: estado.equipamento, cep: U.digitos(form.elements.cep.value), whatsapp: w.valor }).then(function (r) {
-      botao.disabled = false;
-      if (r.status === 204) { mostrar($('[data-aviso]'), false); mostrar($('[data-aviso-ok]'), true); evento('formulario_aviso'); return; }
-      var e = U.erroDaApi(r.status, r.corpo);
-      erro('whatsappAviso', e.mensagem || 'Não foi possível registrar agora. Tente de novo.');
-    }).catch(function () { botao.disabled = false; falha(); });
-  });
 
   /* ---------- fotos: até 2, reduzidas no próprio celular ---------- */
   var MAX_FOTOS = 2, MAX_LADO = 1600, MAX_BYTES = 5 * 1024 * 1024;
@@ -363,11 +401,11 @@
     ev.preventDefault();
     if (estado.enviando) return;
     iniciar(); lerChips(); limparErros();
-    var s = { home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
+    var s = { campinas: !!campinas && !noComputadorCampinasV2(), home: HOME, equipamento: estado.equipamento, defeitos: estado.defeitos, relato: form.elements.relato.value, marcaModelo: form.elements.marcaModelo.value,
       cep: form.elements.cep.value, cobertura: !!(estado.local && estado.local.cobertura === 'existe' && estado.taxa), nome: form.elements.nome.value,
       rua: form.elements.rua.value, numero: form.elements.numero.value, complemento: form.elements.complemento.value, quando: estado.quando,
       whatsappBruto: form.elements.whatsapp.value, aceite: form.elements.aceite.checked, fotos: estado.fotos,
-      segundoEquipamento: form.elements.segundoEquipamento ? form.elements.segundoEquipamento.value : '' };
+      prazoOpcional: !!larguraCampinasV2, segundoEquipamento: form.elements.segundoEquipamento ? form.elements.segundoEquipamento.value : '' };
     var problemas = U.conferir(s), campos = Object.keys(problemas);
     // Item 24 do lote 13/12: a consulta do CEP falhou (sem rede) e nada está em curso: tenta de novo no toque, em vez de ficar em "Aguarde".
     if (!s.cobertura && U.cepValido(s.cep) && !cepConsultando) consultarCep();
@@ -380,7 +418,7 @@
       estado.enviando = false; botao.disabled = false; botao.textContent = 'Solicitar atendimento';
       if (r.status === 201 && r.corpo && r.corpo.codigo) {
         evento('formulario_enviado');
-        var pendente = { codigo: r.corpo.codigo, numero: r.corpo.numero, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s), fone: foneVisivel(s.whatsapp) };
+        var pendente = { codigo: r.corpo.codigo, numero: r.corpo.numero, token: r.corpo.token, expiraEm: r.corpo.expiraEm, link: r.corpo.whatsapp, nome: s.nome.trim(), resumo: resumo(s) };
         try { sessionStorage.setItem(CHAVE_PENDENTE, JSON.stringify(pendente)); } catch (x) { /* sem sessionStorage: segue sem guardar */ }
         telaA(pendente);
         return;
@@ -396,20 +434,13 @@
   function resumo(s) {
     var nomeEq = '';
     var chip = raiz.querySelector('.ocf-chip[data-campo="equipamento"][aria-pressed="true"]');
-    if (chip) nomeEq = chip.textContent; else { var leg = raiz.querySelector('.ocf-form legend'); nomeEq = leg ? leg.textContent.replace(/^Sobre (a sua|o seu) /, '') : ''; nomeEq = nomeEq.charAt(0).toUpperCase() + nomeEq.slice(1); }
+    if (campinas) nomeEq = campinas; else if (chip) nomeEq = chip.textContent; else { var leg = raiz.querySelector('.ocf-form legend'); nomeEq = leg ? leg.textContent.replace(/^Sobre (a sua|o seu) /, '') : ''; nomeEq = nomeEq.charAt(0).toUpperCase() + nomeEq.slice(1); }
     var o = s.defeitos.length ? s.defeitos.join(', ') : String(s.relato || '').trim().slice(0, 80);
     return { titulo: (nomeEq + ' ' + String(s.marcaModelo || '').trim()).trim(), oque: o, lugar: estado.local ? estado.local.bairro + ', ' + estado.local.cidade + '/' + estado.local.uf : '' };
   }
 
   /* ---------- Tela A (confirmar pelo WhatsApp) e Tela B (pedido recebido) ---------- */
   var vigia = null;
-  // "(19) 98934-9777" a partir de 5519989349777 (ou do que vier); sem número reconhecível, a linha some.
-  function foneVisivel(v) {
-    var d = String(v || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
-    if (d.length === 11) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
-    if (d.length === 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
-    return '';
-  }
   // Tela A aprovada (Pablo, 13/12 14:18): ocupa a tela inteira; o resto da página (seções, chamadas, botão flutuante) some.
   // Some por estilo e não por hidden: o botão flutuante tem display próprio, que venceria o hidden.
   var ocultos = [];
@@ -424,36 +455,71 @@
     }
     todos('.ocf-intro').forEach(function (intro) { ocultos.push({ el: intro, antes: intro.style.display }); intro.style.display = 'none'; });
   }
-  // No computador, o QR code vem em destaque (item 8); no celular, só se pedir.
-  var computador = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 900px)').matches);
+  function qrComputador(link) {
+    var lugar = $('[data-qr]');
+    mostrar(lugar, false);
+    if (U.sistema(navigator.userAgent) !== 'outro') return;
+    function desenhar() {
+      if ($('[data-confirmar]').href !== link) return;
+      var q = window.qrcode(0, 'M');
+      q.addData(link);
+      q.make();
+      lugar.innerHTML = q.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: 'Confirme a ordem de serviço pelo WhatsApp' });
+      mostrar(lugar, true);
+    }
+    if (window.qrcode) return desenhar();
+    var script = document.createElement('script');
+    script.src = '/assets/qrcode.js';
+    script.onload = desenhar;
+    document.head.appendChild(script);
+  }
   function telaA(p) {
+    var confirmacao = U.confirmacaoOrdem(p.numero, p.link);
+    if (!confirmacao) {
+      try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* sem sessionStorage */ }
+      falha();
+      return;
+    }
     mostrar(form, false); mostrar($('[data-tela-b]'), false);
     var a = $('[data-tela-a]');
-    // Item 7 do lote 13/12 (sim do Pablo, 23:06): o cliente vê o número do atendimento. Pedido guardado antes da mudança: as letras.
-    $('[data-mensagem]').textContent = p.numero ? 'Confirmo meu pedido nº ' + p.numero : 'Confirmo meu pedido #' + p.codigo;
-    $('[data-confirmar]').href = p.link;
-    // Página antiga no cache do navegador (sem os elementos novos): segue sem eles, sem quebrar.
-    var fone = p.fone || '', campoFone = $('[data-fone]'), copiar = $('[data-copiar]');
-    if (campoFone) { campoFone.textContent = fone; mostrar(campoFone, !!fone); mostrar($('[data-fone-rotulo]'), !!fone); }
-    if (copiar) copiar.textContent = 'Copiar a mensagem';
-    mostrar($('[data-qr]'), false); mostrar($('[data-vencido]'), false); mostrar($('[data-ver-qr]'), !computador);
+    $('[data-mensagem]').textContent = confirmacao.texto;
+    $('[data-confirmar]').href = confirmacao.link;
+    var rotulo = $('[data-copiar-rotulo]');
+    if (rotulo) rotulo.textContent = 'Copiar';
+    var status = $('[data-copia-status]');
+    if (status) status.textContent = '';
+    mostrar($('[data-vencido]'), false);
+    qrComputador(confirmacao.link);
     foco(true);
     mostrar(a, true);
     window.scrollTo(0, 0);
     a.focus({ preventScroll: true });
-    if (computador) verQr();
     acompanhar(p);
   }
-  if ($('[data-copiar]')) $('[data-copiar]').addEventListener('click', function () {
-    var b = this, texto = $('[data-mensagem]').textContent;
-    var pronto = function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar a mensagem'; }, 2500); };
-    var antigo = function () {
-      var t = document.createElement('textarea'); t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
-      document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) { /* nada */ } document.body.removeChild(t); pronto();
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(pronto, antigo); else antigo();
+  $('[data-copiar]').addEventListener('click', function () {
+    var mensagem = $('[data-mensagem]'), rotulo = $('[data-copiar-rotulo]') || this;
+    var status = $('[data-copia-status]'), texto = mensagem.textContent;
+    function pronto() {
+      rotulo.textContent = 'Copiado';
+      if (status) status.textContent = 'Mensagem copiada.';
+    }
+    function copiarAlternativo() {
+      var campo = document.createElement('textarea');
+      campo.value = texto;
+      campo.setAttribute('readonly', '');
+      campo.style.position = 'fixed';
+      campo.style.opacity = '0';
+      document.body.appendChild(campo);
+      campo.select();
+      var copiou = false;
+      try { copiou = document.execCommand('copy'); } catch (e) { /* A seleção manual continua disponível. */ }
+      campo.remove();
+      if (copiou) pronto();
+      else if (status) status.textContent = 'Selecione e copie a mensagem acima.';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(pronto, copiarAlternativo);
+    else copiarAlternativo();
   });
-  $('[data-ver-qr]').addEventListener('click', function () { verQr(); });
   // WhatsApp: formata enquanto digita (só quando o cursor está no fim, para não pular no meio da correção).
   if (form.elements.whatsapp) form.elements.whatsapp.addEventListener('input', function (ev) {
     var c = this, fim = c.selectionStart === c.value.length;
@@ -479,20 +545,6 @@
       if (!saiu && !document.hidden) window.location.href = links.web;
     }, 1500);
   });
-  function verQr() {
-    var lugar = $('[data-qr]'), link = $('[data-confirmar]').href;
-    var desenhar = function () {
-      try { var q = window.qrcode(0, 'M'); q.addData(link); q.make(); lugar.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true, alt: 'QR code para confirmar o pedido pelo WhatsApp' }); mostrar(lugar, true); }
-      catch (x) { lugar.textContent = 'Abra o WhatsApp no celular e envie a mensagem acima para ' + raiz.getAttribute('data-whatsapp') + '.'; mostrar(lugar, true); }
-    };
-    if (window.qrcode) return desenhar();
-    var s = document.createElement('script');
-    // O endereço do formulario.js vem com ?v=<versão> desde 13/12 (tools/versionar-assets.mjs): procura por "contém" e tira a versão.
-    var eu = document.querySelector('script[src*="assets/formulario.js"]');
-    s.src = eu ? eu.src.replace(/formulario\.js(\?[^#]*)?$/, 'qrcode.js') : '/assets/qrcode.js';
-    s.onload = desenhar; s.onerror = desenhar;
-    document.head.appendChild(s);
-  }
   function acompanhar(p) {
     if (vigia) clearInterval(vigia);
     var fim = Date.parse(p.expiraEm) + 60000;
@@ -501,7 +553,7 @@
       if (document.hidden) return;
       pedir('GET', '/publico/formulario/pedido/' + encodeURIComponent(p.codigo) + '?t=' + encodeURIComponent(p.token)).then(function (r) {
         if (r.status !== 200 || !r.corpo) return;
-        if (r.corpo.estado === 'confirmado') { pararVigia(); telaB(p, r.corpo.pedido || p.numero || p.codigo); }
+        if (r.corpo.estado === 'confirmado') { pararVigia(); telaB(p); }
         else if (r.corpo.estado === 'vencido') { pararVigia(); mostrar($('[data-vencido]'), true); try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ } }
       }).catch(function () { /* tenta de novo no próximo ciclo */ });
     };
@@ -510,17 +562,17 @@
     olhar();
   }
   function pararVigia() { if (vigia) clearInterval(vigia); vigia = null; }
-  function telaB(p, numero) {
+  function telaB(p) {
     try { sessionStorage.removeItem(CHAVE_PENDENTE); } catch (x) { /* nada */ }
     evento('formulario_confirmado');
     mostrar($('[data-tela-a]'), false); foco(false);
     $('[data-nome]').textContent = p.nome;
-    todos('[data-codigo]').forEach(function (s) { s.textContent = numero; });
+    $('[data-numero-ordem]').textContent = p.numero;
     var r = $('[data-resumo]'); r.textContent = '';
     var b = document.createElement('b'); b.textContent = p.resumo.titulo; r.appendChild(b);
     if (p.resumo.oque) r.appendChild(document.createTextNode(' · ' + p.resumo.oque));
     if (p.resumo.lugar) { r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode(p.resumo.lugar)); }
-    r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Pedido nº ' + numero));
+    r.appendChild(document.createElement('br')); r.appendChild(document.createTextNode('Ordem de serviço nº ' + p.numero));
     var t = $('[data-tela-b]'); mostrar(t, true); if (t.scrollIntoView) t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true });
   }
   $('[data-recomecar]').addEventListener('click', function () {

@@ -23,7 +23,7 @@ export const SERVICOS = {
 const CAMPOS = {
   raiz: ['geradoEm', 'cidade', 'tecnicos'],
   cidade: ['slug', 'nome'],
-  tecnico: ['codigo', 'slug', 'primeiroNome', 'fotoUrl', 'nota', 'avaliacoes', 'servicosFeitos', 'servicos', 'regioes', 'selos', 'fotosTrabalho', 'opinioes'],
+  tecnico: ['codigo', 'slug', 'primeiroNome', 'nomeExibicao', 'fotoUrl', 'nota', 'avaliacoes', 'servicosFeitos', 'servicos', 'regioes', 'selos', 'fotosTrabalho', 'opinioes'],
   selos: ['verificado', 'empresaVerificada'],
   opiniao: ['nome', 'estrelas', 'texto', 'mes', 'servico']
 };
@@ -44,7 +44,7 @@ export function validar(d, avisos = []) {
   soCampos(d, CAMPOS.raiz, 'raiz');
   soCampos(d.cidade, CAMPOS.cidade, 'cidade');
   if (!/^[a-z0-9-]{2,60}$/.test(d.cidade.slug)) falha('cidade.slug');
-  // shortcut: nome vindo do slug perde acento ("sao-paulo" → "Sao Paulo"); só Campinas por enquanto.
+  // Atalho: nome vindo do slug perde acento ("sao-paulo" → "Sao Paulo"); só Campinas por enquanto.
   d.cidade.nome = d.cidade.nome == null ? d.cidade.slug.split('-').map(p => p[0].toUpperCase() + p.slice(1)).join(' ') : texto(d.cidade.nome, 'cidade.nome', 80);
   if (!Array.isArray(d.tecnicos)) falha('tecnicos não é lista');
   for (const [i, t] of d.tecnicos.entries()) {
@@ -59,8 +59,16 @@ export function validar(d, avisos = []) {
     try {
       if (!/^\d{4}$/.test(t.codigo)) falha(o + '.codigo');
       if (!/^[a-z0-9-]+$/.test(t.slug) || vistos.has(t.slug)) falha(o + '.slug');
-      // Só o primeiro nome (aceita composto, como "João Paulo"); o portal já barra sobrenome.
-      if (!NOME.test(texto(t.primeiroNome, o + '.primeiroNome', 30))) falha(o + '.primeiroNome não é só o primeiro nome');
+      // P9: a API confirma a pessoa e já inclui a empresa no nome público.
+      // O primeiro nome de compatibilidade nunca substitui o nome de exibição.
+      const primeiro = texto(t.primeiroNome, o + '.primeiroNome', 100);
+      const publico = texto(t.nomeExibicao, o + '.nomeExibicao', 225);
+      if (!/^\p{L}[\p{L}.'-]*(?: [\p{L}.'-]+)?$/u.test(primeiro)
+          || !(publico === primeiro || publico.startsWith(primeiro + ' ') || publico.startsWith(primeiro + ', da '))) {
+        falha(o + '.primeiroNome não é só o primeiro nome ou diverge do nome público');
+      }
+      if (/[<>\p{C}]/u.test(publico) || publico.endsWith(', da')) falha(o + '.nomeExibicao inválido');
+      t.nomeExibicao = publico;
       if (t.fotoUrl != null) foto(t.fotoUrl, o + '.fotoUrl');
       for (const k of ['avaliacoes', 'servicosFeitos']) if (!Number.isInteger(t[k]) || t[k] < 0) falha(o + '.' + k);
       if (t.nota === null ? t.avaliacoes > 0 : typeof t.nota !== 'number' || t.nota < 1 || t.nota > 5) falha(o + '.nota');
@@ -126,7 +134,7 @@ function moldura() {
   };
 }
 
-const CSS = `.tec{background:#f4f5f7;color:#14223a;padding:28px 0 56px}.tec .oc-wrap{max-width:760px}.tec h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px;color:#14223a}.tec .sub{color:#5a6b82;margin:0 0 16px}
+const CSS = `.tec{overflow-wrap:anywhere;background:#f4f5f7;color:#14223a;padding:28px 0 56px}.tec .oc-wrap{max-width:760px}.tec h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px;color:#14223a}.tec .sub{color:#5a6b82;margin:0 0 16px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.chips button{height:34px;padding:0 13px;border-radius:17px;border:1px solid #d5dbe3;background:#fff;font-family:inherit;font-weight:600;font-size:13px;color:#14223a;cursor:pointer}.chips button[aria-pressed=true]{background:#14365e;color:#fff;border-color:#14365e}
 .card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e2e6ec;border-radius:14px;padding:14px;margin-bottom:10px;color:#14223a;text-decoration:none}.card.top{border:2px solid #ffc61a}.card .linha{display:flex;gap:10px;align-items:center}
 .av{width:48px;height:48px;border-radius:50%;background:#dce8f7;color:#14365e;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
@@ -166,7 +174,7 @@ ${m.rodape}</body>
 `;
 }
 
-const iniciais = t => t.fotoUrl ? `<img src="${esc(t.fotoUrl)}" alt="" loading="lazy">` : esc(t.primeiroNome[0].toUpperCase());
+const iniciais = t => t.fotoUrl ? `<img src="${esc(t.fotoUrl)}" alt="" loading="lazy">` : esc(t.nomeExibicao[0].toUpperCase());
 const nomesServ = t => t.servicos.map(s => SERVICOS[s]).join(' · ');
 
 export function paginaLista(m, d) {
@@ -175,7 +183,7 @@ export function paginaLista(m, d) {
   const usados = Object.keys(SERVICOS).filter(s => d.tecnicos.some(t => t.servicos.includes(s)));
   const ordem = [...d.tecnicos].sort((a, b) => (b.slug === top) - (a.slug === top) || b.nota - a.nota || b.avaliacoes - a.avaliacoes);
   const cards = ordem.map(t => `<a class="card${t.slug === top ? ' top' : ''}" href="/tecnicos/${cid.slug}/${t.slug}/" data-servicos="${t.servicos.join(' ')}">
-<div class="linha"><div class="av">${iniciais(t)}</div><div><div class="nome">${esc(t.primeiroNome)}</div><div class="nota">${resumo(t)} <span>· ${esc(t.regioes[0])}</span></div></div>${t.slug === top ? '<span class="selo">MAIS BEM AVALIADO</span>' : ''}</div>
+<div class="linha"><div class="av">${iniciais(t)}</div><div><div class="nome">${esc(t.nomeExibicao)}</div><div class="nota">${resumo(t)} <span>· ${esc(t.regioes[0])}</span></div></div>${t.slug === top ? '<span class="selo">MAIS BEM AVALIADO</span>' : ''}</div>
 <span class="servs">${nomesServ(t)}</span>
 ${t.opinioes.find(o => o.texto) ? `<span class="frase">"${esc(t.opinioes.find(o => o.texto).texto)}"</span>` : ''}
 <span class="ver">Ver perfil e pedir atendimento ›</span>
@@ -195,7 +203,7 @@ ${d.tecnicos.length ? chips + '\n' + cards : '<div class="vazio">Em breve, os t�
 }
 
 export function linkPedido(t) {
-  const msg = `Olá! Vi o perfil do técnico ${t.primeiroNome} (código ${t.codigo}) no site e quero ser atendido por ele.`;
+  const msg = `Olá! Vi o perfil do técnico ${t.nomeExibicao} (código ${t.codigo}) no site e quero ser atendido por ele.`;
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -203,18 +211,18 @@ export function paginaPerfil(m, d, t) {
   const cid = d.cidade;
   const ops = t.opinioes.map(o => `<div class="op"><b>${esc(o.nome ?? 'Cliente')}</b><span class="e" aria-label="${o.estrelas} de 5">${estrelas(o.estrelas)}</span>${o.texto ? `<p>${esc(o.texto)}</p>` : ''}<small>${mes(o.mes)}${o.servico ? ' · ' + SERVICOS[o.servico].toLowerCase() : ''}</small></div>`).join('\n');
   const corpo = `<section class="perfil-topo"><div class="oc-wrap"><div class="av">${iniciais(t)}</div><div>
-<h1>${esc(t.primeiroNome)}</h1><p>Técnico parceiro da Oficina · ${t.regioes.map(esc).join(' e ')}</p><p class="n">${resumo(t)}</p></div></div></section>
+<h1>${esc(t.nomeExibicao)}</h1><p>Técnico parceiro da Oficina · ${t.regioes.map(esc).join(' e ')}</p><p class="n">${resumo(t)}</p></div></div></section>
 <div class="oc-wrap" style="padding-top:14px">
 <div class="selos">${t.selos.verificado ? '<span class="ok">✓ Verificado pela Oficina</span>' : ''}${t.selos.empresaVerificada ? '<span>Empresa verificada</span>' : ''}${t.servicosFeitos ? `<span>${t.servicosFeitos} serviços feitos</span>` : ''}</div>
 <section class="bloco"><h2>Atende</h2><span class="servs">${nomesServ(t)}</span>${t.fotosTrabalho?.length ? `<div class="fotos">${t.fotosTrabalho.slice(0, 6).map(f => `<img src="${esc(f)}" alt="Foto de serviço" loading="lazy">`).join('')}</div>` : ''}</section>
 <section class="bloco" id="avaliacoes"><h2>Avaliações</h2>${ops || '<p class="mut">Ainda sem avaliações publicadas.</p>'}</section>
-<a class="pedir" data-defeito="pedido-direto" href="${linkPedido(t)}" rel="noopener noreferrer" target="_blank">Quero ser atendido pelo ${esc(t.primeiroNome)}</a>
-<p class="aviso">A Oficina recebe o seu pedido pelo WhatsApp e passa para o ${esc(t.primeiroNome)}. Fotos e avaliações conferidas pela Oficina.</p>
+<a class="pedir" data-defeito="pedido-direto" href="${linkPedido(t)}" rel="noopener noreferrer" target="_blank">Quero ser atendido pelo ${esc(t.nomeExibicao)}</a>
+<p class="aviso">A Oficina recebe o seu pedido pelo WhatsApp e passa para o ${esc(t.nomeExibicao)}. Fotos e avaliações conferidas pela Oficina.</p>
 <p><a class="voltar" href="/tecnicos/${cid.slug}/">‹ Ver todos os técnicos de ${esc(cid.nome)}</a></p>
 </div>`;
   return pagina(m, {
-    titulo: `${t.primeiroNome}, técnico em ${cid.nome} | Oficina de Clientes`,
-    descricao: `${t.primeiroNome}: técnico parceiro verificado em ${t.regioes.join(', ')}. ${nomesServ(t)}.${t.nota == null ? '' : ` Nota ${nota(t.nota)}.`}`,
+    titulo: `${t.nomeExibicao}, técnico em ${cid.nome} | Oficina de Clientes`,
+    descricao: `${t.nomeExibicao}: técnico parceiro verificado em ${t.regioes.join(', ')}. ${nomesServ(t)}.${t.nota == null ? '' : ` Nota ${nota(t.nota)}.`}`,
     url: `${SITE}/tecnicos/${cid.slug}/${t.slug}/`, indexar: indexavel(t), corpo, classe: "tec perfil"
   });
 }

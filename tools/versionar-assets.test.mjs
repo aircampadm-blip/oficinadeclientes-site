@@ -42,13 +42,3 @@ test('as páginas de verdade: todo CSS/JS local do formulário sai com versão',
  assert.match(saida,/formulario\.css\?v=12345678/);assert.match(saida,/formulario\.js\?v=12345678/);
  assert.doesNotMatch(saida,/(src|href)="[^"]*formulario\.(css|js)"/);
 });
-
-test('o formulario.js acha o qrcode.js mesmo com ?v= no próprio endereço',()=>{
- const js=readFileSync(join(import.meta.dirname,'..','assets','formulario.js'),'utf8');
- assert.doesNotMatch(js,/src\$=/,'"termina com" quebra com ?v=');
- assert.match(js,/script\[src\*="assets\/formulario\.js"\]/);
- const troca=/eu\.src\.replace\((\/.+\/), 'qrcode\.js'\)/.exec(js);assert.ok(troca);
- const re=eval(troca[1]);
- assert.equal('https://oficinadeclientes.com.br/assets/formulario.js?v=1a2b3c4d'.replace(re,'qrcode.js'),'https://oficinadeclientes.com.br/assets/qrcode.js');
- assert.equal('https://oficinadeclientes.com.br/assets/formulario.js'.replace(re,'qrcode.js'),'https://oficinadeclientes.com.br/assets/qrcode.js');
-});
