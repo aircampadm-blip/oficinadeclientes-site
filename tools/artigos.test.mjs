@@ -339,3 +339,89 @@ test('SEO P0+P1: titles <= 60 únicos nos 54 artigos, licencas noindex, areaServ
     }
   }
 });
+
+test('SEO/E-E-A-T: /sobre/, micro-bio nos 54 artigos, sameAs + WebSite + title <= 60 e alts na home/parceiros', () => {
+  // 1. /sobre/index.html
+  const sobre = readFileSync(join(RAIZ, 'sobre/index.html'), 'utf8');
+  const sobreTitle = sobre.match(/<title>([^<]+)<\/title>/)?.[1] || '';
+  assert.equal(sobreTitle, 'Sobre a Oficina de Clientes | Como funciona');
+  assert.equal(sobreTitle.length, 43);
+  assert.match(sobre, /<meta name="robots" content="index,follow"\/>/);
+  assert.match(sobre, /<link rel="canonical" href="https:\/\/oficinadeclientes\.com\.br\/sobre\/"\/>/);
+  assert.match(sobre, /5519995176568/);
+  assert.match(sobre, /\(19\) 99517-6568/);
+  assert.match(sobre, /atendimento@oficinadeclientes\.com\.br/);
+  assert.doesNotMatch(sobre, /aircamp|cnpj|R\$/i);
+  assert.doesNotMatch(sobre, /conhe[cç]a\s+nosso\s+aplicativo/i);
+  const sobreNav = sobre.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
+  assert.doesNotMatch(sobreNav, /Sou técnico|\/#?parceiros/i);
+  const sobreLd = JSON.parse(sobre.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] || '{}');
+  const sobreGraph = sobreLd['@graph'] || [];
+  const about = sobreGraph.find(n => n['@type'] === 'AboutPage');
+  assert.ok(about, 'AboutPage ausente em /sobre/');
+  assert.equal(about.about?.['@id'], 'https://oficinadeclientes.com.br/#organizacao');
+  assert.ok(sobreGraph.some(n => n['@type'] === 'BreadcrumbList'), 'BreadcrumbList ausente em /sobre/');
+  for (const m of sobre.matchAll(/\b(?:href|src)="(\/[^"]*)"/g)) {
+    assert.ok(existeRotaLocal(m[1]), `link quebrado "${m[1]}" em sobre/index.html`);
+  }
+  for (const tag of sobre.match(/<img\b[^>]*>/gi) || []) {
+    assert.match(tag, /\bwidth="\d+"/);
+    assert.match(tag, /\bheight="\d+"/);
+  }
+
+  // 2. sitemap.xml com 68 URLs incluindo /sobre/
+  const sm = readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8');
+  const locs = sm.match(/<loc>/g) || [];
+  assert.equal(locs.length, 68, `esperadas 68 URLs no sitemap.xml, encontradas ${locs.length}`);
+  assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/sobre\/<\/loc>/);
+  assert.doesNotMatch(sm, /\/campinas\//);
+
+  // 3. Link Sobre no rodapé (Para clientes) nas 15 institucionais + 55 artigos + sobre
+  const artigosPastas = readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+  const comRodapeSobre = [
+    'index.html', '404.html', 'entrar/index.html', 'parceiros/index.html', 'parceiros/manual/index.html',
+    'adegas/index.html', 'ar-condicionado/index.html', 'bebedouros/index.html', 'camara-fria/index.html',
+    'climatizadores/index.html', 'geladeiras/index.html', 'lava-e-seca/index.html',
+    'maquinas-de-lavar/index.html', 'micro-ondas/index.html', 'refrigeracao-comercial/index.html',
+    'artigos/index.html', 'sobre/index.html',
+    ...artigosPastas.map(s => `artigos/${s}/index.html`),
+  ];
+  for (const rel of comRodapeSobre) {
+    const html = readFileSync(join(RAIZ, rel), 'utf8');
+    const foot = html.match(/<b>Para clientes<\/b>[\s\S]*?<\/div>/)?.[0] || '';
+    assert.match(foot, /<a href="\/sobre\/"[^>]*>Sobre<\/a>/, `sem link Sobre no rodapé de ${rel}`);
+  }
+
+  // 4. Micro-bio editorial nos 54 artigos
+  for (const slug of artigosPastas) {
+    const html = readFileSync(join(RAIZ, 'artigos', slug, 'index.html'), 'utf8');
+    const bio = html.match(/<aside class="art-autor-bio"[\s\S]*?<\/aside>/)?.[0] || '';
+    assert.ok(bio, `sem micro-bio .art-autor-bio em ${slug}`);
+    assert.match(bio, /Sobre a Equipe Oficina de Clientes/);
+    assert.match(bio, /<a href="\/sobre\/">Conheça a Oficina de Clientes<\/a>/);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] || '{}');
+    const artNode = (ld['@graph'] || []).find(n => n['@type'] === 'Article');
+    assert.equal(artNode?.author?.url, 'https://oficinadeclientes.com.br/sobre/');
+  }
+
+  // 5. Home: sameAs, WebSite, title <= 60 e alts enriquecidos
+  const home = readFileSync(join(RAIZ, 'index.html'), 'utf8');
+  const homeTitle = home.match(/<title>([^<]+)<\/title>/)?.[1] || '';
+  assert.ok(homeTitle.length <= 60, `title da home > 60 chars (${homeTitle.length}): ${homeTitle}`);
+  const homeLd = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] || '{}');
+  const homeGraph = homeLd['@graph'] || [];
+  const org = homeGraph.find(n => n['@type'] === 'Organization');
+  assert.deepEqual(org?.sameAs, [
+    'https://www.instagram.com/oficinadeclientes/',
+    'https://www.facebook.com/profile.php?id=61597624505921',
+  ]);
+  const ws = homeGraph.find(n => n['@type'] === 'WebSite');
+  assert.ok(ws, 'WebSite ausente em /index.html');
+  assert.equal(ws.url, 'https://oficinadeclientes.com.br/');
+  assert.equal(ws.publisher?.['@id'], 'https://oficinadeclientes.com.br/#organizacao');
+  assert.doesNotMatch(home, /alt="(?:Geladeira|Geladeiras|Lava e seca|Micro-ondas|Bebedouros|Ar-condicionado|Câmaras frias|Máquinas de lavar|Adegas climatizadas|Refrigeração comercial|Climatizadores de ar)"/);
+
+  // 6. Parceiros: alts enriquecidos
+  const parc = readFileSync(join(RAIZ, 'parceiros/index.html'), 'utf8');
+  assert.doesNotMatch(parc, /alt="(?:Geladeira|Técnico parceiro)"/);
+});

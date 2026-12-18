@@ -427,7 +427,7 @@ function headerHtml() {
 }
 
 function footerHtml() {
-  return `<footer class="oc-footer"><div class="oc-wrap oc-footer-main oc-footer-v4"><div class="oc-footer-desc"><a class="oc-brand" href="/"><img alt="Oficina de Clientes" src="/assets/logo.webp" width="192" height="192"/><b>Oficina de Clientes</b></a><p>Conectamos clientes a profissionais parceiros para conserto e manutenção de equipamentos.</p></div><div class="oc-footer-links"><b>Para clientes</b><a href="/#servicos">Todos os serviços</a><a href="/#como">Como funciona</a><a href="/#duvidas">Dúvidas frequentes</a><a href="/artigos/">Artigos</a></div><div class="oc-footer-links"><b>Para técnicos</b><a href="/parceiros/">Seja parceiro</a><a href="/entrar/">Entrar</a></div><div class="oc-footer-links"><b>Fale conosco</b><a href="tel:+${WHATSAPP}">Telefone: ${WHATSAPP_VISIVEL}</a><a href="mailto:atendimento@oficinadeclientes.com.br">atendimento@oficinadeclientes.com.br</a></div></div><div class="oc-wrap oc-footer-bottom">© 2026 Oficina de Clientes. Todos os direitos reservados.<span class="oc-legal"><a href="https://portal.oficinadeclientes.com.br/politica-de-privacidade">Política de Privacidade</a><a href="https://portal.oficinadeclientes.com.br/termos-de-uso">Termos de Uso</a></span></div></footer>`;
+  return `<footer class="oc-footer"><div class="oc-wrap oc-footer-main oc-footer-v4"><div class="oc-footer-desc"><a class="oc-brand" href="/"><img alt="Oficina de Clientes" src="/assets/logo.webp" width="192" height="192"/><b>Oficina de Clientes</b></a><p>Conectamos clientes a profissionais parceiros para conserto e manutenção de equipamentos.</p></div><div class="oc-footer-links"><b>Para clientes</b><a href="/#servicos">Todos os serviços</a><a href="/#como">Como funciona</a><a href="/#duvidas">Dúvidas frequentes</a><a href="/artigos/">Artigos</a><a href="/sobre/">Sobre</a></div><div class="oc-footer-links"><b>Para técnicos</b><a href="/parceiros/">Seja parceiro</a><a href="/entrar/">Entrar</a></div><div class="oc-footer-links"><b>Fale conosco</b><a href="tel:+${WHATSAPP}">Telefone: ${WHATSAPP_VISIVEL}</a><a href="mailto:atendimento@oficinadeclientes.com.br">atendimento@oficinadeclientes.com.br</a></div></div><div class="oc-wrap oc-footer-bottom">© 2026 Oficina de Clientes. Todos os direitos reservados.<span class="oc-legal"><a href="https://portal.oficinadeclientes.com.br/politica-de-privacidade">Política de Privacidade</a><a href="https://portal.oficinadeclientes.com.br/termos-de-uso">Termos de Uso</a></span></div></footer>`;
 }
 
 function waFlutuanteHtml(mensagem, defeito) {
@@ -553,7 +553,7 @@ function renderPaginaArtigo(art, todos) {
       author: {
         '@type': 'Organization',
         name: meta.autor || 'Equipe Oficina de Clientes',
-        url: `${BASE_URL}/`,
+        url: `${BASE_URL}/sobre/`,
       },
       publisher: {
         '@type': 'Organization',
@@ -655,6 +655,13 @@ ${headerHtml()}
         ${htmlCorpo}
         ${faqHtml}
         <p class="art-disclaimer">${esc(disclaimer)}</p>
+        <aside class="art-autor-bio" aria-label="Sobre a Equipe Oficina de Clientes">
+          <img class="art-autor-logo" src="/assets/logo.webp" alt="" width="192" height="192" loading="lazy"/>
+          <div class="art-autor-texto">
+            <p class="art-autor-titulo">Sobre a Equipe Oficina de Clientes</p>
+            <p>A Equipe Oficina de Clientes produz guias práticos sobre sinais de defeito, cuidados de segurança e manutenção de eletrodomésticos e refrigeração, em linguagem simples e foco no dia a dia. Todo conteúdo é informativo e passa por revisão editorial com base em rotinas reais de atendimento, sem substituir a avaliação presencial de um técnico parceiro independente. Quer saber mais sobre como conectamos clientes e profissionais? <a href="/sobre/">Conheça a Oficina de Clientes</a>.</p>
+          </div>
+        </aside>
       </div>
     </div>
   </div>
