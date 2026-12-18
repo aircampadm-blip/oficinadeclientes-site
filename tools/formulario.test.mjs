@@ -89,7 +89,7 @@ test('a home tem os 10 equipamentos da ordem, sem botões de defeito', () => {
 });
 
 test('as páginas de equipamento trazem os defeitos aprovados em ordem', () => {
-  for (const p of paginas().filter((x) => x.tipo !== 'home')) {
+  for (const p of paginas().filter((x) => x.tipo === 'nacional')) {
     const html = ler(p.arquivo), e = EQUIPAMENTOS[p.equipamento];
     const opcoes = [...html.matchAll(/data-campo="defeitos" data-valor="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(opcoes, e.defeitos, p.arquivo);
@@ -110,23 +110,22 @@ test('cartão de defeito marca o defeito mais próximo; sem correspondência, na
   for (const m of html.matchAll(/data-marcar="([^"]+)"/g)) assert.ok(EQUIPAMENTOS.geladeira.defeitos.includes(m[1].replace(/&amp;/g, '&')));
 });
 
-test('textos aprovados da Tela A, da Tela B e da Tela C', () => {
-  const html = ler('campinas/geladeiras/index.html');
-  // Tela A nova (Pablo, 13/12 14:18; desenho Celular-Depois).
-  assert.match(html, /Último passo · falta 1 de 2/);
-  assert.match(html, /<h3>Envie a mensagem no WhatsApp para confirmar seu pedido<\/h3>/);
-  assert.match(html, /Sem essa mensagem, <b>o pedido não vai para os técnicos\.<\/b>/);
-  assert.match(html, /Use o WhatsApp do número que você informou:/);
-  assert.match(html, /class="ocf-botao ocf-botao-wa" data-confirmar[^>]*>.*Abrir o WhatsApp e enviar<\/a>/);
-  assert.match(html, /Abriu o WhatsApp errado\? Copie a mensagem e envie para <b>\(19\) 99517-6568<\/b>\./);
-  assert.match(html, />Copiar a mensagem<\/button>/);
-  assert.match(html, />Está no computador\? Ler o QR code<\/button>/);
-  assert.doesNotMatch(html, /Falta só confirmar pelo WhatsApp/);
-  assert.match(html, /Pronto, <span data-nome><\/span>\. Seu pedido nº <span data-codigo><\/span> foi confirmado\./);
-  assert.match(html, /Quando um técnico parceiro aceitar, ele fala com você pelo WhatsApp para combinar a visita\. Você também recebe um aviso nosso\./);
-  assert.match(html, /Ainda não temos técnicos parceiros em <span data-cidade><\/span>/);
-  assert.match(html, /Peça seu atendimento em menos de 2 minutos/);
-  assert.match(html, /class="ocf-flutuante"/);
+test('ORD-003: as três telas seguem a prancheta nas 21 páginas', () => {
+  for (const pagina of paginas()) {
+    const html = ler(pagina.arquivo);
+    assert.match(html, /data-qr hidden/);
+    assert.match(html, /<h3>Falta só 1 toque<\/h3>/);
+    assert.match(html, /Clique abaixo para confirmar sua ordem de serviço/);
+    assert.match(html, /data-confirmar[^>]*><span class="ocf-icone-wa"><svg.*<path d="M17\.47.*Clique aqui para confirmar<\/a>/);
+    assert.match(html, /O WhatsApp abre com a mensagem pronta\. É só enviar\./);
+    assert.match(html, /Se o WhatsApp não abrir, copie a mensagem e envie para <b>\(19\) 99517-6568<\/b>\./);
+    assert.match(html, /data-copiar-rotulo>Copiar<\/span>/);
+    assert.match(html, /Pronto, <span data-nome><\/span>! Sua ordem de serviço nº <span data-numero-ordem><\/span> foi recebida\./);
+    assert.match(html, /Em breve um técnico entrará em contato com você pelo WhatsApp para combinar a visita\. Você também vai receber uma confirmação nossa\./);
+    assert.match(html, /Ainda não temos técnicos parceiros em <span data-cidade><\/span>[\s\S]*?Se o equipamento estiver em outro endereço, troque o CEP abaixo\.[\s\S]*?data-trocar-cep>Trocar o CEP/);
+    assert.doesNotMatch(html, /data-avisar|data-enviar-aviso|data-fone|data-ver-qr|class="ocf-progresso"/);
+  }
+  assert.doesNotMatch(ler('assets/formulario.js'), /aviso-cobertura|verQr/);
 });
 
 test('WhatsApp: mesma regra da API (celular com DDD; fixo recusado)', () => {
@@ -203,7 +202,7 @@ test('montarPedido (card completo): rua e número juntos, complemento só com a 
 test('formulário gerado (Prop-Formulario): dica da etiqueta, rua, número, complemento, nota, imóvel e prazo', () => {
   const html = readFileSync(new URL('../geladeiras/index.html', import.meta.url), 'utf8');
   // Texto único aprovado (13/12 11:45), em todas as páginas.
-  for (const p of ['geladeiras', 'maquinas-de-lavar', 'campinas/geladeiras']) {
+  for (const p of ['geladeiras', 'maquinas-de-lavar']) {
     const pg = readFileSync(new URL('../' + p + '/index.html', import.meta.url), 'utf8');
     assert.ok(pg.includes('<b>Dica:</b> se encontrar, fotografe também a <b>etiqueta</b> com a marca e o modelo. O técnico já chega sabendo qual é o equipamento.'), p);
   }
@@ -216,21 +215,15 @@ test('formulário gerado (Prop-Formulario): dica da etiqueta, rua, número, comp
   assert.ok(html.indexOf('data-taxa') < html.indexOf('data-enviar>'));
 });
 
-test('Tela A: tela inteira, número formatado, copiar e QR em destaque no computador', () => {
+test('Tela A: tela inteira, botão verde e alternativa de cópia', () => {
   const js = ler('assets/formulario.js'), css = ler('assets/formulario.css');
-  // O resto da página some (seções, chamadas e o botão flutuante, que tem display próprio) e volta na Tela B ou ao recomeçar.
   assert.match(js, /function foco\(sim\)/);
   assert.match(js, /irmao\.style\.display = 'none'/);
   assert.match(js, /foco\(true\);[\s\S]*window\.scrollTo\(0, 0\)/);
   assert.equal((js.match(/foco\(false\)/g) || []).length, 2);
-  assert.match(js, /b\.textContent = 'Copiado'/);
-  assert.match(js, /if \(computador\) verQr\(\)/);
-  assert.match(css, /\.ocf-botao\.ocf-botao-wa\{[^}]*background:#22c55e[^}]*min-height:64px/);
-  // Número como o cliente informou, formatado.
-  const f = new Function(js.slice(js.indexOf('function foneVisivel'), js.indexOf('// Tela A aprovada')) + 'return foneVisivel;')();
-  assert.equal(f('+5519989349777'), '(19) 98934-9777');
-  assert.equal(f('1932345678'), '(19) 3234-5678');
-  assert.equal(f(''), '');
+  assert.match(js, /rotulo\.textContent = 'Copiado'/);
+  assert.match(js, /navigator\.clipboard\.writeText\(texto\)\.then\(pronto, copiarAlternativo\)/);
+  assert.match(css, /\.ocf-botao\.ocf-botao-wa\{[^}]*background:#22c55e[^}]*min-height:68px/);
 });
 
 // Coordenador, 13/12 15:08: o botão abre o aplicativo do WhatsApp com um toque.
@@ -276,7 +269,7 @@ test('auditoria: máscara do WhatsApp, erro da marca junto do campo, número com
 
 // Textos aprovados pelo Pablo (Coordenador, 13/12 15:41), em todas as páginas com o formulário de equipamento.
 test('textos A e B: "Ou conte com suas palavras" sem "opcional"; "Tirar foto agora" abre a câmera, a galeria continua', () => {
-  for (const pg of ['geladeiras/index.html', 'campinas/geladeiras/index.html', 'maquinas-de-lavar/index.html']) {
+  for (const pg of ['geladeiras/index.html', 'maquinas-de-lavar/index.html']) {
     const h = ler(pg);
     assert.match(h, /<span>Ou conte com suas palavras<\/span><textarea name="relato"/, pg);
     assert.match(h, /<span>Outro equipamento para ver na mesma visita \(opcional\)<\/span><input type="text" name="segundoEquipamento" maxlength="200"[^>]*>/, pg);
@@ -307,19 +300,21 @@ test('lote 13/12: Tela B sem moldura de foco (item 11), aviso some com o CEP ace
   assert.match(js, /pedir\('GET', caminho\)\.catch\(function \(\) \{\s*return new Promise\(function \(ok\) \{ setTimeout\(ok, 1000\); \}\)/);
 });
 
-test('lote 13/12, sim do Pablo (23:06): limite do dia com texto próprio (item 15) e número do pedido na Tela A (item 7)', () => {
+test('limite do dia com texto próprio', () => {
   assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'dia' }).mensagem, 'Este WhatsApp já fez muitos pedidos hoje. Tente de novo amanhã ou fale com a gente pelo WhatsApp.');
   assert.equal(U.erroDaApi(429, { erro: 'limite_telefone', motivo: 'abertos' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
   assert.equal(U.erroDaApi(429, { erro: 'limite_telefone' }).mensagem, 'Este WhatsApp já tem pedidos abertos. Confirme os pedidos que você já fez ou fale com a gente pelo WhatsApp.');
-  const js = ler('assets/formulario.js');
-  assert.ok(js.includes("p.numero ? 'Confirmo meu pedido nº ' + p.numero : 'Confirmo meu pedido #' + p.codigo"));
-  assert.ok(js.includes('telaB(p, r.corpo.pedido || p.numero || p.codigo)'));
 });
 
-test('lote 13/12, item 26: o resumo da Tela B diz "Pedido nº 1080", sem o # junto do nº', () => {
+test('ORD-003: botão, cópia e tela recebida usam o número da ordem de serviço', () => {
+  const pronto = U.confirmacaoOrdem(1100, 'https://wa.me/5519995176568?text=mensagem-antiga');
+  assert.equal(pronto.texto, 'Confirmo minha ordem de serviço nº 1100');
+  assert.equal(decodeURIComponent(pronto.link.split('?text=')[1]), pronto.texto);
+  assert.equal(U.confirmacaoOrdem(undefined, pronto.link), null);
+  assert.equal(U.confirmacaoOrdem('5NR7', pronto.link), null);
   const js = ler('assets/formulario.js');
-  assert.match(js, /'Pedido nº ' \+ numero/);
-  assert.doesNotMatch(js, /nº #/);
+  assert.match(js, /'Ordem de serviço nº ' \+ p\.numero/);
+  assert.match(js, /'\[data-numero-ordem\]'\)\.textContent = p\.numero/);
 });
 
 test('lote 13/12, item 24: a consulta do CEP que dá certo limpa o "Aguarde a consulta do CEP."', () => {
@@ -332,4 +327,84 @@ test('item 45: o 2º equipamento vai no pedido só quando preenchido', () => {
   assert.equal(U.montarPedido({ ...base, segundoEquipamento: ' ' }).segundoEquipamento, undefined);
   assert.equal(U.montarPedido({ ...base }).segundoEquipamento, undefined);
   assert.equal(U.montarPedido({ ...base, segundoEquipamento: '<b>freezer</b>' }).segundoEquipamento, 'bfreezer/b');
+});
+
+test('Campinas mantém os oito defeitos, o formulário compacto e as avaliações aprovadas', () => {
+  const locais = paginas().filter(p => p.tipo === 'campinas');
+  assert.equal(locais.length, 10);
+  for (const p of locais) {
+    const h = ler(p.arquivo);
+    const defeitos = h.split('id="defeitos">')[1].split('</section>')[0];
+    const cartoes = [...defeitos.matchAll(/<a class="issue-card" href="#formulario" data-defeito="([^"]+)" role="button" aria-pressed="false" data-campo="defeitos" data-valor="\1">/g)];
+    assert.equal(cartoes.length, 8, p.arquivo);
+    assert.equal(new Set(cartoes.map(m => m[1])).size, 8, p.arquivo);
+    const opcoes = [...h.matchAll(/data-campo="defeitos" data-valor="([^"]+)"/g)].map(m => m[1]);
+    assert.ok(new Set(opcoes).size <= 12, 'As duas larguras devem caber no mesmo pedido: ' + p.arquivo);
+    assert.equal(h.match(/href="#defeitos"/g).length, 3);
+    assert.match(h, /href="#cep"/);
+    assert.match(h, /id="cep"[^>]+inputmode="numeric"/);
+    assert.match(h, /Quer contar mais/);
+    assert.match(h, /Se encontrar a etiqueta com a marca e o modelo, mande uma foto/);
+    assert.match(h, /data-valor><\/span>/);
+    assert.doesNotMatch(h, /R\$ XX|data-avisar/);
+    const avaliacoes = h.split('id="avaliacoes"')[1].split('</section>')[0];
+    assert.match(avaliacoes, /class="eyebrow campinas-v2-celular">AVALIAÇÕES NO GOOGLE<\/span>/);
+    assert.match(avaliacoes, /class="eyebrow campinas-v2-computador">EXPERIÊNCIA EM REPAROS<\/span>/);
+    assert.equal(avaliacoes.match(/class="review-card"/g).length, 9);
+    const duvidasCelular = h.split('id="duvidas"')[1].split('<div class="campinas-v2-computador campinas-v2-conteudo">')[0];
+    assert.equal(duvidasCelular.match(/<details/g).length, 8);
+    assert.match(duvidasCelular, /Atendem a minha marca\?[\s\S]*multimarcas/i);
+    assert.match(duvidasCelular, /O conserto tem garantia\?/);
+    assert.match(duvidasCelular, /Há uma taxa de visita, cobrada apenas se o orçamento não for aprovado\. O valor é informado no atendimento, conforme a sua cidade\./);
+    assert.doesNotMatch(h, /aircamp/i);
+    assert.match(h, /name="robots" content="noindex,follow"/);
+    assert.ok(h.includes('rel="canonical" href="https://oficinadeclientes.com.br/' + p.arquivo.replace('index.html', '') + '"'));
+  }
+});
+
+test('Campinas permite omitir marca, foto e prazo e envia todos os defeitos selecionados', () => {
+  const dados = { campinas: true, equipamento: 'geladeira', defeitos: ['Não liga', 'Barulho estranho'],
+    cep: '13010000', cobertura: true, rua: 'Rua de Teste', numero: '10', nome: 'Ana', whatsappBruto: '19900000000', aceite: true };
+  assert.deepEqual(Object.keys(U.conferir(dados)), []);
+  assert.deepEqual([...U.montarPedido(dados).defeitos], dados.defeitos);
+  assert.equal(U.confirmacaoOrdem(1100, 'https://wa.me/5519900000000'), null);
+});
+
+test('o rascunho de Campinas v2 envia o prazo e o segundo equipamento só enquanto preenchidos', () => {
+  const base = { campinas: false, prazoOpcional: true, equipamento: 'geladeira', defeitos: ['Não liga'],
+    marcaModelo: 'Marca de teste', cep: '13010000', cobertura: true, rua: 'Rua de Teste', numero: '10',
+    nome: 'Ana', whatsappBruto: '19900000000', aceite: true };
+  assert.deepEqual(Object.keys(U.conferir(base)), []);
+  assert.equal(U.conferir({ ...base, prazoOpcional: false }).quando, 'Escolha quando você precisa.');
+  const escolhido = U.montarPedido({ ...base, quando: 'HOJE', segundoEquipamento: 'Freezer de teste' });
+  assert.equal(escolhido.quando, 'HOJE');
+  assert.equal(escolhido.segundoEquipamento, 'Freezer de teste');
+  const desfeito = U.montarPedido({ ...base, quando: '', segundoEquipamento: ' ' });
+  assert.equal(Object.hasOwn(desfeito, 'quando'), false);
+  assert.equal(Object.hasOwn(desfeito, 'segundoEquipamento'), false);
+});
+
+test('desktop: todas as 20 páginas de equipamento exibem marcas em cards brancos com logos e respiro sobre o banner', () => {
+  const equipamentos = paginas().filter(p => p.tipo === 'nacional' || p.tipo === 'campinas');
+  assert.equal(equipamentos.length, 20);
+  for (const p of equipamentos) {
+    const h = ler(p.arquivo);
+    const marcas = h.split('id="marcas">')[1]?.split('</section>')[0] ?? '';
+    const cards = [...marcas.matchAll(/<strong\b([^>]*)>([\s\S]*?)<\/strong>/g)];
+    assert.ok(cards.length >= 5, `${p.arquivo}: esperava ao menos 5 cards em #marcas`);
+    let comImg = 0;
+    for (const [, attrs, corpo] of cards) {
+      assert.match(attrs, /background:#fff/, `${p.arquivo}: card sem fundo branco`);
+      const mImg = corpo.match(/src="(\/assets\/marcas\/[^"]+)"/);
+      if (mImg) {
+        comImg++;
+        assert.ok(statSync(join(RAIZ, mImg[1].slice(1))).isFile(), `${p.arquivo}: logo inexistente ${mImg[1]}`);
+      }
+    }
+    assert.ok(comImg >= 4, `${p.arquivo}: esperava ao menos 4 logos em #marcas`);
+  }
+  const style = ler('style.css');
+  assert.match(style, /\.brands strong\{[^}]*display:flex;align-items:center;justify-content:center/);
+  assert.match(style, /\.banner\{[^}]*margin-top:104px/);
+  assert.match(ler('assets/campinas-computador-v2.css'), /\.wrap\.banner\{margin-top:104px!important;/);
 });

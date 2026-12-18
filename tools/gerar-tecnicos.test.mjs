@@ -40,7 +40,7 @@ test('lista sem ninguém indexável fica noindex e fora do sitemap', () => {
 });
 
 test('campo fora da lista branca derruba a geração e nada é gravado', () => {
-  for (const proibido of ['telefone', 'whatsapp', 'sobrenome', 'empresa', 'endereco', 'logo']) {
+  for (const proibido of ['telefone', 'whatsapp', 'sobrenome', 'empresa', 'nomeCadastro', 'display_name', 'endereco', 'logo']) {
     const d = base(); d.tecnicos[0][proibido] = 'x';
     const p = pasta();
     assert.throws(() => gerar(d, p), /campo não permitido/);
@@ -139,8 +139,37 @@ test('mais bem avaliado: maior nota entre quem tem 3+ avaliações', () => {
 test('botão de pedido direto: wa.me com código, data-defeito e nada de dado do técnico', () => {
   const d = base();
   assert.equal(decodeURIComponent(linkPedido(d.tecnicos[0]).split('text=')[1]),
-    'Olá! Vi o perfil do técnico Marcos (código 4821) no site e quero ser atendido por ele.');
+    'Olá! Vi o perfil do técnico Marcos, da Gelo Fictício (código 4821) no site e quero ser atendido por ele.');
   const p = pasta(); gerar(d, p);
   const html = ler(p, 'tecnicos/campinas/marcos-4821/index.html');
   assert.match(html, /class="pedir" data-defeito="pedido-direto" href="https:\/\/wa\.me\/5519995176568\?text=/);
+});
+
+test('P9 usa o nome público uma vez por apresentação, inclusive no WhatsApp', () => {
+  const d = base(), p = pasta();
+  d.tecnicos[0].nomeExibicao = 'Marcos, da Frio & Cia';
+  gerar(d, p);
+  const lista = ler(p, 'tecnicos/campinas/index.html');
+  assert.ok(lista.includes('class="nome">Marcos, da Frio &amp; Cia</div>'));
+  assert.ok(lista.includes('class="nome">João Paulo</div>'));
+  assert.ok(lista.includes('class="nome">Renata</div>'));
+  const perfil = ler(p, 'tecnicos/campinas/marcos-4821/index.html');
+  for (const trecho of ['<h1>Marcos, da Frio &amp; Cia</h1>', '<title>Marcos, da Frio &amp; Cia, técnico',
+    'content="Marcos, da Frio &amp; Cia: técnico', 'Quero ser atendido pelo Marcos, da Frio &amp; Cia</a>',
+    'passa para o Marcos, da Frio &amp; Cia.']) assert.ok(perfil.includes(trecho), trecho);
+  const pedido = new URL(linkPedido(d.tecnicos[0])).searchParams.get('text');
+  assert.equal(pedido.split('Marcos, da Frio & Cia').length, 2);
+  assert.ok(ler(p, 'tecnicos/campinas/joao-paulo-3310/index.html').includes('<h1>João Paulo</h1>'));
+});
+
+test('P9 omite perfil incompleto ou divergente na lista, na página e no sitemap', () => {
+  for (const valor of [null, undefined, '', '  ', 'Gelo Fictício', 'Marcos, da ', 'Marcos, da <empresa>']) {
+    const d = base(), p = pasta();
+    d.tecnicos[0].nomeExibicao = valor;
+    if (valor === undefined) delete d.tecnicos[0].nomeExibicao;
+    const arquivos = gerar(d, p);
+    assert.ok(!arquivos.includes('tecnicos/campinas/marcos-4821/index.html'));
+    assert.doesNotMatch(ler(p, 'tecnicos/campinas/index.html'), /marcos-4821|Gelo Fictício/);
+    assert.doesNotMatch(ler(p, 'sitemap.xml'), /marcos-4821/);
+  }
 });

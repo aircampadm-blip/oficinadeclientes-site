@@ -423,7 +423,7 @@ function renderMarkdown(md, catInfo) {
 
 function headerHtml() {
   const waHref = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Olá! Gostaria de solicitar atendimento da Oficina de Clientes.')}`;
-  return `<header class="oc-header"><div class="oc-wrap oc-nav"><a class="oc-brand" href="/#inicio"><img alt="Oficina de Clientes" src="/assets/logo.webp" width="192" height="192"/><b>Oficina de<br/>Clientes</b></a><button aria-expanded="false" aria-label="Abrir menu" class="oc-menu" type="button">☰</button><nav aria-label="Navegação institucional" class="oc-links"><a href="/#servicos">Serviços</a><a href="/#como">Como funciona</a><a href="/#duvidas">Dúvidas</a><a href="/artigos/" aria-current="page">Artigos</a><a href="/entrar/">Entrar</a><a class="oc-btn" href="${waHref}" rel="noopener noreferrer" target="_blank">${SVG_WA} Solicitar atendimento →</a></nav></div></header>`;
+  return `<header class="oc-header"><div class="oc-wrap oc-nav"><a class="oc-brand" href="/#inicio"><img alt="Oficina de Clientes" src="/assets/logo.webp" width="192" height="192"/><b>Oficina de<br/> Clientes</b></a><button aria-expanded="false" aria-label="Abrir menu" class="oc-menu" type="button">☰</button><nav aria-label="Navegação institucional" class="oc-links"><a href="/#servicos">Serviços</a><a href="/#como">Como funciona</a><a href="/#duvidas">Dúvidas</a><a href="/artigos/" aria-current="page">Artigos</a><a href="/entrar/">Entrar</a><a class="oc-btn" href="${waHref}" rel="noopener noreferrer" target="_blank">${SVG_WA} Solicitar atendimento →</a></nav></div></header>`;
 }
 
 function footerHtml() {
