@@ -239,3 +239,34 @@ test('54 artigos possuem capas próprias 16:9 (1280x720) únicas, alts únicos e
   assert.equal(altsVistos.size, 54);
   assert.equal(ogsVistos.size, 54);
 });
+
+test('sem "Conheça nosso aplicativo" nem links para /aplicativo/ nos HTMLs (preservando /aplicativo/ e rodapé Para técnicos)', () => {
+  assert.ok(existeRotaLocal('/aplicativo/'), 'página /aplicativo/ deve continuar acessível por link direto');
+  const htmls = [
+    'index.html', '404.html', 'entrar/index.html', 'parceiros/index.html', 'parceiros/manual/index.html',
+    'adegas/index.html', 'ar-condicionado/index.html', 'bebedouros/index.html', 'camara-fria/index.html',
+    'climatizadores/index.html', 'geladeiras/index.html', 'lava-e-seca/index.html',
+    'maquinas-de-lavar/index.html', 'micro-ondas/index.html', 'refrigeracao-comercial/index.html',
+    'campinas/adegas/index.html', 'campinas/ar-condicionado/index.html', 'campinas/bebedouros/index.html',
+    'campinas/camara-fria/index.html', 'campinas/climatizadores/index.html', 'campinas/geladeiras/index.html',
+    'campinas/lava-e-seca/index.html', 'campinas/maquinas-de-lavar/index.html', 'campinas/micro-ondas/index.html',
+    'campinas/refrigeracao-comercial/index.html',
+    'artigos/index.html',
+    ...readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true })
+      .filter(d => d.isDirectory())
+      .map(d => `artigos/${d.name}/index.html`),
+  ];
+  assert.equal(htmls.length, 80);
+  for (const rel of htmls) {
+    const html = readFileSync(join(RAIZ, rel), 'utf8');
+    assert.doesNotMatch(html, /conhe[cç]a\s+nosso\s+aplicativo/i, `"Conheça nosso aplicativo" ainda presente em ${rel}`);
+    assert.doesNotMatch(html, /href="\/aplicativo\/"/i, `link para /aplicativo/ ainda presente em ${rel}`);
+    assert.ok(
+      html.includes('<b>Para técnicos</b><a href="/parceiros/">Seja parceiro</a><a href="/entrar/">Entrar</a></div>'),
+      `coluna Para técnicos alterada indevidamente em ${rel}`,
+    );
+  }
+  const gerador = readFileSync(join(RAIZ, 'tools/gerar-artigos.mjs'), 'utf8');
+  assert.doesNotMatch(gerador, /conhe[cç]a\s+nosso\s+aplicativo/i, 'gerador ainda contém "Conheça nosso aplicativo"');
+  assert.doesNotMatch(gerador, /href="\/aplicativo\/"/i, 'gerador ainda contém link para /aplicativo/');
+});
