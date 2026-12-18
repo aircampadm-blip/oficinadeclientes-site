@@ -192,12 +192,12 @@ ${t.opinioes.find(o => o.texto) ? `<span class="frase">"${esc(t.opinioes.find(o 
 <script>document.querySelector('.chips').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});document.querySelectorAll('.card').forEach(function(c){c.hidden=b.dataset.f&&c.dataset.servicos.split(' ').indexOf(b.dataset.f)<0})});</script>` : '';
   const corpo = `<div class="oc-wrap">
 <h1>Técnicos avaliados em ${esc(cid.nome)}</h1>
-<p class="sub">Todos verificados pela Oficina. Escolha pelo que os clientes dizem e peça o atendimento por aqui.</p>
+<p class="sub">Todos com cadastro conferido pela Oficina. Escolha pelo que os clientes dizem e peça o atendimento por aqui.</p>
 ${d.tecnicos.length ? chips + '\n' + cards : '<div class="vazio">Em breve, os técnicos parceiros avaliados da sua região aparecem aqui.</div>'}
 </div>`;
   return pagina(m, {
     titulo: `Técnicos avaliados em ${cid.nome} | Oficina de Clientes`,
-    descricao: `Técnicos parceiros verificados pela Oficina de Clientes em ${cid.nome}, com avaliações de clientes.`,
+    descricao: `Técnicos parceiros com cadastro conferido pela Oficina de Clientes em ${cid.nome}, com avaliações de clientes.`,
     url: `${SITE}/tecnicos/${cid.slug}/`, indexar: d.tecnicos.some(indexavel), corpo
   });
 }
@@ -213,7 +213,7 @@ export function paginaPerfil(m, d, t) {
   const corpo = `<section class="perfil-topo"><div class="oc-wrap"><div class="av">${iniciais(t)}</div><div>
 <h1>${esc(t.nomeExibicao)}</h1><p>Técnico parceiro da Oficina · ${t.regioes.map(esc).join(' e ')}</p><p class="n">${resumo(t)}</p></div></div></section>
 <div class="oc-wrap" style="padding-top:14px">
-<div class="selos">${t.selos.verificado ? '<span class="ok">✓ Verificado pela Oficina</span>' : ''}${t.selos.empresaVerificada ? '<span>Empresa verificada</span>' : ''}${t.servicosFeitos ? `<span>${t.servicosFeitos} serviços feitos</span>` : ''}</div>
+<div class="selos">${t.selos.verificado ? '<span class="ok">✓ Cadastro conferido pela Oficina</span>' : ''}${t.selos.empresaVerificada ? '<span>Empresa verificada</span>' : ''}${t.servicosFeitos ? `<span>${t.servicosFeitos} serviços feitos</span>` : ''}</div>
 <section class="bloco"><h2>Atende</h2><span class="servs">${nomesServ(t)}</span>${t.fotosTrabalho?.length ? `<div class="fotos">${t.fotosTrabalho.slice(0, 6).map(f => `<img src="${esc(f)}" alt="Foto de serviço" loading="lazy">`).join('')}</div>` : ''}</section>
 <section class="bloco" id="avaliacoes"><h2>Avaliações</h2>${ops || '<p class="mut">Ainda sem avaliações publicadas.</p>'}</section>
 <a class="pedir" data-defeito="pedido-direto" href="${linkPedido(t)}" rel="noopener noreferrer" target="_blank">Quero ser atendido pelo ${esc(t.nomeExibicao)}</a>
@@ -222,7 +222,7 @@ export function paginaPerfil(m, d, t) {
 </div>`;
   return pagina(m, {
     titulo: `${t.nomeExibicao}, técnico em ${cid.nome} | Oficina de Clientes`,
-    descricao: `${t.nomeExibicao}: técnico parceiro verificado em ${t.regioes.join(', ')}. ${nomesServ(t)}.${t.nota == null ? '' : ` Nota ${nota(t.nota)}.`}`,
+    descricao: `${t.nomeExibicao}: técnico parceiro com cadastro conferido em ${t.regioes.join(', ')}. ${nomesServ(t)}.${t.nota == null ? '' : ` Nota ${nota(t.nota)}.`}`,
     url: `${SITE}/tecnicos/${cid.slug}/${t.slug}/`, indexar: indexavel(t), corpo, classe: "tec perfil"
   });
 }
