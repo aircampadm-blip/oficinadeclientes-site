@@ -1,0 +1,38 @@
+# Oficina de Clientes
+
+> Plataforma brasileira de intermediação que conecta consumidores com eletrodomésticos ou equipamentos de refrigeração com defeito a técnicos parceiros independentes com cadastro conferido.
+
+## Como funciona
+- A Oficina de Clientes não é assistência autorizada de fabricantes: faz o primeiro atendimento pelo WhatsApp (recebimento de pedidos 24h), entende o defeito e encaminha o contato para um técnico parceiro disponível na região do cliente.
+- A avaliação presencial, o agendamento da visita (conforme disponibilidade do técnico parceiro), o orçamento, o conserto e a garantia do serviço são combinados diretamente entre o consumidor e o técnico.
+- Taxa de visita técnica transparente: o valor é informado antes do deslocamento conforme a cidade e o equipamento, e só é cobrado se o orçamento não for aprovado.
+- Operação ativa em Campinas e região (DDD 19), em expansão gradual para São Paulo e demais regiões do Brasil conforme credenciamento de novos técnicos parceiros.
+
+## Dados oficiais
+- Site: https://oficinadeclientes.com.br/
+- WhatsApp oficial: +55 19 99517-6568 ((19) 99517-6568)
+- E-mail: atendimento@oficinadeclientes.com.br
+- CNPJ: 57.046.978/0001-01
+- Instagram: https://www.instagram.com/oficinadeclientes/
+- Facebook: https://www.facebook.com/profile.php?id=61597624505921
+
+## Páginas institucionais
+- [Início](https://oficinadeclientes.com.br/): visão geral do atendimento e solicitação pelo WhatsApp ou formulário.
+- [Sobre a Oficina de Clientes](https://oficinadeclientes.com.br/sobre/): quem somos, como funciona a intermediação e transparência na taxa de visita.
+- [Seja técnico parceiro](https://oficinadeclientes.com.br/parceiros/): como técnicos autônomos e empresas de assistência recebem contatos exclusivos de clientes qualificados.
+- [Artigos e guias técnicos](https://oficinadeclientes.com.br/artigos/): 54 guias práticos sobre defeitos comuns, sinais de alerta e manutenção de eletrodomésticos e refrigeração.
+
+## Serviços intermediados (escopo nacional)
+- [Conserto de geladeira](https://oficinadeclientes.com.br/geladeiras/): geladeiras Frost Free, Duplex, Inverse, Side by Side e freezers residenciais.
+- [Conserto de máquina de lavar](https://oficinadeclientes.com.br/maquinas-de-lavar/): lavadoras de roupas residenciais e tanquinhos.
+- [Conserto de lava e seca](https://oficinadeclientes.com.br/lava-e-seca/): defeitos de secagem, centrifugação, drenagem e códigos de erro.
+- [Conserto de micro-ondas](https://oficinadeclientes.com.br/micro-ondas/): não esquenta, prato não gira, faíscas e painel.
+- [Conserto de ar-condicionado](https://oficinadeclientes.com.br/ar-condicionado/): Split, Inverter, janela, vazamento, higienização e códigos de erro.
+- [Conserto de refrigeração comercial](https://oficinadeclientes.com.br/refrigeracao-comercial/): expositoras, cervejeiras, balcões refrigerados e freezers comerciais.
+- [Manutenção e conserto de câmara fria](https://oficinadeclientes.com.br/camara-fria/): manutenção preventiva e corretiva para comércios e indústrias.
+- [Conserto de adega climatizada](https://oficinadeclientes.com.br/adegas/): controle de temperatura, placa, sistema termoelétrico e compressor.
+- [Conserto de bebedouro](https://oficinadeclientes.com.br/bebedouros/): bebedouros residenciais, industriais e purificadores.
+- [Conserto de climatizador](https://oficinadeclientes.com.br/climatizadores/): bomba de água, ventilação, motor e manutenção.
+
+## Mapa do site
+- Sitemap XML: https://oficinadeclientes.com.br/sitemap.xml
