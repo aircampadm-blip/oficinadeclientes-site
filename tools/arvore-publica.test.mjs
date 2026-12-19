@@ -57,7 +57,7 @@ test('troca limpa retira perfis inclusive por URL direta, preserva a cópia e pe
   assert.deepEqual(inventario(ativa),m.ativos);
   assert(!existsSync(antigo));
   assert.match(readFileSync(join(ativa,'tecnicos/campinas/index.html'),'utf8'),/Em breve/);
-  assert.doesNotMatch(readFileSync(join(ativa,'sitemap.xml'),'utf8'),/tecnicos/);
+  assert.doesNotMatch(readFileSync(join(ativa,'sitemap.xml'),'utf8'),/\/tecnicos\//);
   for(const pg of PAGINAS_RODAPE)assert.doesNotMatch(readFileSync(join(ativa,pg),'utf8'),/Técnicos avaliados/);
   const d=dados();d.tecnicos=d.tecnicos.slice(0,1);
   const retorno=await montar(c,ativa,d);

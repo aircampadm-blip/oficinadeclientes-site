@@ -57,3 +57,4 @@
 .guide-card span{font-size:13px;font-weight:700;color:#ffce08;margin-top:4px}
 @media(max-width:900px){.guides-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.guides-grid--single{grid-template-columns:1fr}}
 @media(max-width:620px){.guides-section{padding:36px 0 42px}.guides-grid{grid-template-columns:1fr}}
+.copy p.hero-microcopy{margin-top:12px;font-size:13px;line-height:1.5;color:#c6dcf6;max-width:560px}
