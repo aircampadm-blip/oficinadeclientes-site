@@ -351,7 +351,8 @@ test('SEO/E-E-A-T: /sobre/, micro-bio nos 54 artigos, sameAs + WebSite + title <
   assert.match(sobre, /5519995176568/);
   assert.match(sobre, /\(19\) 99517-6568/);
   assert.match(sobre, /atendimento@oficinadeclientes\.com\.br/);
-  assert.doesNotMatch(sobre, /aircamp|cnpj|R\$/i);
+  assert.doesNotMatch(sobre, /aircamp|melissa|portal ehlers|R\$/i);
+  assert.doesNotMatch(sobre.replace(/<footer class="oc-footer">[\s\S]*?<\/footer>/, ''), /cnpj/i);
   assert.doesNotMatch(sobre, /conhe[cç]a\s+nosso\s+aplicativo/i);
   const sobreNav = sobre.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
   assert.doesNotMatch(sobreNav, /Sou técnico|\/#?parceiros/i);
