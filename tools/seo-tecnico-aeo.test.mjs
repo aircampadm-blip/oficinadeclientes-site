@@ -97,4 +97,34 @@ test('llms.txt na raiz contém dados oficiais, 10 serviços e nenhuma menção a
   assert.ok(llms.includes('https://oficinadeclientes.com.br/sitemap.xml'));
   assert.doesNotMatch(llms, /aircamp|melissa|portal ehlers/i);
   assert.doesNotMatch(llms, /\/campinas\//i);
+  assert.ok(llms.includes('62 guias práticos'));
+});
+
+test('Pacote A on-page: 5ª FAQ em geladeiras, title/H1 em refrigeracao-comercial, linkagem cruzada e FAQ do motor', () => {
+  const gel = readFileSync(join(RAIZ, 'geladeiras/index.html'), 'utf8');
+  assert.ok(gel.includes('Atendem geladeiras Frost Free, Duplex, Inverse e Side by Side?'));
+  const gelFaq = lerGraph('geladeiras/index.html').find(n => n['@type'] === 'FAQPage');
+  assert.equal(gelFaq.mainEntity.length, 5);
+
+  const rc = readFileSync(join(RAIZ, 'refrigeracao-comercial/index.html'), 'utf8');
+  assert.ok(rc.includes('<title>Manutenção e conserto em refrigeração comercial | Oficina de Clientes</title>'));
+  assert.ok(rc.includes('<h1>Manutenção e conserto em <em>refrigeração comercial</em></h1>'));
+  const rcSvc = lerGraph('refrigeracao-comercial/index.html').find(n => n['@type'] === 'Service');
+  assert.equal(rcSvc.name, 'Manutenção e conserto em refrigeração comercial');
+
+  const equipamentos = [
+    'geladeiras', 'maquinas-de-lavar', 'lava-e-seca', 'micro-ondas', 'ar-condicionado',
+    'climatizadores', 'refrigeracao-comercial', 'camara-fria', 'adegas', 'bebedouros',
+  ];
+  for (const eq of equipamentos) {
+    const html = readFileSync(join(RAIZ, `${eq}/index.html`), 'utf8');
+    const sec = html.match(/<section class="related-services" id="outros-servicos"[\s\S]*?<\/section>/);
+    assert.ok(sec, `sem bloco #outros-servicos em ${eq}`);
+    const links = sec[0].match(/class="related-services-link"/g) || [];
+    assert.equal(links.length, 4, `esperados 4 links cruzados em ${eq}`);
+    assert.ok(sec[0].includes('href="/parceiros/"'), `sem ponte discreta para /parceiros/ em ${eq}`);
+  }
+
+  const motor = readFileSync(join(RAIZ, 'artigos/motor-de-geladeira-queimado-tem-conserto/index.html'), 'utf8');
+  assert.ok(motor.includes('Quanto custa trocar o motor da geladeira?'));
 });

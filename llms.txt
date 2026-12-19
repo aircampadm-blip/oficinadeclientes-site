@@ -20,7 +20,7 @@
 - [Início](https://oficinadeclientes.com.br/): visão geral do atendimento e solicitação pelo WhatsApp ou formulário.
 - [Sobre a Oficina de Clientes](https://oficinadeclientes.com.br/sobre/): quem somos, como funciona a intermediação e transparência na taxa de visita.
 - [Seja técnico parceiro](https://oficinadeclientes.com.br/parceiros/): como técnicos autônomos e empresas de assistência recebem contatos exclusivos de clientes qualificados.
-- [Artigos e guias técnicos](https://oficinadeclientes.com.br/artigos/): 57 guias práticos sobre defeitos comuns, sinais de alerta, manutenção de eletrodomésticos e refrigeração, além de conteúdos para técnicos parceiros.
+- [Artigos e guias técnicos](https://oficinadeclientes.com.br/artigos/): 62 guias práticos sobre defeitos comuns, sinais de alerta, manutenção de eletrodomésticos e refrigeração, além de conteúdos para técnicos parceiros.
 
 ## Serviços intermediados (escopo nacional)
 - [Conserto de geladeira](https://oficinadeclientes.com.br/geladeiras/): geladeiras Frost Free, Duplex, Inverse, Side by Side e freezers residenciais.

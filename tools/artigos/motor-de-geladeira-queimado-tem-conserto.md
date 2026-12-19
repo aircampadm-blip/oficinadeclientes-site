@@ -73,6 +73,9 @@ A visita só é cobrada se você não aprovar o orçamento — o valor é inform
 
 ## Perguntas frequentes
 
+### Quanto custa trocar o motor da geladeira?
+Não existe um valor fixo para trocar o motor da geladeira, porque o orçamento depende do tipo de compressor (convencional ou inverter), da capacidade e do modelo do aparelho e dos procedimentos obrigatórios da troca (solda, substituição do filtro secador, vácuo no sistema e nova carga de gás). Por isso, o técnico parceiro faz o diagnóstico presencial para confirmar se o motor realmente queimou e informa o valor exato antes de qualquer serviço — a visita só é cobrada se o orçamento não for aprovado, e o valor é informado no atendimento conforme a sua cidade.
+
 ### Vale a pena colocar motor recondicionado ou usado?
 Em geral, um compressor novo e compatível com o modelo oferece mais segurança e durabilidade. Converse com o técnico durante o orçamento para entender as opções disponíveis e as condições de garantia oferecidas por ele no serviço.
 

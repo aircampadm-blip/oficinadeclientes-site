@@ -22,7 +22,7 @@ function existeRotaLocal(url) {
 
 test('gerador de artigos é idempotente (--conferir sem pendências)', () => {
   const res = gerarTudo({ conferir: true });
-  assert.equal(res.total, 57);
+  assert.equal(res.total, 62);
   assert.deepEqual(res.alterados, []);
 });
 
@@ -40,7 +40,7 @@ test('listagem /artigos/ tem 57 cards, destaque, busca, paginação e só pílul
   assert.doesNotMatch(html, /assets\/formulario\.(css|js)/);
 
   const cards = html.match(/class="art-card"/g) || [];
-  assert.equal(cards.length, 57);
+  assert.equal(cards.length, 62);
 
   const pilulas = [...html.matchAll(/class="art-pilula"[^>]*data-categoria="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(pilulas, [
@@ -53,7 +53,7 @@ test('listagem /artigos/ tem 57 cards, destaque, busca, paginação e só pílul
 
 test('cada um dos 57 artigos tem estrutura, JSON-LD, data-defeito, relacionados e sem links quebrados', () => {
   const artigos = carregarArtigos();
-  assert.equal(artigos.length, 57);
+  assert.equal(artigos.length, 62);
 
   for (const a of artigos) {
     const html = readFileSync(join(RAIZ, 'artigos', a.meta.slug, 'index.html'), 'utf8');
@@ -182,7 +182,7 @@ test('links internos de artigos/index.html existem no repositório', () => {
     assert.ok(existeRotaLocal(m[1]), `link quebrado "${m[1]}" em artigos/index.html`);
   }
   const pastas = readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true }).filter(d => d.isDirectory());
-  assert.equal(pastas.length, 57);
+  assert.equal(pastas.length, 62);
   for (const rel of ['artigos/index.html', ...pastas.map(d => `artigos/${d.name}/index.html`)]) {
     const arq = readFileSync(join(RAIZ, rel), 'utf8');
     const nav = arq.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
@@ -192,15 +192,15 @@ test('links internos de artigos/index.html existem no repositório', () => {
 
 test('57 artigos possuem capas próprias WebP 16:9 (1280x720) únicas, alts únicos e og:image JPG único sem .is-contain', () => {
   const artigos = carregarArtigos();
-  assert.equal(artigos.length, 57);
+  assert.equal(artigos.length, 62);
 
   const altsJson = JSON.parse(readFileSync(join(RAIZ, 'tools/artigos/capa-alt.json'), 'utf8'));
   const arqsCapas = readdirSync(join(RAIZ, 'assets/artigos'));
   const webps = arqsCapas.filter(f => f.endsWith('.webp')).sort();
   const jpgs = arqsCapas.filter(f => f.endsWith('.jpg')).sort();
-  assert.equal(webps.length, 57, 'esperados exatamente 57 arquivos WebP em assets/artigos/');
-  assert.equal(jpgs.length, 57, 'esperados exatamente 57 arquivos JPG em assets/artigos/ para og:image');
-  assert.equal(Object.keys(altsJson).length, 57, 'esperadas exatamente 57 chaves em tools/artigos/capa-alt.json');
+  assert.equal(webps.length, 62, 'esperados exatamente 62 arquivos WebP em assets/artigos/');
+  assert.equal(jpgs.length, 62, 'esperados exatamente 62 arquivos JPG em assets/artigos/ para og:image');
+  assert.equal(Object.keys(altsJson).length, 62, 'esperadas exatamente 62 chaves em tools/artigos/capa-alt.json');
 
   const capasVistas = new Set();
   const altsVistos = new Set();
@@ -251,9 +251,9 @@ test('57 artigos possuem capas próprias WebP 16:9 (1280x720) únicas, alts úni
     );
   }
 
-  assert.equal(capasVistas.size, 57);
-  assert.equal(altsVistos.size, 57);
-  assert.equal(ogsVistos.size, 57);
+  assert.equal(capasVistas.size, 62);
+  assert.equal(altsVistos.size, 62);
+  assert.equal(ogsVistos.size, 62);
 });
 
 test('sem "Conheça nosso aplicativo" nem links para /aplicativo/ nos HTMLs (preservando /aplicativo/ e rodapé Para técnicos)', () => {
@@ -272,7 +272,7 @@ test('sem "Conheça nosso aplicativo" nem links para /aplicativo/ nos HTMLs (pre
       .filter(d => d.isDirectory())
       .map(d => `artigos/${d.name}/index.html`),
   ];
-  assert.equal(htmls.length, 83);
+  assert.equal(htmls.length, 88);
   for (const rel of htmls) {
     const html = readFileSync(join(RAIZ, rel), 'utf8');
     assert.doesNotMatch(html, /conhe[cç]a\s+nosso\s+aplicativo/i, `"Conheça nosso aplicativo" ainda presente em ${rel}`);
@@ -308,7 +308,7 @@ test('SEO P0+P1: titles <= 60 únicos nos 54 artigos, licencas noindex, areaServ
     const h1Raw = html.match(/<h1>([^<]+)<\/h1>/)?.[1];
     assert.equal(decodeHtml(h1Raw || ''), a.meta.titulo, `H1 alterado indevidamente em ${a.meta.slug}`);
   }
-  assert.equal(titlesVistos.size, 57);
+  assert.equal(titlesVistos.size, 62);
 
   // 2. P1: licencas.html noindex,nofollow
   const licencas = readFileSync(join(RAIZ, 'aplicativo/assets/licencas.html'), 'utf8');
@@ -389,7 +389,7 @@ test('SEO/E-E-A-T: /sobre/, micro-bio nos 54 artigos, sameAs + WebSite + title <
   // 2. sitemap.xml com 71 URLs incluindo /sobre/ e 57 artigos
   const sm = readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8');
   const locs = sm.match(/<loc>/g) || [];
-  assert.equal(locs.length, 71, `esperadas 71 URLs no sitemap.xml, encontradas ${locs.length}`);
+  assert.equal(locs.length, 76, `esperadas 76 URLs no sitemap.xml, encontradas ${locs.length}`);
   assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/sobre\/<\/loc>/);
   assert.doesNotMatch(sm, /\/campinas\//);
 
