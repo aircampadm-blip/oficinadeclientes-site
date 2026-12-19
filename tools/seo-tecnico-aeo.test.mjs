@@ -128,3 +128,17 @@ test('Pacote A on-page: 5ª FAQ em geladeiras, title/H1 em refrigeracao-comercia
   const motor = readFileSync(join(RAIZ, 'artigos/motor-de-geladeira-queimado-tem-conserto/index.html'), 'utf8');
   assert.ok(motor.includes('Quanto custa trocar o motor da geladeira?'));
 });
+
+test('Frente A UX mobile: Home sem ícones Unicode improvisados e formulário em grade 2 colunas', () => {
+  const home = readFileSync(join(RAIZ, 'index.html'), 'utf8');
+  for (const ch of ['♧', '◷', '☆', '♙', '☎', '▣', '↯']) {
+    assert.ok(!home.includes(`<i>${ch}</i>`), `ícone Unicode improvisado "${ch}" ainda presente na Home`);
+  }
+  const svgsHeroEDiferenciais = home.match(/<i><svg [^>]*viewBox="0 0 24 24"/g) || [];
+  assert.equal(svgsHeroEDiferenciais.length, 10, `esperados 10 SVGs limpos na Home, encontrados ${svgsHeroEDiferenciais.length}`);
+
+  const css = readFileSync(join(RAIZ, 'assets/formulario.css'), 'utf8');
+  assert.match(css, /\.ocf-carrossel\.ocf-equipamentos\s*\{[\s\S]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /min-height:\s*52px/);
+  assert.match(css, /\.ocf-instrucao\s*\{\s*display:\s*none;\s*\}/);
+});
