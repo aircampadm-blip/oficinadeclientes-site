@@ -40,3 +40,17 @@ test('/entrar/ tem meta tags Open Graph e Twitter apontando para assets/og/entra
   assert.equal(width, 1200);
   assert.equal(height, 630);
 });
+
+test('/entrar/ destaca Cadastro como botão principal acima do navegador e do link de download do APK', () => {
+  const html = readFileSync(new URL('../entrar/index.html', import.meta.url), 'utf8');
+  const cardTec = html.match(/<article class="choice choice-tec">[\s\S]*?<\/article>/)?.[0] || '';
+  assert.ok(cardTec, 'card SOU TÉCNICO ausente em entrar/index.html');
+
+  const idxCadastro = cardTec.indexOf('<a class="btn" href="https://portal.oficinadeclientes.com.br/cadastro/" rel="noopener">Cadastre-se como parceiro →</a>');
+  const idxNav = cardTec.indexOf('<a class="btn outline oc-navegador" href="https://portal.oficinadeclientes.com.br/partner/painel/" rel="noopener">Entrar pelo navegador →</a>');
+  const idxApk = cardTec.indexOf('<a class="cadastro oc-apk" data-publico="tecnico" href="https://portal.oficinadeclientes.com.br/partner/painel/instalar" rel="noopener">Já é parceiro? <u>Baixe o app Android ↓</u></a>');
+
+  assert.ok(idxCadastro !== -1, 'botão principal de cadastro ausente em /entrar/');
+  assert.ok(idxNav > idxCadastro, 'botão Entrar pelo navegador deve vir após o cadastro');
+  assert.ok(idxApk > idxNav, 'link de download do APK deve vir abaixo dos botões');
+});
