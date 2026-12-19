@@ -157,5 +157,46 @@ html:has(.oc-header) .ocf{scroll-margin-top:64px} /* só com o cabeçalho fixo (
 .ocf-opcao[aria-pressed="true"] .ocf-icone, .ocf-selo { background: #ffce08; }
 .ocf-opcao[aria-pressed="true"] .ocf-selo { display: flex; }
 
+/* Grade limpa de 2 colunas para escolha de equipamento (Home e Guias gerais — sem arrastar no celular). */
+.ocf-carrossel.ocf-equipamentos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow: visible;
+  padding: 2px 0 4px;
+}
+.ocf .ocf-carrossel.ocf-equipamentos .ocf-opcao {
+  width: 100%;
+  min-height: 52px;
+  border-color: #dce4ed;
+  border-radius: 12px;
+  padding: 8px 28px 8px 10px;
+  line-height: 1.2;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+.ocf .ocf-carrossel.ocf-equipamentos .ocf-opcao[aria-pressed="true"] {
+  background: #0b2035;
+  border-color: #0b2035;
+  color: #fff;
+}
+.ocf-carrossel.ocf-equipamentos .ocf-icone {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.ocf-carrossel.ocf-equipamentos .ocf-icone svg {
+  width: 19px;
+  height: 19px;
+}
+.ocf-carrossel.ocf-equipamentos .ocf-selo {
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+.ocf-instrucao { display: none; }
+
 .ocf-qr{width:208px;max-width:100%;margin:16px auto;background:white}
 .ocf-qr svg{display:block;width:100%;height:auto}
