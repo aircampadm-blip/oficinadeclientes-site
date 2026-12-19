@@ -117,6 +117,16 @@ const CATEGORIAS = {
     ctaLabel: 'Ver todos os serviços →',
     formularioTipo: 'home',
   },
+  'Para técnicos': {
+    slug: 'para-tecnicos',
+    rota: '/parceiros/',
+    servico: 'Seja técnico parceiro',
+    capa: '/assets/og/parceiros.jpg',
+    capaAlt: 'Técnico parceiro da Oficina de Clientes',
+    og: '/assets/og/parceiros.jpg',
+    ctaLabel: 'Conhecer a parceria →',
+    formularioTipo: 'parceiro',
+  },
 };
 
 const EQUIPAMENTO_POR_PASTA = Object.fromEntries(
@@ -259,9 +269,9 @@ function extrairCtaFinal(body) {
     if (desc.length) ctaTexto = desc.join(' ');
     texto = texto.slice(0, h2Wa.index).trim();
   } else {
-    // Formato G1-G5: termina com "\n---\n\n**Título**\nTexto\n\n**[Falar no WhatsApp — ...]**"
+    // Formato G1-G5 e Para técnicos: termina com "\n---\n\n**Título**\nTexto..."
     const sepMatch = texto.match(/\n---\n+([\s\S]*)$/);
-    if (sepMatch && /WhatsApp/i.test(sepMatch[1])) {
+    if (sepMatch && /WhatsApp|\/parceiros\//i.test(sepMatch[1])) {
       const linhas = sepMatch[1].trim().split('\n').map(l => l.trim()).filter(Boolean);
       const desc = [];
       for (const l of linhas) {
@@ -315,6 +325,9 @@ function renderBlockquote(texto, catInfo) {
     return `<aside class="art-aviso" role="note">${SVG_ALERTA}<p>${inlineMd(limpo)}</p></aside>`;
   }
   if (limpo.includes(`(${catInfo.rota})`) || /\(\/(?:[a-z-]+\/|#[a-z-]+)\)/.test(limpo)) {
+    if (catInfo.formularioTipo === 'parceiro') {
+      return `<aside class="art-cta-meio"><p>${inlineMd(limpo)}</p><a class="art-btn-inline" href="/parceiros/">Conhecer a parceria →</a></aside>`;
+    }
     return `<aside class="art-cta-meio"><p>${inlineMd(limpo)}</p><a class="art-btn-inline" href="#formulario">Solicitar atendimento →</a></aside>`;
   }
   return `<aside class="art-nota" role="note"><p>${inlineMd(limpo)}</p></aside>`;
@@ -528,18 +541,26 @@ function renderPaginaArtigo(art, todos) {
     : '';
 
   const ehHome = catInfo.formularioTipo === 'home';
-  const waMsg = ehHome
-    ? `Olá! Li o artigo "${meta.titulo}" e gostaria de solicitar atendimento da Oficina de Clientes.`
-    : `Olá! Li o artigo "${meta.titulo}" e preciso de atendimento para ${catInfo.servico.toLowerCase()} (${defeito}).`;
+  const ehParceiro = catInfo.formularioTipo === 'parceiro';
+  const waMsg = ehParceiro
+    ? `Olá! Sou técnico, li o artigo "${meta.titulo}" e quero saber mais sobre a parceria com a Oficina de Clientes.`
+    : ehHome
+      ? `Olá! Li o artigo "${meta.titulo}" e gostaria de solicitar atendimento da Oficina de Clientes.`
+      : `Olá! Li o artigo "${meta.titulo}" e preciso de atendimento para ${catInfo.servico.toLowerCase()} (${defeito}).`;
   const waHref = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
   let formularioHtml;
-  if (ehHome) {
+  if (ehParceiro) {
+    formularioHtml = '';
+  } else if (ehHome) {
     formularioHtml = secaoFormulario({ tipo: 'home' }, waHref);
   } else {
     const equipId = EQUIPAMENTO_POR_PASTA[catInfo.slug];
     if (!equipId) throw new Error(`Equipamento do formulário não encontrado para a categoria "${meta.categoria}" (${catInfo.slug}).`);
     formularioHtml = secaoFormulario({ tipo: 'nacional', equipamento: equipId }, waHref);
   }
+  const disclaimerFinal = ehParceiro
+    ? 'Este conteúdo é informativo e voltado a técnicos e empresas de assistência técnica. A Oficina de Clientes não promete faturamento nem contratação garantida; avaliação, orçamento e serviço são combinados diretamente entre técnico e cliente.'
+    : disclaimer;
 
   const graph = [
     {
@@ -599,8 +620,7 @@ ${GTM_HEAD}
 <link rel="icon" href="/assets/logo.webp"/>
 <link rel="canonical" href="${esc(url)}"/>
 <link rel="stylesheet" href="/chrome-v8.css"/>
-<link rel="stylesheet" href="/artigos/artigos.css"/>
-<link rel="stylesheet" href="/assets/formulario.css"/>
+<link rel="stylesheet" href="/artigos/artigos.css"/>${ehParceiro ? '' : '\n<link rel="stylesheet" href="/assets/formulario.css"/>'}
 <meta property="og:type" content="article"/>
 <meta property="og:locale" content="pt_BR"/>
 <meta property="og:site_name" content="Oficina de Clientes"/>
@@ -655,7 +675,7 @@ ${headerHtml()}
         ${resumoHtml}
         ${htmlCorpo}
         ${faqHtml}
-        <p class="art-disclaimer">${esc(disclaimer)}</p>
+        <p class="art-disclaimer">${esc(disclaimerFinal)}</p>
         <aside class="art-autor-bio" aria-label="Sobre a Equipe Oficina de Clientes">
           <img class="art-autor-logo" src="/assets/logo.webp" alt="" width="192" height="192" loading="lazy"/>
           <div class="art-autor-texto">
@@ -676,11 +696,12 @@ ${relHtml}
 <section class="art-cta-final" aria-labelledby="art-cta-titulo">
   <div class="art-wrap-narrow">
     <div class="art-cta-final-inner">
-      <small>PRECISA DE AJUDA?</small>
+      <small>${ehParceiro ? 'PARA TÉCNICOS PARCEIROS' : 'PRECISA DE AJUDA?'}</small>
       <h2 id="art-cta-titulo">${esc(ctaTitulo)}</h2>
       <p>${esc(ctaTexto)}</p>
-      <a class="art-btn-wa" href="${waHref}" data-defeito="${esc(defeito)}" rel="noopener noreferrer" target="_blank">${SVG_WA} ${esc(ctaBotao)}</a>
-      <p class="art-cta-links">Ou acesse <a href="${esc(catInfo.rota)}">${esc(catInfo.servico)}</a> para preencher o pedido.</p>
+      ${ehParceiro
+        ? `<a class="art-btn-wa" href="/parceiros/">Conhecer a parceria e cadastrar-se →</a>\n      <p class="art-cta-links">Prefere tirar dúvidas antes? <a href="${waHref}" rel="noopener noreferrer" target="_blank">Fale com nossa equipe pelo WhatsApp</a>.</p>`
+        : `<a class="art-btn-wa" href="${waHref}" data-defeito="${esc(defeito)}" rel="noopener noreferrer" target="_blank">${SVG_WA} ${esc(ctaBotao)}</a>\n      <p class="art-cta-links">Ou acesse <a href="${esc(catInfo.rota)}">${esc(catInfo.servico)}</a> para preencher o pedido.</p>`}
     </div>
   </div>
 </section>
@@ -688,8 +709,7 @@ ${relHtml}
 ${footerHtml()}
 ${waFlutuanteHtml(waMsg, defeito)}
 <script defer src="/chrome-v8.js"></script>
-<script defer src="/assets/oc-tracking.js"></script>
-<script defer src="/assets/formulario.js"></script>
+<script defer src="/assets/oc-tracking.js"></script>${ehParceiro ? '' : '\n<script defer src="/assets/formulario.js"></script>'}
 <script defer src="/artigos/artigo.js"></script>
 </body>
 </html>
@@ -709,7 +729,7 @@ function renderListagem(artigos) {
   const ordemPilulas = [
     'Geladeiras', 'Máquinas de lavar', 'Micro-ondas', 'Lava e seca', 'Ar-condicionado',
     'Adegas', 'Bebedouros', 'Câmara fria', 'Climatizadores', 'Refrigeração comercial',
-    'Guias gerais',
+    'Guias gerais', 'Para técnicos',
   ];
   catsAtivas.sort((a, b) => {
     const ia = ordemPilulas.indexOf(a.nome);
