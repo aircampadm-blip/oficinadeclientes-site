@@ -46,94 +46,70 @@ const DICA_CAMPINAS = '<p class="ocf-dica" data-dica-etiqueta>Se encontrar a eti
 export function secaoFormulario(pagina, waLink) {
   const home = pagina.tipo === 'home';
   const e = home ? null : EQUIPAMENTOS[pagina.equipamento];
-  const caption = home ? 'SOLICITE PELO SITE' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.caption : 'SOLICITE ATENDIMENTO';
-  const titulo = home ? 'Conte o que aconteceu. Um técnico parceiro entra em contato com você.' : e.sua + ' deu problema? Conte o que está acontecendo.';
-  const relatoEx = home ? 'Ex.: parou de gelar embaixo, o freezer continua normal' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.relato : 'Ex.: começou ontem, depois de uma queda de energia';
+  const caption = home ? 'ATENDIMENTO RÁPIDO' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.caption : 'ATENDIMENTO RÁPIDO';
+  const titulo = home ? 'Conte o que aconteceu. A Clara agiliza o seu atendimento.' : e.sua + ' deu problema? Fale com a Clara agora.';
   const campinas = pagina.tipo === 'campinas' && EXEMPLOS_CAMPINAS[e.pasta];
-  const sobre = campinas ? `<fieldset>
-<p class="ocf-erro" data-erro="defeitos" role="alert"></p>
-<label class="ocf-campo"><span>Quer contar mais? <small>· opcional</small></span><textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(campinas.relato)}"></textarea></label>
-${marcaEFoto(campinas.marca, DICA_CAMPINAS)}
-</fieldset>` : home
-    ? `<fieldset><legend>Qual equipamento?</legend>
-<div class="ocf-carrossel ocf-equipamentos" role="group" aria-label="Equipamento">${Object.entries(EQUIPAMENTOS).map(([id, item]) => cartao('equipamento', id, item.nome, item.icone)).join('')}</div>
-<span class="ocf-instrucao">Arraste para o lado para ver todos os equipamentos.</span>
-<p class="ocf-erro" data-erro="equipamento"></p>
-<label class="ocf-campo">O que está acontecendo?<textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
-<p class="ocf-erro" data-erro="defeitos"></p>
-${marcaEFoto('Ex.: Brastemp BRM44 ou está na etiqueta')}
-${SEGUNDO_EQUIPAMENTO}
-</fieldset>`
-    : `<fieldset><legend>${esc(e.sobre)}</legend>
-<div class="ocf-campo"><span>O que você percebeu? <small>· pode marcar mais de um · arraste para o lado</small></span><div class="ocf-carrossel" role="group" aria-label="O que você percebeu">${e.defeitos.map((nome) => cartao('defeitos', nome, nome, ICONES_DEFEITOS[nome])).join('')}</div></div>
-<p class="ocf-erro" data-erro="defeitos"></p>
-<label class="ocf-campo"><span>Ou conte com suas palavras</span><textarea name="relato" rows="3" maxlength="1000" placeholder="${esc(relatoEx)}"></textarea></label>
-${marcaEFoto(e.marca)}
-${SEGUNDO_EQUIPAMENTO}
-</fieldset>`;
+  const equipBotoes = Object.entries(EQUIPAMENTOS).map(([id, item]) => cartao('equipamento', id, item.nome, item.icone)).join('');
+  const defeitoBotoes = home ? '' : e.defeitos.map((nome) => `<button type="button" class="ocf-chip occ-defeito-chip" data-campo="defeitos" data-valor="${esc(nome)}" aria-pressed="false">${esc(nome)}</button>`).join('');
+  const perguntaDefeito = home ? 'Entendi! O que está acontecendo com o equipamento?' : `Entendi! O que está acontecendo com ${esc(e.sua.toLowerCase())}?`;
   return `${INICIO}
-<section class="ocf${campinas ? ' ocf-colado' : ''}"${campinas ? ` data-campinas="${esc(e.nome)}"` : ''} id="formulario" data-api="${API}"${home ? '' : ` data-equipamento="${pagina.equipamento}"`}>
+<section class="ocf${campinas ? ' ocf-colado' : ''}"${campinas ? ` data-campinas="${esc(e.nome)}"` : ''} id="formulario" data-api="${API}" data-whatsapp="${WHATSAPP}"${home ? '' : ` data-equipamento="${pagina.equipamento}" data-equipamento-nome="${esc(e.nome)}"`}>
 <div class="ocf-grade">
 ${campinas ? '' : `<div class="ocf-intro">
 <small>${esc(caption)}</small>
 <h2>${esc(titulo)}</h2>
+<ul class="occ-pontos"><li>✓ Recebimento 24h · visita conforme agenda do técnico</li><li>✓ Técnicos parceiros com cadastro conferido</li><li>✓ Visita só cobrada se você não aprovar o orçamento</li></ul>
 </div>`}
-<div class="ocf-cartao">
-<form class="ocf-form" novalidate>
-${sobre}
-<fieldset><legend>Onde fica o equipamento?</legend>
-<div class="ocf-cep"><label class="ocf-campo">CEP<input${campinas ? ' id="cep"' : ''} type="text" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"></label><a href="https://buscacepinter.correios.com.br/app/endereco/index.php" rel="noopener noreferrer" target="_blank">Não sei meu CEP</a></div>
-<p class="ocf-erro" data-erro="cep"></p>
-<div class="ocf-local" data-local hidden>${SVG_OK}<span><b data-lugar></b> · temos técnicos parceiros na sua região</span></div>
-<div class="ocf-tela" data-fora hidden>
-<h3>Ainda não temos técnicos parceiros em <span data-cidade></span></h3>
-<p>Se o equipamento estiver em outro endereço, troque o CEP abaixo.</p>
-<button type="button" class="ocf-secundario" data-trocar-cep>Trocar o CEP</button>
+<div class="ocf-cartao occ-card">
+<div class="occ-head">
+<div class="occ-id">
+<span class="occ-avatar" aria-hidden="true">C<i class="occ-online"></i></span>
+<div class="occ-identidade">
+<strong>Clara · Atendimento Oficina de Clientes</strong>
+<span>Recebimento 24h · visita conforme agenda do técnico</span>
 </div>
-<div data-dentro hidden>
-<label class="ocf-campo" data-rua-manual hidden>Rua<input type="text" name="rua" autocomplete="address-line1" maxlength="120" placeholder="Ex.: Rua das Flores"></label>
-<div class="ocf-endereco"><label class="ocf-campo ocf-numero">Número<input type="text" name="numero" maxlength="12" required placeholder="Ex.: 598"></label>
-<label class="ocf-campo"><span>Complemento <small>${campinas ? '· opcional' : '· se for prédio, bloco e apartamento'}</small></span><input type="text" name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Ex.: Bloco 1, apto 36"></label></div>
-<p class="ocf-erro" data-erro="rua"></p><p class="ocf-erro" data-erro="numero"></p>
-<p class="ocf-erro" data-erro="complemento"></p>
-<p class="ocf-dica">O endereço completo só aparece para o técnico que ${campinas ? 'assumir o atendimento' : 'aceitar o seu pedido'}.</p>
-${campinas ? '' : `<div class="ocf-campo"><span>Quando você precisa?</span><div class="ocf-chips" role="group" aria-label="Quando você precisa?">${chips('quando', QUANDO, (x) => x[1], (x) => x[0])}</div></div>
-<p class="ocf-erro" data-erro="quando"></p>`}
 </div>
-</fieldset>
-<fieldset data-contato hidden><legend>Como falamos com você?</legend>
-<div class="ocf-linha"><label class="ocf-campo">Seu primeiro nome<input type="text" name="nome" autocomplete="given-name" maxlength="40" placeholder="Ex.: Ana"></label><label class="ocf-campo">WhatsApp<input type="tel" name="whatsapp" inputmode="tel" autocomplete="tel-national" placeholder="(19) 90000-0000"></label></div>
-<p class="ocf-erro" data-erro="nome"></p><p class="ocf-erro" data-erro="whatsapp"></p>
-<label class="ocf-aceite"><input type="checkbox" name="aceite"><span>Li e aceito os <a href="https://portal.oficinadeclientes.com.br/termos-de-uso" rel="noopener" target="_blank">Termos de Uso</a> e a <a href="https://portal.oficinadeclientes.com.br/politica-de-privacidade" rel="noopener" target="_blank">Política de Privacidade</a>, e estou ciente da taxa de visita informada.</span></label>
-<p class="ocf-erro" data-erro="aceite"></p>
-<div class="ocf-taxa" data-taxa><b>Taxa de visita em <span data-cidade></span>: <span data-valor></span></b><br>Cobrada só se você não aprovar o orçamento do técnico.</div>
-</fieldset>
-<div class="ocf-alerta" data-falha hidden>Não foi possível enviar agora. <a href="${esc(waLink)}" rel="noopener noreferrer" target="_blank">Fale com a gente pelo WhatsApp</a>.</div>
-<button type="submit" class="ocf-botao" data-enviar>Solicitar atendimento</button>
-<p class="ocf-nota">${campinas ? 'No próximo passo, confirme sua solicitação pelo WhatsApp.' : 'No próximo passo você confirma o pedido com uma mensagem no WhatsApp.'}</p>
+<span class="occ-passo" data-occ-passo>Passo ${home ? '1' : '2'} de 3</span>
+</div>
+<form class="ocf-form occ-body" novalidate>
+<div class="occ-historico">
+<div class="occ-msg-user" data-occ-resp="1"${home ? ' hidden' : ''}><span data-occ-resp-texto="1">${home ? '' : esc(e.nome)}</span><button type="button" class="occ-alterar" data-occ-ir="1">Alterar</button></div>
+<div class="occ-msg-user" data-occ-resp="2" hidden><span data-occ-resp-texto="2"></span><button type="button" class="occ-alterar" data-occ-ir="2">Alterar</button></div>
+<div class="occ-msg-user" data-occ-resp="3" hidden><span data-occ-resp-texto="3"></span><button type="button" class="occ-alterar" data-occ-ir="3">Alterar</button></div>
+</div>
+<div class="occ-etapa" data-occ-etapa="1"${home ? '' : ' hidden'}>
+<div class="occ-msg-clara">Oi! Eu sou a <b>Clara</b>. Qual equipamento precisa de atendimento?</div>
+<div class="ocf-carrossel ocf-equipamentos" role="group" aria-label="Equipamento">${equipBotoes}</div>
+<p class="ocf-erro" data-erro="equipamento" role="alert"></p>
+</div>
+<div class="occ-etapa" data-occ-etapa="2"${home ? ' hidden' : ''}>
+<div class="occ-msg-clara" data-occ-perg-defeito>${perguntaDefeito}</div>
+<div class="occ-chips-defeito" data-occ-chips role="group" aria-label="O que está acontecendo">${defeitoBotoes}</div>
+<label class="occ-campo-wrap"><span class="occ-sr">Ou conte com suas palavras</span><input type="text" class="occ-input" name="relato" maxlength="300" placeholder="Ou conte rapidinho com suas palavras..."></label>
+<p class="ocf-erro" data-erro="defeitos" role="alert"></p>
+<button type="button" class="occ-btn-primario" data-occ-avancar="2">Continuar →</button>
+</div>
+<div class="occ-etapa" data-occ-etapa="3" hidden>
+<div class="occ-msg-clara">Quase pronto! Qual é o <b>CEP</b> ou <b>bairro e cidade</b> do atendimento?</div>
+<label class="occ-campo-wrap"><span class="occ-sr">CEP ou bairro e cidade</span><input${campinas ? ' id="cep"' : ''} type="text" class="occ-input" name="local" maxlength="120" autocomplete="postal-code" placeholder="Ex.: 13075-000 ou Taquaral, Campinas/SP"></label>
+<p class="occ-dica">Não sei meu CEP? Pode escrever só o bairro e a cidade.</p>
+<div class="occ-taxa-box" data-occ-taxa hidden></div>
+<div class="occ-taxa-box occ-taxa-padrao" data-occ-taxa-padrao>A visita técnica só é cobrada se o orçamento não for aprovado. A Clara confirma o valor da sua cidade no WhatsApp.</div>
+<p class="ocf-erro" data-erro="local" role="alert"></p>
+<button type="button" class="occ-btn-primario" data-occ-avancar="3">Ver resumo e ir para o WhatsApp →</button>
+</div>
+<div class="occ-etapa" data-occ-etapa="4" hidden>
+<div class="occ-msg-clara">Perfeito! Já deixei tudo resumido para você não precisar repetir no WhatsApp:</div>
+<div class="occ-resumo">
+<div class="occ-resumo-item"><div><small>Equipamento</small><strong data-occ-resumo="equipamento"></strong></div><button type="button" class="occ-editar" data-occ-ir="1">Editar</button></div>
+<div class="occ-resumo-item"><div><small>Problema</small><strong data-occ-resumo="problema"></strong></div><button type="button" class="occ-editar" data-occ-ir="2">Editar</button></div>
+<div class="occ-resumo-item"><div><small>Local</small><strong data-occ-resumo="local"></strong></div><button type="button" class="occ-editar" data-occ-ir="3">Editar</button></div>
+<p class="occ-resumo-taxa" data-occ-resumo-taxa>A visita técnica só é cobrada se o orçamento não for aprovado. A Clara confirma o valor da sua cidade no WhatsApp.</p>
+</div>
+<a class="ocf-botao ocf-botao-wa" data-clara-wa href="${esc(waLink)}" rel="noopener noreferrer" target="_blank"><span class="ocf-icone-wa">${SVG_WA}</span>Enviar resumo para a Clara no WhatsApp →</a>
+<p class="occ-fallback-copy">WhatsApp não abriu? <button type="button" class="ocf-link" data-occ-copiar>Copiar resumo para ${esc(WHATSAPP_VISIVEL)}</button> <span class="occ-copia-status" data-occ-copia-status role="status"></span></p>
+</div>
 </form>
-<div class="ocf-tela ocf-tela-a" data-tela-a hidden tabindex="-1">
-<h3>Falta só 1 toque</h3>
-<p class="ocf-chamada">Clique abaixo para confirmar sua ordem de serviço</p>
-<a class="ocf-botao ocf-botao-wa" data-confirmar href="#" rel="noopener noreferrer" target="_blank"><span class="ocf-icone-wa">${SVG_WA}</span>Clique aqui para confirmar</a>
-<p class="ocf-abertura-wa">O WhatsApp abre com a mensagem pronta. É só enviar.</p>
-<div class="ocf-alternativa-wa">
-<span>Se o WhatsApp não abrir, copie a mensagem e envie para <b>${esc(WHATSAPP_VISIVEL)}</b>.</span>
-<div class="ocf-linha-copiar">
-<div class="ocf-mensagem" data-mensagem></div>
-<button type="button" class="ocf-copiar" data-copiar><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h10v12H9zM5 15V3h10"/></svg><span data-copiar-rotulo>Copiar</span></button>
-</div>
-<span class="ocf-copia-status" data-copia-status role="status"></span>
-</div>
-<div class="ocf-qr" data-qr hidden></div>
-<p class="ocf-pequeno" data-vencido hidden>O prazo para confirmar acabou. <button type="button" class="ocf-link" data-recomecar>Enviar a ordem de serviço de novo</button></p>
-</div>
-<div class="ocf-tela" data-tela-b hidden tabindex="-1">
-<div class="ocf-ok"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-<h3>Pronto, <span data-nome></span>! Sua ordem de serviço nº <span data-numero-ordem></span> foi recebida.</h3>
-<p>Em breve um técnico entrará em contato com você pelo WhatsApp para combinar a visita. Você também vai receber uma confirmação nossa.</p>
-<div class="ocf-resumo" data-resumo></div>
-</div>
 </div>
 </div>
 </section>
@@ -243,9 +219,11 @@ function cabecaERodape(html, pagina) {
 /** Transforma uma página (idempotente). */
 export function transformar(original, pagina) {
   let html = trocarNumero(original);
-  // Campinas v2 usa o formulário das duas pranchetas diretamente no HTML.
+  // Campinas v2 preserva o layout das duas pranchetas e recebe o Chat da Clara entre <!-- formulario:inicio --> e <!-- formulario:fim -->.
   if (pagina.tipo === 'campinas' && html.includes('data-campinas-computador-v2')) {
-    return cabecaERodape(html, pagina);
+    const primeiro = html.match(/href="(https:\/\/wa\.me\/[^"]*)"/);
+    const waLink = primeiro ? primeiro[1] : `https://wa.me/${WHATSAPP}`;
+    return cabecaERodape(inserirFormulario(html, pagina, waLink), pagina);
   }
   const primeiro = html.match(/href="(https:\/\/wa\.me\/[^"]*)"/);
   const waLink = primeiro ? primeiro[1] : `https://wa.me/${WHATSAPP}`;
