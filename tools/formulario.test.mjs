@@ -136,21 +136,22 @@ test('funções puras do Chat da Clara: CEP, reais, problema, resumo e link What
   const resumo = U.montarResumoClara({
     equipamentoNome: 'Geladeira',
     problema: 'Não gela o refrigerador',
-    local: 'Taquaral, Campinas/SP (CEP 13075-000)',
+    local: 'Rua das Flores, 120 - Taquaral, Campinas (CEP 13075-000)',
   });
   assert.equal(
     resumo,
-    'Olá, Clara! Quero solicitar atendimento:\n• Equipamento: Geladeira\n• Problema: Não gela o refrigerador\n• Local: Taquaral, Campinas/SP (CEP 13075-000)',
+    'Olá, Clara! Quero solicitar atendimento:\n• Equipamento: Geladeira\n• Problema: Não gela o refrigerador\n• Endereço: Rua das Flores, 120 - Taquaral, Campinas (CEP 13075-000)',
   );
 
   const link = U.linkClaraWhatsApp({
     equipamentoNome: 'Geladeira',
     problema: 'Não liga',
-    local: 'Campinas/SP',
+    local: 'Rua das Flores, 120 - Taquaral, Campinas',
   });
   assert.ok(link.startsWith(`https://wa.me/${WHATSAPP}?text=`));
   assert.ok(decodeURIComponent(link).includes('• Equipamento: Geladeira'));
-  assert.ok(decodeURIComponent(link).includes('• Local: Campinas/SP'));
+  assert.ok(decodeURIComponent(link).includes('• Endereço: Rua das Flores, 120 - Taquaral, Campinas'));
+  assert.ok(ler('index.html').includes('Qual é o seu <b>endereço completo</b>'));
 });
 
 test('integração com oc-tracking.js, fallback de cópia e botão flutuante oculto no celular', () => {

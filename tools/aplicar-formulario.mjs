@@ -90,11 +90,11 @@ ${campinas ? '' : `<div class="ocf-intro">
 <button type="button" class="occ-btn-primario" data-occ-avancar="2">Continuar →</button>
 </div>
 <div class="occ-etapa" data-occ-etapa="3" hidden>
-<div class="occ-msg-clara">Quase pronto! Qual é o <b>CEP</b> ou <b>bairro e cidade</b> do atendimento?</div>
-<label class="occ-campo-wrap"><span class="occ-sr">CEP ou bairro e cidade</span><input${campinas ? ' id="cep"' : ''} type="text" class="occ-input" name="local" maxlength="120" autocomplete="postal-code" placeholder="Ex.: 13075-000 ou Taquaral, Campinas/SP"></label>
-<p class="occ-dica">Não sei meu CEP? Pode escrever só o bairro e a cidade.</p>
+<div class="occ-msg-clara">Quase pronto! Qual é o seu <b>endereço completo</b> para o atendimento? (rua, número, bairro e CEP, se souber)</div>
+<label class="occ-campo-wrap"><span class="occ-sr">Endereço completo</span><input${campinas ? ' id="cep"' : ''} type="text" class="occ-input" name="local" maxlength="160" autocomplete="street-address" placeholder="Ex.: Rua das Flores, 120 - Taquaral, Campinas (ou seu CEP)"></label>
+<p class="occ-dica">Se informar o CEP junto, já mostramos a taxa de visita da sua região.</p>
 <div class="occ-taxa-box" data-occ-taxa hidden></div>
-<div class="occ-taxa-box occ-taxa-padrao" data-occ-taxa-padrao>A visita técnica só é cobrada se o orçamento não for aprovado. A Clara confirma o valor da sua cidade no WhatsApp.</div>
+<div class="occ-taxa-box occ-taxa-padrao" data-occ-taxa-padrao>A visita técnica só é cobrada se o orçamento não for aprovado. A Clara confirma o valor da sua região no WhatsApp.</div>
 <p class="ocf-erro" data-erro="local" role="alert"></p>
 <button type="button" class="occ-btn-primario" data-occ-avancar="3">Ver resumo e ir para o WhatsApp →</button>
 </div>
@@ -103,8 +103,8 @@ ${campinas ? '' : `<div class="ocf-intro">
 <div class="occ-resumo">
 <div class="occ-resumo-item"><div><small>Equipamento</small><strong data-occ-resumo="equipamento"></strong></div><button type="button" class="occ-editar" data-occ-ir="1">Editar</button></div>
 <div class="occ-resumo-item"><div><small>Problema</small><strong data-occ-resumo="problema"></strong></div><button type="button" class="occ-editar" data-occ-ir="2">Editar</button></div>
-<div class="occ-resumo-item"><div><small>Local</small><strong data-occ-resumo="local"></strong></div><button type="button" class="occ-editar" data-occ-ir="3">Editar</button></div>
-<p class="occ-resumo-taxa" data-occ-resumo-taxa>A visita técnica só é cobrada se o orçamento não for aprovado. A Clara confirma o valor da sua cidade no WhatsApp.</p>
+<div class="occ-resumo-item"><div><small>Endereço</small><strong data-occ-resumo="local"></strong></div><button type="button" class="occ-editar" data-occ-ir="3">Editar</button></div>
+<p class="occ-resumo-taxa" data-occ-resumo-taxa>A visita técnica só é cobrada se o orçamento não for aprovado. A Clara confirma o valor da sua região no WhatsApp.</p>
 </div>
 <a class="ocf-botao ocf-botao-wa" data-clara-wa href="${esc(waLink)}" rel="noopener noreferrer" target="_blank"><span class="ocf-icone-wa">${SVG_WA}</span>Enviar resumo para a Clara no WhatsApp →</a>
 <p class="occ-fallback-copy">WhatsApp não abriu? <button type="button" class="ocf-link" data-occ-copiar>Copiar resumo para ${esc(WHATSAPP_VISIVEL)}</button> <span class="occ-copia-status" data-occ-copia-status role="status"></span></p>
