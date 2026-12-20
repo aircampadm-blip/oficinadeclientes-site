@@ -45,12 +45,12 @@
   U.montarResumoClara = function (dados) {
     var equip = String(dados && dados.equipamentoNome || 'Equipamento').trim();
     var prob = String(dados && dados.problema || '').trim();
-    var local = String(dados && dados.local || '').trim();
+    var endereco = String(dados && (dados.endereco || dados.local) || '').trim();
     return [
       'Olá, Clara! Quero solicitar atendimento:',
       '• Equipamento: ' + equip,
       '• Problema: ' + prob,
-      '• Local: ' + local,
+      '• Endereço: ' + endereco,
     ].join('\n');
   };
 
@@ -106,7 +106,7 @@
     }
 
     function textoTaxaFinal() {
-      return estado.taxaTexto || 'A visita técnica só é cobrada se o orçamento não for aprovado. A Clara confirma o valor da sua cidade no WhatsApp.';
+      return estado.taxaTexto || 'A visita técnica só é cobrada se o orçamento não for aprovado. A Clara confirma o valor da sua região no WhatsApp.';
     }
 
     function renderChipsEquipamento(id) {
@@ -185,9 +185,14 @@
         .then(function (d) {
           if (seq !== consultaSeq || !d || !d.cidade) return;
           var partes = [];
+          if (d.rua) partes.push(d.rua);
           if (d.bairro) partes.push(d.bairro);
           partes.push(d.cidade + (d.uf ? '/' + d.uf : ''));
-          estado.localResolvido = partes.join(', ') + ' (CEP ' + U.formatarCep(cep) + ')';
+          // Só substitui o texto pelo endereço da API se o cliente digitou apenas o CEP; se já escreveu rua/número, preserva o que digitou.
+          var soCep = /^[\d\s-]+$/.test(estado.localTexto.trim());
+          if (soCep) {
+            estado.localResolvido = partes.join(', ') + ' (CEP ' + U.formatarCep(cep) + ')';
+          }
           if (d.taxa && typeof d.taxa.centavos === 'number' && d.taxa.centavos > 0) {
             estado.taxaTexto = d.cidade + (d.uf ? '/' + d.uf : '') + ' · Taxa de visita: ' + U.reais(d.taxa.centavos) + ' — cobrada só se você não aprovar o orçamento.';
           } else {
@@ -260,7 +265,7 @@
         if (passo === 3) {
           estado.localTexto = inputLocal ? inputLocal.value.trim() : '';
           if (estado.localTexto.length < 3) {
-            erro('local', 'Informe o CEP ou o bairro e a cidade do atendimento.');
+            erro('local', 'Informe o endereço completo para o atendimento.');
             if (inputLocal) inputLocal.focus();
             return;
           }
