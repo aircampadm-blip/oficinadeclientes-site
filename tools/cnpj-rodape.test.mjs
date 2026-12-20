@@ -72,7 +72,7 @@ test('JSON-LD Organization tem taxID válido em Home, equipamentos e artigos', (
     }
   }
 
-  assert.equal(orgsComTaxId, 74, `esperava 74 nós Organization com taxID (1 home + 10 equipamentos + 1 parceiros + 62 artigos), encontrei ${orgsComTaxId}`);
+  assert.equal(orgsComTaxId, 76, `esperava 76 nós Organization com taxID (1 home + 10 equipamentos + 1 parceiros + 62 artigos + 2 LPs Campinas), encontrei ${orgsComTaxId}`);
 });
 
 test('gerador de /tecnicos/ herda rodapé com CNPJ', () => {

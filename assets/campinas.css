@@ -1,3 +1,4 @@
+.campinas-v2-conteudo{display:contents}.campinas-v2-computador{display:none!important}
 .cidade{margin-top:56px;display:grid;gap:22px;padding:26px 22px;border:1px solid #37648c;border-radius:22px;background:linear-gradient(140deg,#12395d,#0a2948)}.cidade small{color:#ffce08;font-weight:700;font-size:12px;letter-spacing:1.5px}.cidade h2{margin:8px 0 6px;font-size:28px;line-height:1.15;letter-spacing:-.8px}.cidade p{margin:0 0 16px;color:#c3d3e2}.bairros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.bairros span{font-size:13px;padding:6px 11px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff22}.bairros .mais{background:none;border-style:dashed;color:#c3d3e2}.cidade-mapa{position:relative;border-radius:16px;overflow:hidden}.cidade-mapa img{display:block;width:100%;height:auto}.cidade-mapa b{position:absolute;left:12px;bottom:12px;background:#ffce08;color:#0b2035;font-size:13px;padding:6px 12px;border-radius:999px}@media(min-width:900px){.cidade{grid-template-columns:1.2fr 1fr;align-items:center;padding:40px}.cidade h2{font-size:38px}}
 .ocf-sub{margin:10px 0 0;color:#c3d3e2}.review-track{scrollbar-width:none}.review-track::-webkit-scrollbar{display:none}.cidade{grid-template-columns:1fr!important}#marcas{margin-top:48px}
 .ocf.ocf-colado:not(.ocf-foco){background:none;padding-top:0;margin-top:-30px;padding-bottom:20px}#como{padding-top:30px!important}
@@ -25,3 +26,41 @@
 .hero .hero-grid{padding-bottom:40px!important}.hero>.curva-hero{position:absolute;left:-10%;right:-10%;bottom:-1px;height:36px;background:#061d35;border-radius:50% 50% 0 0/100% 100% 0 0;z-index:3}
 .issue-card{font:inherit;color:inherit;text-align:left;cursor:pointer}
 #defeitos{scroll-margin-top:38px}
+
+/* Lote 1 + Lote 2 — Otimização Mobile Quality Score + Conversão (Campinas Geladeiras e Máquinas de Lavar) */
+main.campinas-qs{display:flex;flex-direction:column}
+main.campinas-qs>.hero{order:1}
+main.campinas-qs>.campinas-marcas-mobile{order:2}
+main.campinas-qs>#defeitos{order:3}
+main.campinas-qs>.campinas-resumo-transparencia{order:4}
+main.campinas-qs>#formulario{order:5}
+main.campinas-qs>.campinas-wa-escape{order:6}
+main.campinas-qs>#avaliacoes{order:7}
+main.campinas-qs>#como{order:8}
+main.campinas-qs>#cidade{order:9}
+main.campinas-qs>.final-cta{order:10}
+main.campinas-qs>#duvidas{order:11}
+
+.campinas-qs .hero .hero-grid{padding-top:14px!important;padding-bottom:28px!important;gap:12px!important}
+.campinas-qs .hero .scene{height:170px!important;margin-top:4px!important}
+.campinas-qs .hero h1{margin:8px 0 8px!important;font-size:30px!important;line-height:1.12!important}
+.campinas-qs .hero .copy>p.campinas-v2-celular{margin:0 0 14px!important;font-size:14.5px!important;line-height:1.45!important;color:#d6e4f0}
+.campinas-qs .hero .buttons{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.campinas-selo-google{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 11px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff2b;color:#eef6ff;font-size:12px;font-weight:600;line-height:1.25}
+.campinas-selo-google .estrelas{color:#ffce08;letter-spacing:1px}
+.hero-wa-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;color:#e6f2ff;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;border-radius:10px}
+.hero-wa-link:hover,.hero-wa-link:focus-visible{color:#ffce08}
+.campinas-qs .hero-checks{margin-top:8px!important}
+
+.campinas-marcas-mobile{margin-top:16px;padding:16px 16px 14px;border-radius:16px;background:linear-gradient(145deg,#103252,#0a2540);border:1px solid #2b5478;color:#d6e4f0}
+.campinas-marcas-mobile strong{display:block;font-size:13px;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:.2px}
+.campinas-marcas-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.campinas-marcas-chips span{font-size:12px;font-weight:700;color:#0b2035;background:#f1f6fb;padding:4px 10px;border-radius:999px}
+.campinas-marcas-mobile p{margin:0;font-size:12.5px;line-height:1.45;color:#c3d8e9}
+
+.campinas-resumo-transparencia{margin-top:8px;margin-bottom:36px;padding:13px 15px;border-radius:14px;background:#0e2c49;border:1px solid #2c567a;color:#dce9f5;font-size:13.5px;line-height:1.48}
+.campinas-resumo-transparencia strong{color:#ffce08;font-weight:700}
+
+.campinas-wa-escape{margin-top:-8px;margin-bottom:18px;text-align:center}
+.campinas-wa-escape p{margin:0;padding:12px 14px;border-radius:14px;background:#0d2a47;border:1px solid #2a5378;color:#dce9f5;font-size:13.5px;line-height:1.45}
+.campinas-wa-escape a{display:inline-flex;align-items:center;min-height:44px;color:#ffce08;font-weight:800;text-decoration:underline;text-underline-offset:3px;margin-left:4px}

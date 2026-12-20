@@ -63,11 +63,44 @@
     window.dataLayer.push(d);
   }
 
+  function sistema(ua){
+    ua=String(ua||'');
+    if(/Android/i.test(ua))return 'android';
+    if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&/Mobile/i.test(ua)))return 'ios';
+    return 'outro';
+  }
+  function linksWhatsApp(link){
+    var m=/^https:\/\/wa\.me\/(\d{10,15})(?:\?text=([^#]*))?/.exec(String(link||''));
+    if(!m)return null;
+    var query='phone='+m[1]+(m[2]?'&text='+m[2]:'');
+    return {
+      web:link,
+      android:'intent://send?'+query+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(link)+';end',
+      ios:'whatsapp://send?'+query
+    };
+  }
+  function abrirDiretoNoApp(link,e){
+    var qual=sistema(navigator&&navigator.userAgent);
+    var links=linksWhatsApp(link);
+    if(!links||qual==='outro'||!e||typeof e.preventDefault!=='function')return false;
+    e.preventDefault();
+    if(qual==='android'){location.href=links.android;return true;}
+    var saiu=false,marcar=function(){if(document.hidden)saiu=true;};
+    if(document.addEventListener)document.addEventListener('visibilitychange',marcar);
+    location.href=links.ios;
+    setTimeout(function(){
+      if(document.removeEventListener)document.removeEventListener('visibilitychange',marcar);
+      if(!saiu&&!document.hidden)location.href=links.web;
+    },1500);
+    return true;
+  }
+
   document.addEventListener('click',function(e){
     if(!e.target.closest)return;
     var a=e.target.closest('a[href*="wa.me/"],a[href*="api.whatsapp.com"]');
     if(a){
       var extra={};
+      var destino=a.getAttribute('href');
       if(temId(clk)){
         try{
           /* codigo novo a cada clique, sempre sobre o link original */
@@ -76,13 +109,15 @@
           var c=codigo(),u=new URL(orig,location.href);
           var t=(u.searchParams.get('text')||'')+'\n\nCódigo de atendimento: '+c;
           u.search='?text='+encodeURIComponent(t);
-          a.setAttribute('href',u.toString());
+          destino=u.toString();
+          a.setAttribute('href',destino);
           extra.oc_codigo=c;
           var corpo=todosIds(clk);corpo.codigo=c;corpo.publico=a.getAttribute('data-publico')||publico;corpo.base='politica';corpo.version=VERSAO;
           if(navigator.sendBeacon)navigator.sendBeacon(REGISTRO,JSON.stringify(corpo));
         }catch(x){}
       }
       evento('whatsapp_click',a,extra);
+      abrirDiretoNoApp(destino,e);
       return;
     }
     var p=e.target.closest('a[href*="portal.oficinadeclientes.com.br"]');

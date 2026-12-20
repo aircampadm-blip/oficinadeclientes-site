@@ -1,0 +1,77 @@
+// Testes do Plano Unificado (Lote 1 + Lote 2) nas LPs de Campinas (geladeiras e máquinas de lavar).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ler = (rel) => readFileSync(join(RAIZ, rel), 'utf8');
+
+const LPS = [
+  {
+    arquivo: 'campinas/geladeiras/index.html',
+    termos: [/frost free/i, /duplex/i, /inverter/i, /side by side/i],
+    preload: /<link rel="preload" as="image" href="\/assets\/geladeira\.webp"[^>]*fetchpriority="high">/,
+  },
+  {
+    arquivo: 'campinas/maquinas-de-lavar/index.html',
+    termos: [/lavadoras?/i, /abertura superior/i, /lava e seca/i],
+    preload: /<link rel="preload" as="image" href="\/assets\/hero9\/maquinas-de-lavar\.webp"[^>]*fetchpriority="high">/,
+  },
+];
+
+test('chrome-v8.css não possui lixo de sintaxe $1/$2', () => {
+  const css = ler('chrome-v8.css');
+  assert.doesNotMatch(css, /^\$1$/m);
+  assert.doesNotMatch(css, /^\$2$/m);
+});
+
+test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 de performance, SEO e UX mobile', () => {
+  for (const lp of LPS) {
+    const html = ler(lp.arquivo);
+
+    // Performance mobile: noindex, preload, media desktop no CSS, GTM após meta/CSS, width/height no logo e Hero
+    assert.match(html, /<meta name="robots" content="noindex,follow">/, lp.arquivo);
+    assert.match(html, lp.preload, lp.arquivo);
+    assert.match(html, /href="\/assets\/campinas-computador-v2\.css" media="\(min-width:900px\)"/, lp.arquivo);
+    assert.ok(html.indexOf('<meta charset="utf-8">') < html.indexOf('GTM-TJB9ZRHP'), `${lp.arquivo}: GTM deve vir depois de charset`);
+    assert.ok(html.indexOf('campinas-computador-v2.css') < html.indexOf('GTM-TJB9ZRHP'), `${lp.arquivo}: GTM deve vir depois do CSS`);
+    assert.equal((html.match(/src="\/assets\/logo\.webp" width="192" height="192"/g) || []).length, 2, `${lp.arquivo}: logo sem width/height no header e footer`);
+    assert.match(html, /class="fridge"[^>]*width="\d+" height="\d+"/, `${lp.arquivo}: imagem do Hero sem width/height`);
+
+    // Schema JSON-LD Service (Campinas) + FAQPage
+    const m = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(m, `${lp.arquivo}: JSON-LD ausente`);
+    const graph = JSON.parse(m[1])['@graph'];
+    const svc = graph.find((n) => n['@type'] === 'Service');
+    const faq = graph.find((n) => n['@type'] === 'FAQPage');
+    assert.ok(svc && svc.areaServed?.name === 'Campinas' && svc.provider?.taxID === '57.046.978/0001-01', `${lp.arquivo}: Service inválido`);
+    assert.ok(faq && Array.isArray(faq.mainEntity) && faq.mainEntity.length >= 5, `${lp.arquivo}: FAQPage inválido`);
+
+    // Transparência, multimarcas mobile, termos comerciais, Hero enxuto e escape WhatsApp
+    assert.match(html, /class="campinas-qs"/, lp.arquivo);
+    assert.match(html, /campinas-selo-google/, lp.arquivo);
+    assert.match(html, /hero-wa-link/, lp.arquivo);
+    assert.match(html, /campinas-marcas-mobile/, lp.arquivo);
+    assert.match(html, /não somos assistência técnica autorizada/i, lp.arquivo);
+    assert.match(html, /campinas-resumo-transparencia/, lp.arquivo);
+    assert.match(html, /cadastro conferido em Campinas/i, lp.arquivo);
+    assert.match(html, /campinas-wa-escape/, lp.arquivo);
+    for (const termo of lp.termos) assert.match(html, termo, `${lp.arquivo}: termo ${termo} ausente`);
+
+    // Compliance: sem visita grátis ou preço fixo
+    assert.doesNotMatch(html, /visita gr[áa]tis|pre[çc]o fixo/i, lp.arquivo);
+  }
+
+  // Específico de máquinas de lavar: sem sizes órfão no <img> e aviso de transparência das avaliações visível no mobile
+  const maq = ler('campinas/maquinas-de-lavar/index.html');
+  assert.doesNotMatch(maq, /<img[^>]*class="fridge"[^>]*sizes=/);
+  assert.match(maq, /<p class="campinas-v2-celular">Avaliações reais, publicadas no Google[^<]*As avaliações não são específicas desta categoria\.<\/p>/);
+
+  // CSS mobile de Campinas oculta desktop quando campinas-computador-v2.css não carrega e reordena #avaliacoes
+  const css = ler('assets/campinas.css');
+  assert.match(css, /\.campinas-v2-computador\{display:none!important\}/);
+  assert.match(css, /main\.campinas-qs>#avaliacoes\{order:7\}/);
+  assert.match(css, /\.campinas-qs \.hero \.scene\{height:170px!important/);
+});

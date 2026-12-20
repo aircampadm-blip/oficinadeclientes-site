@@ -39,4 +39,7 @@
   .wrap.brands strong{display:flex;align-items:center;justify-content:center}
   section.ocf{padding-bottom:28px!important}
   .wrap.how{margin-top:0!important;padding-top:24px!important}
+  .campinas-wa-escape{margin:0 auto 24px;max-width:600px;text-align:center}
+  .campinas-wa-escape p{margin:0;padding:12px 16px;border-radius:14px;background:#0d2a47;border:1px solid #2a5378;color:#dce9f5;font-size:14px;line-height:1.45}
+  .campinas-wa-escape a{color:#ffce08;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 }
