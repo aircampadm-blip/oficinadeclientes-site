@@ -201,15 +201,27 @@ html:has(.oc-header) .ocf{scroll-margin-top:64px} /* só com o cabeçalho fixo (
 .ocf-qr{width:208px;max-width:100%;margin:16px auto;background:white}
 .ocf-qr svg{display:block;width:100%;height:auto}
 
-/* Chat Conversacional Rápido da Clara no Site (PR #76) */
-.occ-pontos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45;color:#cfe0f2}
-.ocf-cartao.occ-card{padding:0;gap:0;max-width:600px;border:1px solid #dce4ed;overflow:hidden}
-.occ-head{background:#10233a;color:#fff;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.occ-id{display:flex;align-items:center;gap:12px;min-width:0}
-.occ-avatar{position:relative;flex:none;width:42px;height:42px;border-radius:50%;background:#ffce08;color:#10233a;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center}
+/* Chat Conversacional Rápido da Clara no Site (PR #76 + ajuste visual PR #78) */
+.ocf-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1120px;margin:0 auto;align-items:center}
+.ocf-grade>.ocf-intro{padding-top:0;gap:12px;margin-bottom:0;min-width:0}
+.ocf-grade>.ocf-cartao{width:100%;max-width:600px;margin:0 auto}
+@media (min-width:900px){
+  .ocf-grade{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-areas:"titulo cartao";column-gap:48px;align-items:center}
+  .ocf-grade>.ocf-intro{grid-area:titulo;padding-top:0;gap:16px}
+  .ocf-grade>.ocf-cartao{grid-area:cartao;margin:0 0 0 auto}
+  body.art-page .ocf-grade{grid-template-columns:minmax(0,1fr);grid-template-areas:"titulo" "cartao";max-width:680px;gap:20px}
+  body.art-page .ocf-grade>.ocf-cartao{max-width:100%;margin:0 auto}
+}
+.occ-pontos{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45;color:#dbe9f8}
+.occ-pontos li{display:flex;align-items:flex-start;gap:10px}
+.occ-check{flex:none;margin-top:3px;color:#ffce08}
+.ocf-cartao.occ-card{padding:0;gap:0;width:100%;max-width:600px;border:1px solid #dce4ed;overflow:hidden}
+.occ-head{background:#10233a;color:#fff;padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.occ-id{display:flex;align-items:center;gap:11px;min-width:0}
+.occ-avatar{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:#ffce08;color:#10233a;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .occ-online{position:absolute;right:0;bottom:0;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid #10233a}
 .occ-identidade{display:flex;flex-direction:column;gap:2px;min-width:0}
-.occ-identidade strong{font-size:15px;line-height:1.2;font-weight:700;color:#fff}
+.occ-identidade strong{font-size:14.5px;line-height:1.2;font-weight:700;color:#fff}
 .occ-identidade span{font-size:12px;line-height:1.3;color:#cbd5e1}
 .occ-passo{flex:none;font-size:11px;font-weight:700;background:rgba(255,206,8,.16);color:#ffce08;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .ocf-form.occ-body{background:#f8fafc;padding:20px;gap:14px}
@@ -245,12 +257,17 @@ html:has(.oc-header) .ocf{scroll-margin-top:64px} /* só com o cabeçalho fixo (
 .ocf .occ-card .ocf-icone-wa svg{width:20px;height:20px}
 .occ-fallback-copy{margin:0;text-align:center;font-size:13px;line-height:1.45;color:#52657a}
 .occ-copia-status{display:inline-block;margin-left:4px;font-weight:700;color:#15803d}
-@media (max-width:600px){
-  .ocf{padding:28px 14px 44px}
-  .ocf-intro h2{font-size:26px}
-  .occ-pontos{font-size:13.5px;gap:6px}
-  .occ-head{padding:14px}
-  .occ-identidade strong{font-size:14px}
-  .ocf-form.occ-body{padding:16px 14px;gap:12px}
+@media (max-width:899px){
+  .ocf{padding:24px 14px 36px}
+  .ocf-grade{gap:16px}
+  .ocf-intro h2{font-size:25px;line-height:1.15}
+  .occ-pontos{font-size:13px;gap:6px}
+  .occ-head{padding:12px 14px;gap:8px;flex-wrap:wrap}
+  .occ-avatar{width:36px;height:36px;font-size:15px}
+  .occ-identidade strong{font-size:13.5px}
+  .occ-identidade span{font-size:11.5px}
+  .ocf-form.occ-body{padding:14px;gap:12px}
+  .occ-msg-clara{font-size:14px;padding:11px 13px;max-width:100%}
+  .occ-defeito-chip{font-size:13px;padding:9px 12px}
   .ocf .occ-card .ocf-botao-wa{font-size:15px}
 }

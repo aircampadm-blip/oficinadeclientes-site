@@ -43,23 +43,25 @@ const EXEMPLOS_CAMPINAS = {
 };
 const DICA_CAMPINAS = '<p class="ocf-dica" data-dica-etiqueta>Se encontrar a etiqueta com a marca e o modelo, mande uma foto. Ajuda o técnico a conhecer o equipamento antes da visita.</p>';
 
+const SVG_CHECK = '<svg class="occ-check" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
 export function secaoFormulario(pagina, waLink) {
   const home = pagina.tipo === 'home';
   const e = home ? null : EQUIPAMENTOS[pagina.equipamento];
-  const caption = home ? 'ATENDIMENTO RÁPIDO' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.caption : 'ATENDIMENTO RÁPIDO';
-  const titulo = home ? 'Conte o que aconteceu. A Clara agiliza o seu atendimento.' : e.sua + ' deu problema? Fale com a Clara agora.';
   const campinas = pagina.tipo === 'campinas' && EXEMPLOS_CAMPINAS[e.pasta];
+  const caption = home ? 'ATENDIMENTO RÁPIDO' : campinas ? 'ATENDIMENTO EM CAMPINAS' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.caption : 'ATENDIMENTO RÁPIDO';
+  const titulo = campinas ? 'Peça seu técnico em menos de 1 minuto' : home ? 'Peça seu técnico em menos de 1 minuto' : e.sua + ' deu problema? Fale com a Clara agora.';
   const equipBotoes = Object.entries(EQUIPAMENTOS).map(([id, item]) => cartao('equipamento', id, item.nome, item.icone)).join('');
   const defeitoBotoes = home ? '' : e.defeitos.map((nome) => `<button type="button" class="ocf-chip occ-defeito-chip" data-campo="defeitos" data-valor="${esc(nome)}" aria-pressed="false">${esc(nome)}</button>`).join('');
   const perguntaDefeito = home ? 'Entendi! O que está acontecendo com o equipamento?' : `Entendi! O que está acontecendo com ${esc(e.sua.toLowerCase())}?`;
   return `${INICIO}
 <section class="ocf${campinas ? ' ocf-colado' : ''}"${campinas ? ` data-campinas="${esc(e.nome)}"` : ''} id="formulario" data-api="${API}" data-whatsapp="${WHATSAPP}"${home ? '' : ` data-equipamento="${pagina.equipamento}" data-equipamento-nome="${esc(e.nome)}"`}>
 <div class="ocf-grade">
-${campinas ? '' : `<div class="ocf-intro">
+<div class="ocf-intro">
 <small>${esc(caption)}</small>
 <h2>${esc(titulo)}</h2>
-<ul class="occ-pontos"><li>✓ Recebimento 24h · visita conforme agenda do técnico</li><li>✓ Técnicos parceiros com cadastro conferido</li><li>✓ Visita só cobrada se você não aprovar o orçamento</li></ul>
-</div>`}
+<ul class="occ-pontos"><li>${SVG_CHECK}<span>Recebimento 24h · visita conforme agenda do técnico</span></li><li>${SVG_CHECK}<span>Técnicos parceiros com cadastro conferido</span></li><li>${SVG_CHECK}<span>Visita só cobrada se o orçamento não for aprovado</span></li></ul>
+</div>
 <div class="ocf-cartao occ-card">
 <div class="occ-head">
 <div class="occ-id">
