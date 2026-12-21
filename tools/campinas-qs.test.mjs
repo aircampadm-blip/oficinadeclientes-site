@@ -49,15 +49,19 @@ test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 
     assert.ok(svc && svc.areaServed?.name === 'Campinas' && svc.provider?.taxID === '57.046.978/0001-01', `${lp.arquivo}: Service inválido`);
     assert.ok(faq && Array.isArray(faq.mainEntity) && faq.mainEntity.length >= 5, `${lp.arquivo}: FAQPage inválido`);
 
-    // Transparência, multimarcas mobile, termos comerciais, Hero enxuto e escape WhatsApp
+    // Transparência, multimarcas mobile com logos, limpeza PR #80 (sem hero-wa-link, sem 8 cards, sem escape WA)
     assert.match(html, /class="campinas-qs"/, lp.arquivo);
     assert.match(html, /campinas-selo-google/, lp.arquivo);
-    assert.match(html, /hero-wa-link/, lp.arquivo);
+    assert.doesNotMatch(html, /hero-wa-link|Ou chame direto pelo WhatsApp/, lp.arquivo);
+    assert.match(html, /Atendimento rápido em domicílio/, lp.arquivo);
     assert.match(html, /campinas-marcas-mobile/, lp.arquivo);
-    assert.match(html, /não somos assistência técnica autorizada/i, lp.arquivo);
-    assert.match(html, /campinas-resumo-transparencia/, lp.arquivo);
-    assert.match(html, /cadastro conferido em Campinas/i, lp.arquivo);
-    assert.match(html, /campinas-wa-escape/, lp.arquivo);
+    assert.match(html, /campinas-marcas-logos/, lp.arquivo);
+    assert.match(html, /\/assets\/marcas\//, lp.arquivo);
+    assert.match(html, /campinas-marca-outras">e outras<\/span>/, lp.arquivo);
+    assert.doesNotMatch(html, /issues-grid|class="issue-card"/, lp.arquivo);
+    assert.doesNotMatch(html, /campinas-wa-escape|Prefere resolver direto\?/, lp.arquivo);
+    assert.match(html, /FALE COM A CLARA/, lp.arquivo);
+    assert.match(html, /Qual problema .+ apresenta\?/, lp.arquivo);
     for (const termo of lp.termos) assert.match(html, termo, `${lp.arquivo}: termo ${termo} ausente`);
 
     // Compliance: sem visita grátis ou preço fixo

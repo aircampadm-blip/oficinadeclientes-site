@@ -27,14 +27,13 @@ const MEDIR=`<!doctype html><meta charset="utf-8"><iframe id="f" style="border:0
 const f=document.getElementById('f'),r=document.getElementById('r'),dorme=ms=>new Promise(x=>setTimeout(x,ms));
 f.onload=async()=>{try{
  const w=f.contentWindow,d=w.document;await dorme(400);
- const campinas=!!d.querySelector('[data-campinas]');
- const links=[...d.querySelectorAll(campinas?'a[href="#defeitos"]':'a[href="#formulario"],a[href$="/#formulario"]')].filter(a=>a.getClientRects().length);
+ const links=[...d.querySelectorAll('a[href="#formulario"],a[href$="/#formulario"]')].filter(a=>a.getClientRects().length);
  const res=[];
  for(const [i,a] of links.entries()){
   w.scrollTo({top:0,behavior:'instant'});await dorme(150);
   a.click();await dorme(1400);
-  const cab=d.querySelector('.oc-header'),h2=d.querySelector(campinas?'#defeitos h2':'#formulario h2'),
-   campo=campinas?d.querySelector('.issue-card'):[...d.querySelectorAll('#formulario .ocf-form button,#formulario .ocf-form input,#formulario .ocf-form textarea,#formulario .ocf-form select')].find(e=>e.getClientRects().length);
+  const cab=d.querySelector('.oc-header'),h2=d.querySelector('#formulario h2'),
+   campo=[...d.querySelectorAll('#formulario .ocf-form button,#formulario .ocf-form input,#formulario .ocf-form textarea,#formulario .ocf-form select')].find(e=>e.getClientRects().length);
   res.push({i,alto:w.innerHeight,texto:a.textContent.trim().slice(0,40),cab:cab?Math.round(cab.getBoundingClientRect().bottom):0,
    h2:Math.round(h2.getBoundingClientRect().top),campoTopo:Math.round(campo.getBoundingClientRect().top),campoFim:Math.round(campo.getBoundingClientRect().bottom)});
  }
