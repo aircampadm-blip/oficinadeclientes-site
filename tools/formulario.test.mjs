@@ -176,10 +176,11 @@ test('integração com oc-tracking.js, fallback de cópia e botão flutuante ocu
   assert.ok(ler('index.html').includes(`Copiar resumo para ${WHATSAPP_VISIVEL}`));
 });
 
-test('Campinas preserva noindex,follow, zero AirCamp e taxa de visita sem valor fixo em R$', () => {
+test('Campinas preserva política de indexação (2 indexáveis + 8 noindex), zero AirCamp e taxa de visita sem valor fixo em R$', () => {
+  const indexaveis = new Set(['campinas/geladeiras/index.html', 'campinas/maquinas-de-lavar/index.html']);
   for (const p of paginas().filter((x) => x.tipo === 'campinas')) {
     const html = ler(p.arquivo);
-    assert.match(html, /content="noindex,\s*follow"/i, p.arquivo);
+    assert.match(html, indexaveis.has(p.arquivo) ? /content="index,\s*follow"/i : /content="noindex,\s*follow"/i, p.arquivo);
     assert.doesNotMatch(html, /aircamp/i, p.arquivo);
     assert.match(html, /cobrada apenas se o orçamento não for aprovado/i, p.arquivo);
   }

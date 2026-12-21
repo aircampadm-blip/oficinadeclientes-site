@@ -22,7 +22,7 @@ function existeRotaLocal(url) {
 
 test('gerador de artigos é idempotente (--conferir sem pendências)', () => {
   const res = gerarTudo({ conferir: true });
-  assert.equal(res.total, 62);
+  assert.equal(res.total, 70);
   assert.deepEqual(res.alterados, []);
 });
 
@@ -40,7 +40,7 @@ test('listagem /artigos/ tem 57 cards, destaque, busca, paginação e só pílul
   assert.doesNotMatch(html, /assets\/formulario\.(css|js)/);
 
   const cards = html.match(/class="art-card"/g) || [];
-  assert.equal(cards.length, 62);
+  assert.equal(cards.length, 70);
 
   const pilulas = [...html.matchAll(/class="art-pilula"[^>]*data-categoria="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(pilulas, [
@@ -53,7 +53,7 @@ test('listagem /artigos/ tem 57 cards, destaque, busca, paginação e só pílul
 
 test('cada um dos 57 artigos tem estrutura, JSON-LD, data-defeito, relacionados e sem links quebrados', () => {
   const artigos = carregarArtigos();
-  assert.equal(artigos.length, 62);
+  assert.equal(artigos.length, 70);
 
   for (const a of artigos) {
     const html = readFileSync(join(RAIZ, 'artigos', a.meta.slug, 'index.html'), 'utf8');
@@ -99,7 +99,8 @@ test('cada um dos 57 artigos tem estrutura, JSON-LD, data-defeito, relacionados 
     // Bloco discreto do meio: mantém link SEO no texto e botão aponta para #formulario (cliente) ou /parceiros/ (parceiro)
     const ctaMeio = html.match(/<aside class="art-cta-meio">[\s\S]*?<\/aside>/);
     assert.ok(ctaMeio, `sem .art-cta-meio em ${a.meta.slug}`);
-    assert.match(ctaMeio[0], new RegExp(`<p>[\\s\\S]*href="${a.catInfo.rota}"[\\s\\S]*<\\/p>`), `link SEO ausente em .art-cta-meio de ${a.meta.slug}`);
+    const rotaEsperada = (a.meta.link_interno || a.catInfo.rota).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    assert.match(ctaMeio[0], new RegExp(`<p>[\\s\\S]*href="${rotaEsperada}"[\\s\\S]*<\\/p>`), `link SEO ausente em .art-cta-meio de ${a.meta.slug}`);
     if (ehParceiro) {
       assert.match(ctaMeio[0], /<a class="art-btn-inline" href="\/parceiros\/">Conhecer a parceria →<\/a>/, `botão .art-btn-inline incorreto em ${a.meta.slug}`);
     } else {
@@ -138,25 +139,34 @@ test('cada um dos 57 artigos tem estrutura, JSON-LD, data-defeito, relacionados 
   }
 });
 
-test('sitemap.xml inclui /artigos/, os 57 artigos e /geladeiras/ atualizado, sem /campinas/', () => {
+test('sitemap.xml inclui /artigos/, os 70 artigos, /campinas/geladeiras/ e /campinas/maquinas-de-lavar/ (sem as outras 8 /campinas/)', () => {
   const sm = readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8');
-  assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/geladeiras\/<\/loc><lastmod>2026-12-19<\/lastmod>/);
-  assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/artigos\/<\/loc><lastmod>2026-12-19<\/lastmod>/);
-  assert.doesNotMatch(sm, /\/campinas\//);
+  assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/geladeiras\/<\/loc><lastmod>2026-12-21<\/lastmod>/);
+  assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/artigos\/<\/loc><lastmod>2026-12-21<\/lastmod>/);
+  assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/campinas\/geladeiras\/<\/loc>/);
+  assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/campinas\/maquinas-de-lavar\/<\/loc>/);
+  assert.doesNotMatch(sm, /\/campinas\/(adegas|ar-condicionado|bebedouros|camara-fria|climatizadores|lava-e-seca|micro-ondas|refrigeracao-comercial)\//);
+  assert.equal((sm.match(/<url>/g) || []).length, 86);
   for (const a of carregarArtigos()) {
     assert.match(sm, new RegExp(`<loc>https://oficinadeclientes\\.com\\.br/artigos/${a.meta.slug}/</loc>`));
   }
 });
 
-test('/geladeiras/ está em escopo nacional e /campinas/geladeiras/ segue noindex,follow', () => {
+test('/geladeiras/ está em escopo nacional e /campinas/geladeiras/ + /campinas/maquinas-de-lavar/ estão index,follow (outras 8 noindex)', () => {
   const gel = readFileSync(join(RAIZ, 'geladeiras/index.html'), 'utf8');
   const title = gel.match(/<title>([^<]+)<\/title>/)?.[1] || '';
   assert.doesNotMatch(title, /Campinas/i);
   assert.match(gel, /"areaServed":\s*\{"@type":\s*"Country",\s*"name":\s*"BR"\}/);
   assert.match(gel, /perto de você/);
 
-  const camp = readFileSync(join(RAIZ, 'campinas/geladeiras/index.html'), 'utf8');
-  assert.match(camp, /<meta name="robots" content="noindex,follow">/);
+  for (const rel of ['campinas/geladeiras/index.html', 'campinas/maquinas-de-lavar/index.html']) {
+    const camp = readFileSync(join(RAIZ, rel), 'utf8');
+    assert.match(camp, /<meta name="robots" content="index,follow">/, rel);
+  }
+  for (const d of ['adegas', 'ar-condicionado', 'bebedouros', 'camara-fria', 'climatizadores', 'lava-e-seca', 'micro-ondas', 'refrigeracao-comercial']) {
+    const camp = readFileSync(join(RAIZ, `campinas/${d}/index.html`), 'utf8');
+    assert.match(camp, /<meta name="robots" content="noindex,follow">/, d);
+  }
 });
 
 test('15 páginas institucionais têm link Artigos no menu superior e no rodapé', () => {
@@ -182,7 +192,7 @@ test('links internos de artigos/index.html existem no repositório', () => {
     assert.ok(existeRotaLocal(m[1]), `link quebrado "${m[1]}" em artigos/index.html`);
   }
   const pastas = readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true }).filter(d => d.isDirectory());
-  assert.equal(pastas.length, 62);
+  assert.equal(pastas.length, 70);
   for (const rel of ['artigos/index.html', ...pastas.map(d => `artigos/${d.name}/index.html`)]) {
     const arq = readFileSync(join(RAIZ, rel), 'utf8');
     const nav = arq.match(/<nav[^>]*class="oc-links"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
@@ -192,15 +202,15 @@ test('links internos de artigos/index.html existem no repositório', () => {
 
 test('57 artigos possuem capas próprias WebP 16:9 (1280x720) únicas, alts únicos e og:image JPG único sem .is-contain', () => {
   const artigos = carregarArtigos();
-  assert.equal(artigos.length, 62);
+  assert.equal(artigos.length, 70);
 
   const altsJson = JSON.parse(readFileSync(join(RAIZ, 'tools/artigos/capa-alt.json'), 'utf8'));
   const arqsCapas = readdirSync(join(RAIZ, 'assets/artigos'));
   const webps = arqsCapas.filter(f => f.endsWith('.webp')).sort();
   const jpgs = arqsCapas.filter(f => f.endsWith('.jpg')).sort();
-  assert.equal(webps.length, 62, 'esperados exatamente 62 arquivos WebP em assets/artigos/');
-  assert.equal(jpgs.length, 62, 'esperados exatamente 62 arquivos JPG em assets/artigos/ para og:image');
-  assert.equal(Object.keys(altsJson).length, 62, 'esperadas exatamente 62 chaves em tools/artigos/capa-alt.json');
+  assert.equal(webps.length, 70, 'esperados exatamente 70 arquivos WebP em assets/artigos/');
+  assert.equal(jpgs.length, 70, 'esperados exatamente 70 arquivos JPG em assets/artigos/ para og:image');
+  assert.equal(Object.keys(altsJson).length, 70, 'esperadas exatamente 70 chaves em tools/artigos/capa-alt.json');
 
   const capasVistas = new Set();
   const altsVistos = new Set();
@@ -251,9 +261,9 @@ test('57 artigos possuem capas próprias WebP 16:9 (1280x720) únicas, alts úni
     );
   }
 
-  assert.equal(capasVistas.size, 62);
-  assert.equal(altsVistos.size, 62);
-  assert.equal(ogsVistos.size, 62);
+  assert.equal(capasVistas.size, 70);
+  assert.equal(altsVistos.size, 70);
+  assert.equal(ogsVistos.size, 70);
 });
 
 test('sem "Conheça nosso aplicativo" nem links para /aplicativo/ nos HTMLs (preservando /aplicativo/ e rodapé Para técnicos)', () => {
@@ -272,7 +282,7 @@ test('sem "Conheça nosso aplicativo" nem links para /aplicativo/ nos HTMLs (pre
       .filter(d => d.isDirectory())
       .map(d => `artigos/${d.name}/index.html`),
   ];
-  assert.equal(htmls.length, 88);
+  assert.equal(htmls.length, 96);
   for (const rel of htmls) {
     const html = readFileSync(join(RAIZ, rel), 'utf8');
     assert.doesNotMatch(html, /conhe[cç]a\s+nosso\s+aplicativo/i, `"Conheça nosso aplicativo" ainda presente em ${rel}`);
@@ -308,7 +318,7 @@ test('SEO P0+P1: titles <= 60 únicos nos 54 artigos, licencas noindex, areaServ
     const h1Raw = html.match(/<h1>([^<]+)<\/h1>/)?.[1];
     assert.equal(decodeHtml(h1Raw || ''), a.meta.titulo, `H1 alterado indevidamente em ${a.meta.slug}`);
   }
-  assert.equal(titlesVistos.size, 62);
+  assert.equal(titlesVistos.size, 70);
 
   // 2. P1: licencas.html noindex,nofollow
   const licencas = readFileSync(join(RAIZ, 'aplicativo/assets/licencas.html'), 'utf8');
@@ -389,9 +399,9 @@ test('SEO/E-E-A-T: /sobre/, micro-bio nos 54 artigos, sameAs + WebSite + title <
   // 2. sitemap.xml com 71 URLs incluindo /sobre/ e 57 artigos
   const sm = readFileSync(join(RAIZ, 'sitemap.xml'), 'utf8');
   const locs = sm.match(/<loc>/g) || [];
-  assert.equal(locs.length, 76, `esperadas 76 URLs no sitemap.xml, encontradas ${locs.length}`);
+  assert.equal(locs.length, 86, `esperadas 86 URLs no sitemap.xml, encontradas ${locs.length}`);
   assert.match(sm, /<loc>https:\/\/oficinadeclientes\.com\.br\/sobre\/<\/loc>/);
-  assert.doesNotMatch(sm, /\/campinas\//);
+  assert.doesNotMatch(sm, /\/campinas\/(adegas|ar-condicionado|bebedouros|camara-fria|climatizadores|lava-e-seca|micro-ondas|refrigeracao-comercial)\//);
 
   // 3. Link Sobre no rodapé (Para clientes) nas 15 institucionais + 55 artigos + sobre
   const artigosPastas = readdirSync(join(RAIZ, 'artigos'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);

@@ -87,7 +87,7 @@ test('bebedouros possui preload da imagem hero e nenhum HTML público usa defer=
   andar(RAIZ);
 });
 
-test('llms.txt na raiz contém dados oficiais, 10 serviços e nenhuma menção a AirCamp ou /campinas/', () => {
+test('llms.txt na raiz contém dados oficiais, 10 serviços, 2 LPs de Campinas liberadas e nenhuma menção a AirCamp', () => {
   const llms = readFileSync(join(RAIZ, 'llms.txt'), 'utf8');
   assert.ok(llms.includes('(19) 99517-6568'));
   assert.ok(llms.includes('57.046.978/0001-01'));
@@ -95,9 +95,11 @@ test('llms.txt na raiz contém dados oficiais, 10 serviços e nenhuma menção a
   assert.ok(llms.includes('https://oficinadeclientes.com.br/parceiros/'));
   assert.ok(llms.includes('https://oficinadeclientes.com.br/artigos/'));
   assert.ok(llms.includes('https://oficinadeclientes.com.br/sitemap.xml'));
+  assert.ok(llms.includes('https://oficinadeclientes.com.br/campinas/geladeiras/'));
+  assert.ok(llms.includes('https://oficinadeclientes.com.br/campinas/maquinas-de-lavar/'));
+  assert.doesNotMatch(llms, /\/campinas\/(adegas|ar-condicionado|bebedouros|camara-fria|climatizadores|lava-e-seca|micro-ondas|refrigeracao-comercial)\//i);
   assert.doesNotMatch(llms, /aircamp|melissa|portal ehlers/i);
-  assert.doesNotMatch(llms, /\/campinas\//i);
-  assert.ok(llms.includes('62 guias práticos'));
+  assert.ok(llms.includes('70 guias práticos'));
 });
 
 test('Pacote A on-page: 5ª FAQ em geladeiras, title/H1 em refrigeracao-comercial, linkagem cruzada e FAQ do motor', () => {

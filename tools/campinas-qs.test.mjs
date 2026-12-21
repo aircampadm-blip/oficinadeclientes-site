@@ -31,8 +31,8 @@ test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 
   for (const lp of LPS) {
     const html = ler(lp.arquivo);
 
-    // Performance mobile: noindex, preload, media desktop no CSS, GTM após meta/CSS, width/height no logo e Hero
-    assert.match(html, /<meta name="robots" content="noindex,follow">/, lp.arquivo);
+    // Performance mobile + SEO local: index,follow nas 2 LPs liberadas, preload, media desktop no CSS, GTM após meta/CSS, width/height
+    assert.match(html, /<meta name="robots" content="index,follow">/, lp.arquivo);
     assert.match(html, lp.preload, lp.arquivo);
     assert.match(html, /href="\/assets\/campinas-computador-v2\.css" media="\(min-width:900px\)"/, lp.arquivo);
     assert.ok(html.indexOf('<meta charset="utf-8">') < html.indexOf('GTM-TJB9ZRHP'), `${lp.arquivo}: GTM deve vir depois de charset`);
@@ -45,9 +45,12 @@ test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 
     assert.ok(m, `${lp.arquivo}: JSON-LD ausente`);
     const graph = JSON.parse(m[1])['@graph'];
     const svc = graph.find((n) => n['@type'] === 'Service');
+    const bc = graph.find((n) => n['@type'] === 'BreadcrumbList');
     const faq = graph.find((n) => n['@type'] === 'FAQPage');
-    assert.ok(svc && svc.areaServed?.name === 'Campinas' && svc.provider?.taxID === '57.046.978/0001-01', `${lp.arquivo}: Service inválido`);
+    assert.ok(svc && svc.areaServed?.name === 'Campinas' && svc.areaServed?.containedInPlace?.name === 'São Paulo' && svc.provider?.taxID === '57.046.978/0001-01', `${lp.arquivo}: Service inválido`);
+    assert.ok(bc && Array.isArray(bc.itemListElement) && bc.itemListElement.length === 3, `${lp.arquivo}: BreadcrumbList inválido`);
     assert.ok(faq && Array.isArray(faq.mainEntity) && faq.mainEntity.length >= 5, `${lp.arquivo}: FAQPage inválido`);
+    assert.match(html, /id="guias"/, `${lp.arquivo}: bloco #guias ausente`);
 
     // Transparência, multimarcas mobile com 6 logos (incluindo Midea, sem "e outras"), sem Verificar meu CEP
     assert.match(html, /class="campinas-qs"/, lp.arquivo);
@@ -101,7 +104,8 @@ test('todas as 10 LPs de Campinas estão 100% padronizadas com /campinas/geladei
   for (const d of pastas) {
     const rel = `campinas/${d}/index.html`;
     const html = ler(rel);
-    assert.match(html, /<meta name="robots" content="noindex,follow">/, rel);
+    const indexavel = d === 'geladeiras' || d === 'maquinas-de-lavar';
+    assert.match(html, indexavel ? /<meta name="robots" content="index,follow">/ : /<meta name="robots" content="noindex,follow">/, rel);
     assert.match(html, /href="\/assets\/campinas-computador-v2\.css" media="\(min-width:900px\)"/, rel);
     assert.match(html, /<main id="inicio" class="campinas-qs">/, rel);
     assert.match(html, /campinas-selo-google/, rel);
