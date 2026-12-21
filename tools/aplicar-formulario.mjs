@@ -52,7 +52,6 @@ export function secaoFormulario(pagina, waLink) {
   const caption = home ? 'FALE COM A CLARA' : 'FALE COM A CLARA';
   const titulo = home ? 'Peça seu técnico em menos de 1 minuto' : `Qual problema ${e.sua.toLowerCase()} apresenta?`;
   const equipBotoes = Object.entries(EQUIPAMENTOS).map(([id, item]) => cartao('equipamento', id, item.nome, item.icone)).join('');
-  const defeitoBotoes = home ? '' : e.defeitos.map((nome) => `<button type="button" class="ocf-chip occ-defeito-chip" data-campo="defeitos" data-valor="${esc(nome)}" aria-pressed="false">${esc(nome)}</button>`).join('');
   const perguntaDefeito = home ? 'Entendi! O que está acontecendo com o equipamento?' : `Entendi! O que está acontecendo com ${esc(e.sua.toLowerCase())}?`;
   return `${INICIO}
 <section class="ocf${campinas ? ' ocf-colado' : ''}"${campinas ? ` data-campinas="${esc(e.nome)}"` : ''} id="formulario" data-api="${API}" data-whatsapp="${WHATSAPP}"${home ? '' : ` data-equipamento="${pagina.equipamento}" data-equipamento-nome="${esc(e.nome)}"`}>
@@ -60,7 +59,7 @@ export function secaoFormulario(pagina, waLink) {
 <div class="ocf-intro">
 <small>${esc(caption)}</small>
 <h2>${esc(titulo)}</h2>
-<ul class="occ-pontos"><li>${SVG_CHECK}<span>Recebimento 24h · visita conforme agenda do técnico</span></li><li>${SVG_CHECK}<span>Técnicos parceiros com cadastro conferido</span></li><li>${SVG_CHECK}<span>Visita só cobrada se o orçamento não for aprovado</span></li></ul>
+<ul class="occ-pontos"><li>${SVG_CHECK}<span>Conte para a Clara o que está acontecendo com o equipamento</span></li><li>${SVG_CHECK}<span>Informe seu nome, WhatsApp e endereço para atendimento</span></li><li>${SVG_CHECK}<span>Um técnico parceiro da região entra em contato para combinar a visita</span></li></ul>
 </div>
 <div class="ocf-cartao occ-card">
 <div class="occ-head">
@@ -86,8 +85,7 @@ export function secaoFormulario(pagina, waLink) {
 </div>
 <div class="occ-etapa" data-occ-etapa="2"${home ? ' hidden' : ''}>
 <div class="occ-msg-clara" data-occ-perg-defeito>${perguntaDefeito}</div>
-<div class="occ-chips-defeito" data-occ-chips role="group" aria-label="O que está acontecendo">${defeitoBotoes}</div>
-<label class="occ-campo-wrap"><span class="occ-sr">Ou conte com suas palavras</span><input type="text" class="occ-input" name="relato" maxlength="300" placeholder="Ou conte rapidinho com suas palavras..."></label>
+<label class="occ-campo-wrap"><span class="occ-sr">Conte o que está acontecendo</span><input type="text" class="occ-input" name="relato" maxlength="300" placeholder="Conte com suas palavras o que está acontecendo..."></label>
 <p class="ocf-erro" data-erro="defeitos" role="alert"></p>
 <button type="button" class="occ-btn-primario" data-occ-avancar="2">Continuar →</button>
 </div>
