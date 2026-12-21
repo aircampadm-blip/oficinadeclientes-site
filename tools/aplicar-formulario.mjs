@@ -168,21 +168,13 @@ function marcar(pagina, cartao) {
   return d ? ` data-marcar="${esc(d)}"` : '';
 }
 
-/** "Fale com nossa equipe" das dúvidas vira texto com link (desenho): "Ficou com alguma dúvida? Fale com a nossa equipe pelo WhatsApp". */
+/** Na Home, mantém o link de WhatsApp nas dúvidas; LPs de Campinas e páginas nacionais não exibem link de WhatsApp no FAQ. */
 function duvidasNoWhatsApp(html, pagina, waLink) {
+  if (pagina.tipo !== 'home') return html;
   const link = (cor) => `<a href="${waLink}" rel="noopener noreferrer" target="_blank" style="color: ${cor}; font-weight: ${cor === '#10233A' ? 700 : 600}; text-decoration: underline">Fale com a nossa equipe pelo WhatsApp</a>`;
   if (/Ficou com alguma dúvida\?/.test(html)) return html;
-  if (pagina.tipo === 'campinas') {
-    // Depois da lista de dúvidas (o último </div> antes do fim da seção de dúvidas).
-    return html.replace(/(<h2[^>]*>Dúvidas comuns<\/h2>[\s\S]*?<\/div>)(\s*<\/section>)/, (m, a, b) =>
-      `${a}\n<div style="max-width: 1120px; margin: 20px auto 0"><p style="margin: 0; font-size: 16px; color: #4A5B73">Ficou com alguma dúvida? ${link('#10233A')}</p></div>${b}`);
-  }
-  if (pagina.tipo === 'home') {
-    return html.replace(/(<section class="wrap home-section home-faq" id="duvidas"><div>[\s\S]*?<p>[^<]*<\/p>)/, (m) =>
-      `${m}<p style="margin: 18px 0 0; font-size: 15px; color: #c3d8e9">Ficou com alguma dúvida? ${link('#ffce08')}</p>`);
-  }
-  return html.replace(/<a class="btn" href="https:\/\/wa\.me\/[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?\s*Fale com nossa equipe<\/a>/, () =>
-    `<p style="margin: 18px 0 0; font-size: 15px; color: #c3d8e9">Ficou com alguma dúvida? ${link('#ffce08')}</p>`);
+  return html.replace(/(<section class="wrap home-section home-faq" id="duvidas"><div>[\s\S]*?<p>[^<]*<\/p>)/, (m) =>
+    `${m}<p style="margin: 18px 0 0; font-size: 15px; color: #c3d8e9">Ficou com alguma dúvida? ${link('#ffce08')}</p>`);
 }
 
 const TEXTOS = [

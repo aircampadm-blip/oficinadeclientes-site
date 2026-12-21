@@ -59,10 +59,14 @@ test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 
     assert.match(html, /campinas-marcas-logos/, lp.arquivo);
     assert.match(html, /\/assets\/marcas\/campinas-v2-midea\.svg/, lp.arquivo);
     assert.doesNotMatch(html, /campinas-marca-outras/, lp.arquivo);
+    const secMarcas = html.match(/<section[^>]*campinas-marcas-mobile[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+    assert.doesNotMatch(secMarcas, /<p\b/i, `${lp.arquivo}: quadro de marcas mobile não deve conter parágrafo de texto abaixo das logos`);
     const blocoMob = html.match(/<div class="campinas-marcas-logos">([\s\S]*?)<\/div>/)?.[1] || '';
     assert.doesNotMatch(blocoMob, /e outras/i, `${lp.arquivo}: bloco de marcas não deve conter "e outras"`);
     const qtdLogos = (blocoMob.match(/class="campinas-marca-card"/g) || []).length;
     assert.equal(qtdLogos, 6, `${lp.arquivo}: esperados exatamente 6 cards de marcas no mobile, encontrados ${qtdLogos}`);
+    const secFaq = html.match(/<section[^>]*id="duvidas"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+    assert.doesNotMatch(secFaq, /wa\.me\/|Ficou com alguma dúvida\?/i, `${lp.arquivo}: FAQ não deve conter link de WhatsApp`);
     assert.doesNotMatch(html, /Verificar meu CEP|href="#cep"/, lp.arquivo);
     assert.doesNotMatch(html, /issues-grid|class="issue-card"/, lp.arquivo);
     assert.doesNotMatch(html, /campinas-wa-escape|Prefere resolver direto\?/, lp.arquivo);
@@ -84,4 +88,6 @@ test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 
   assert.match(css, /\.campinas-v2-computador\{display:none!important\}/);
   assert.match(css, /main\.campinas-qs>#avaliacoes\{order:7\}/);
   assert.match(css, /\.campinas-qs \.hero \.scene\{height:170px!important/);
+  assert.match(css, /\.hero h1 em\{display:inline!important;font-size:1em!important\}/);
+  assert.match(css, /\.hero h1 \.hero-cidade\{display:inline!important\}/);
 });
