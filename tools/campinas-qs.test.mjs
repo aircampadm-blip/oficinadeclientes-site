@@ -55,6 +55,8 @@ test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 
     assert.doesNotMatch(html, /hero-wa-link|Ou chame direto pelo WhatsApp/, lp.arquivo);
     assert.match(html, /Atendimento rápido em domicílio/, lp.arquivo);
     assert.doesNotMatch(html, /Orçamento na sua casa/, lp.arquivo);
+    assert.doesNotMatch(html, /campinas-v2-computador tag t[1-4]/, `${lp.arquivo}: cards flutuantes do hero devem ficar visíveis no mobile`);
+    assert.equal((html.match(/class="tag t[1-4]"/g) || []).length, 4, `${lp.arquivo}: esperados 4 cards flutuantes (.tag t1..t4) no hero`);
     assert.match(html, /campinas-marcas-mobile/, lp.arquivo);
     assert.match(html, /campinas-marcas-logos/, lp.arquivo);
     assert.match(html, /\/assets\/marcas\/campinas-v2-midea\.svg/, lp.arquivo);
@@ -87,7 +89,8 @@ test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 
   const css = ler('assets/campinas.css');
   assert.match(css, /\.campinas-v2-computador\{display:none!important\}/);
   assert.match(css, /main\.campinas-qs>#avaliacoes\{order:7\}/);
-  assert.match(css, /\.campinas-qs \.hero \.scene\{height:170px!important/);
+  assert.match(css, /\.campinas-qs \.hero \.scene\{height:230px!important/);
+  assert.match(css, /\.hero \.scene \.tag\{z-index:3;/);
   assert.match(css, /\.hero h1 em\{display:inline!important;font-size:1em!important\}/);
   assert.match(css, /\.hero h1 \.hero-cidade\{display:inline!important\}/);
 });

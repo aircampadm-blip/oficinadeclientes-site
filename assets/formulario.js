@@ -225,11 +225,11 @@
         if (mudou) {
           estado.defeitos = [];
           estado.cepConsultado = '';
-          renderChipsEquipamento(id);
         }
         if (elPergDefeito) elPergDefeito.textContent = 'Entendi! O que está acontecendo com ' + nome.toLowerCase() + '?';
         erro('equipamento', '');
         mostrarEtapa(2);
+        if (inputRelato) inputRelato.focus();
         return;
       }
 
@@ -253,7 +253,7 @@
         if (passo === 2) {
           estado.relato = inputRelato ? inputRelato.value.trim() : '';
           if (!estado.defeitos.length && estado.relato.length < 3) {
-            erro('defeitos', 'Escolha uma opção acima ou conte rapidinho o que está acontecendo.');
+            erro('defeitos', 'Conte com suas palavras o que está acontecendo para continuar.');
             if (inputRelato) inputRelato.focus();
             return;
           }
@@ -343,12 +343,10 @@
       var marcar = card.getAttribute('data-marcar') || '';
       var texto = card.getAttribute('data-defeito') || '';
       if (estado.equipamentoId) {
-        if (marcar) {
-          var btn = secao.querySelector('button[data-campo="defeitos"][data-valor="' + marcar.replace(/"/g, '\\"') + '"]');
-          if (btn && btn.getAttribute('aria-pressed') !== 'true') btn.click();
-        } else if (texto && inputRelato && !inputRelato.value.trim()) {
-          inputRelato.value = texto;
-          estado.relato = texto;
+        var descricao = texto || marcar;
+        if (descricao && inputRelato && !inputRelato.value.trim()) {
+          inputRelato.value = descricao;
+          estado.relato = descricao;
         }
         mostrarEtapa(2);
       }

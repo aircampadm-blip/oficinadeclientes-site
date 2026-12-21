@@ -103,16 +103,22 @@ test('Home abre no Passo 1 com os 10 equipamentos em ordem', () => {
   assert.doesNotMatch(html, /data-campo="defeitos"/);
 });
 
-test('páginas de equipamento e Campinas abrem no Passo 2 com equipamento pré-selecionado e defeitos em ordem', () => {
-  for (const p of paginas().filter((x) => x.tipo !== 'home')) {
-    const html = ler(p.arquivo), e = EQUIPAMENTOS[p.equipamento];
+test('páginas de equipamento e Campinas abrem no Passo 2 com equipamento pré-selecionado, campo livre (sem chips) e mini-guia da Clara', () => {
+  for (const p of paginas()) {
+    const html = ler(p.arquivo);
     const secao = html.slice(html.indexOf('<!-- formulario:inicio -->'), html.indexOf('<!-- formulario:fim -->'));
-    assert.match(secao, /data-occ-passo>Passo 2 de 3<\/span>/, p.arquivo);
-    assert.match(secao, /data-occ-etapa="1" hidden>/, p.arquivo);
-    assert.match(secao, /data-occ-etapa="2">/, p.arquivo);
-    assert.ok(secao.includes(`data-occ-resp-texto="1">${e.nome}</span>`), p.arquivo);
-    const opcoes = [...secao.matchAll(/data-campo="defeitos" data-valor="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(opcoes, e.defeitos, p.arquivo);
+    assert.doesNotMatch(secao, /data-campo="defeitos"|occ-chips-defeito|occ-defeito-chip/, p.arquivo);
+    assert.match(secao, /placeholder="Conte com suas palavras o que está acontecendo\.\.\."/, p.arquivo);
+    assert.match(secao, /Conte para a Clara o que está acontecendo com o equipamento/, p.arquivo);
+    assert.match(secao, /Informe seu nome, WhatsApp e endereço para atendimento/, p.arquivo);
+    assert.match(secao, /Um técnico parceiro da região entra em contato para combinar a visita/, p.arquivo);
+    if (p.tipo !== 'home') {
+      const e = EQUIPAMENTOS[p.equipamento];
+      assert.match(secao, /data-occ-passo>Passo 2 de 3<\/span>/, p.arquivo);
+      assert.match(secao, /data-occ-etapa="1" hidden>/, p.arquivo);
+      assert.match(secao, /data-occ-etapa="2">/, p.arquivo);
+      assert.ok(secao.includes(`data-occ-resp-texto="1">${e.nome}</span>`), p.arquivo);
+    }
   }
 });
 
