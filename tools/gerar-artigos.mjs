@@ -324,7 +324,7 @@ function renderBlockquote(texto, catInfo) {
   if (/^\*\*Aviso de (?:segurança|alta tensão)/i.test(limpo)) {
     return `<aside class="art-aviso" role="note">${SVG_ALERTA}<p>${inlineMd(limpo)}</p></aside>`;
   }
-  if (limpo.includes(`(${catInfo.rota})`) || /\(\/(?:[a-z-]+\/|#[a-z-]+)\)/.test(limpo)) {
+  if (limpo.includes(`(${catInfo.rota})`) || /\(\/(?:[a-z0-9-]+\/)*#[a-z-]+\)|\(\/(?:[a-z0-9-]+\/)+\)/.test(limpo)) {
     if (catInfo.formularioTipo === 'parceiro') {
       return `<aside class="art-cta-meio"><p>${inlineMd(limpo)}</p><a class="art-btn-inline" href="/parceiros/">Conhecer a parceria →</a></aside>`;
     }

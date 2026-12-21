@@ -43,7 +43,8 @@ test('rodapé de todas as páginas públicas exibe CNPJ em texto HTML selecioná
     assert.doesNotMatch(html, /\b(?:aircamp|melissa|portal ehlers)\b/i, `referência indevida em ${rel}`);
 
     if (rel.startsWith('campinas/')) {
-      assert.match(html, /content="noindex,\s*follow"/i, `noindex,follow ausente em ${rel}`);
+      const indexavel = rel === 'campinas/geladeiras/index.html' || rel === 'campinas/maquinas-de-lavar/index.html';
+      assert.match(html, indexavel ? /content="index,\s*follow"/i : /content="noindex,\s*follow"/i, `meta robots divergente em ${rel}`);
     }
   }
 });
@@ -72,7 +73,7 @@ test('JSON-LD Organization tem taxID válido em Home, equipamentos e artigos', (
     }
   }
 
-  assert.equal(orgsComTaxId, 76, `esperava 76 nós Organization com taxID (1 home + 10 equipamentos + 1 parceiros + 62 artigos + 2 LPs Campinas), encontrei ${orgsComTaxId}`);
+  assert.equal(orgsComTaxId, 84, `esperava 84 nós Organization com taxID (1 home + 10 equipamentos + 1 parceiros + 70 artigos + 2 LPs Campinas), encontrei ${orgsComTaxId}`);
 });
 
 test('gerador de /tecnicos/ herda rodapé com CNPJ', () => {

@@ -20,7 +20,7 @@
 - [Início](https://oficinadeclientes.com.br/): visão geral do atendimento e solicitação pelo WhatsApp ou formulário.
 - [Sobre a Oficina de Clientes](https://oficinadeclientes.com.br/sobre/): quem somos, como funciona a intermediação e transparência na taxa de visita.
 - [Seja técnico parceiro](https://oficinadeclientes.com.br/parceiros/): como técnicos autônomos e empresas de assistência recebem contatos exclusivos de clientes qualificados.
-- [Artigos e guias técnicos](https://oficinadeclientes.com.br/artigos/): 62 guias práticos sobre defeitos comuns, sinais de alerta, manutenção de eletrodomésticos e refrigeração, além de conteúdos para técnicos parceiros.
+- [Artigos e guias técnicos](https://oficinadeclientes.com.br/artigos/): 70 guias práticos sobre defeitos comuns, sinais de alerta, manutenção de eletrodomésticos e refrigeração, guias locais de Campinas e conteúdos para técnicos parceiros.
 
 ## Serviços intermediados (escopo nacional)
 - [Conserto de geladeira](https://oficinadeclientes.com.br/geladeiras/): geladeiras Frost Free, Duplex, Inverse, Side by Side e freezers residenciais.
@@ -33,6 +33,10 @@
 - [Conserto de adega climatizada](https://oficinadeclientes.com.br/adegas/): controle de temperatura, placa, sistema termoelétrico e compressor.
 - [Conserto de bebedouro](https://oficinadeclientes.com.br/bebedouros/): bebedouros residenciais, industriais e purificadores.
 - [Conserto de climatizador](https://oficinadeclientes.com.br/climatizadores/): bomba de água, ventilação, motor e manutenção.
+
+## Atendimento prioritário em Campinas/SP
+- [Conserto de geladeira em Campinas](https://oficinadeclientes.com.br/campinas/geladeiras/): atendimento multimarcas independente em domicílio nos bairros de Campinas (Frost Free, Duplex, Inverse, Side by Side e freezers).
+- [Conserto de máquina de lavar em Campinas](https://oficinadeclientes.com.br/campinas/maquinas-de-lavar/): atendimento multimarcas independente em domicílio em Campinas (lavadoras convencionais, abertura frontal, lava e seca e tanquinhos).
 
 ## Mapa do site
 - Sitemap XML: https://oficinadeclientes.com.br/sitemap.xml
