@@ -54,10 +54,9 @@ main.campinas-qs>#duvidas{order:11}
 
 .campinas-marcas-mobile{margin-top:16px;padding:16px 16px 14px;border-radius:16px;background:linear-gradient(145deg,#103252,#0a2540);border:1px solid #2b5478;color:#d6e4f0}
 .campinas-marcas-mobile>strong{display:block;font-size:13px;font-weight:800;color:#fff;margin-bottom:10px;letter-spacing:.2px}
-.campinas-marcas-logos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.campinas-marca-card{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;height:36px;padding:0 11px;min-width:78px;color:#0b2035;font-size:13px;font-weight:800;box-sizing:border-box}
-.campinas-marca-card img{max-height:18px;max-width:86px;width:auto;height:auto;display:block}
-.campinas-marca-outras{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border-radius:10px;background:#ffffff1a;border:1px solid #ffffff2b;color:#eef6ff;font-size:12.5px;font-weight:700}
+.campinas-marcas-logos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.campinas-marca-card{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;height:40px;padding:0 8px;width:100%;color:#0b2035;font-size:13px;font-weight:800;box-sizing:border-box}
+.campinas-marca-card img{max-height:18px;max-width:100%;width:auto;height:auto;display:block}
 .campinas-marcas-mobile p{margin:0;font-size:12.5px;line-height:1.45;color:#c3d8e9}
 
 .campinas-resumo-transparencia{margin-top:8px;margin-bottom:36px;padding:13px 15px;border-radius:14px;background:#0e2c49;border:1px solid #2c567a;color:#dce9f5;font-size:13.5px;line-height:1.48}

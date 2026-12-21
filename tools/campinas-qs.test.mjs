@@ -49,15 +49,21 @@ test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 
     assert.ok(svc && svc.areaServed?.name === 'Campinas' && svc.provider?.taxID === '57.046.978/0001-01', `${lp.arquivo}: Service inválido`);
     assert.ok(faq && Array.isArray(faq.mainEntity) && faq.mainEntity.length >= 5, `${lp.arquivo}: FAQPage inválido`);
 
-    // Transparência, multimarcas mobile com logos, limpeza PR #80 (sem hero-wa-link, sem 8 cards, sem escape WA)
+    // Transparência, multimarcas mobile com 6 logos (incluindo Midea, sem "e outras"), sem Verificar meu CEP
     assert.match(html, /class="campinas-qs"/, lp.arquivo);
     assert.match(html, /campinas-selo-google/, lp.arquivo);
     assert.doesNotMatch(html, /hero-wa-link|Ou chame direto pelo WhatsApp/, lp.arquivo);
     assert.match(html, /Atendimento rápido em domicílio/, lp.arquivo);
+    assert.doesNotMatch(html, /Orçamento na sua casa/, lp.arquivo);
     assert.match(html, /campinas-marcas-mobile/, lp.arquivo);
     assert.match(html, /campinas-marcas-logos/, lp.arquivo);
-    assert.match(html, /\/assets\/marcas\//, lp.arquivo);
-    assert.match(html, /campinas-marca-outras">e outras<\/span>/, lp.arquivo);
+    assert.match(html, /\/assets\/marcas\/campinas-v2-midea\.svg/, lp.arquivo);
+    assert.doesNotMatch(html, /campinas-marca-outras/, lp.arquivo);
+    const blocoMob = html.match(/<div class="campinas-marcas-logos">([\s\S]*?)<\/div>/)?.[1] || '';
+    assert.doesNotMatch(blocoMob, /e outras/i, `${lp.arquivo}: bloco de marcas não deve conter "e outras"`);
+    const qtdLogos = (blocoMob.match(/class="campinas-marca-card"/g) || []).length;
+    assert.equal(qtdLogos, 6, `${lp.arquivo}: esperados exatamente 6 cards de marcas no mobile, encontrados ${qtdLogos}`);
+    assert.doesNotMatch(html, /Verificar meu CEP|href="#cep"/, lp.arquivo);
     assert.doesNotMatch(html, /issues-grid|class="issue-card"/, lp.arquivo);
     assert.doesNotMatch(html, /campinas-wa-escape|Prefere resolver direto\?/, lp.arquivo);
     assert.match(html, /FALE COM A CLARA/, lp.arquivo);
