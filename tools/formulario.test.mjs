@@ -54,14 +54,14 @@ test('nas 21 páginas, todos os links de WhatsApp usam o número oficial vigente
       assert.ok(permitido, `${p.arquivo}: link de WhatsApp fora do lugar: ${a.slice(0, 160)}`);
       assert.match(a, new RegExp('wa\\.me/' + WHATSAPP), p.arquivo);
     }
-    if (p.tipo === 'home') {
-      assert.ok(links.length >= 3, `${p.arquivo}: só ${links.length} links de WhatsApp`);
-      assert.match(html, /Ficou com alguma dúvida\?/, p.arquivo);
-    } else {
-      assert.ok(links.length >= 2, `${p.arquivo}: só ${links.length} links de WhatsApp`);
-      const faq = html.match(/<section[^>]*id="duvidas"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
-      assert.ok(faq.length > 0, `${p.arquivo}: seção #duvidas ausente`);
-      assert.doesNotMatch(faq, /wa\.me\/|Ficou com alguma dúvida\?/i, `${p.arquivo}: FAQ não deve conter link de WhatsApp`);
+    assert.ok(links.length >= 2, `${p.arquivo}: só ${links.length} links de WhatsApp`);
+    const faq = html.match(/<section[^>]*id="duvidas"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+    assert.ok(faq.length > 0, `${p.arquivo}: seção #duvidas ausente`);
+    assert.doesNotMatch(faq, /wa\.me\/|Ficou com alguma dúvida\?/i, `${p.arquivo}: FAQ não deve conter link de WhatsApp`);
+    if (p.tipo === 'equipamento') {
+      const marcas = html.match(/<section[^>]*id="marcas"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+      assert.equal((marcas.match(/<strong\b/g) || []).length, 6, `${p.arquivo}: esperados 6 cards de marcas em #marcas`);
+      assert.doesNotMatch(marcas, /e outras/i, `${p.arquivo}: #marcas não deve conter "e outras"`);
     }
   }
 });

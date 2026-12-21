@@ -166,13 +166,9 @@ function marcar(pagina, cartao) {
   return d ? ` data-marcar="${esc(d)}"` : '';
 }
 
-/** Na Home, mantém o link de WhatsApp nas dúvidas; LPs de Campinas e páginas nacionais não exibem link de WhatsApp no FAQ. */
-function duvidasNoWhatsApp(html, pagina, waLink) {
-  if (pagina.tipo !== 'home') return html;
-  const link = (cor) => `<a href="${waLink}" rel="noopener noreferrer" target="_blank" style="color: ${cor}; font-weight: ${cor === '#10233A' ? 700 : 600}; text-decoration: underline">Fale com a nossa equipe pelo WhatsApp</a>`;
-  if (/Ficou com alguma dúvida\?/.test(html)) return html;
-  return html.replace(/(<section class="wrap home-section home-faq" id="duvidas"><div>[\s\S]*?<p>[^<]*<\/p>)/, (m) =>
-    `${m}<p style="margin: 18px 0 0; font-size: 15px; color: #c3d8e9">Ficou com alguma dúvida? ${link('#ffce08')}</p>`);
+/** FAQ não exibe link de WhatsApp (o botão flutuante verde já fica visível na tela). */
+function duvidasNoWhatsApp(html) {
+  return html;
 }
 
 const TEXTOS = [
