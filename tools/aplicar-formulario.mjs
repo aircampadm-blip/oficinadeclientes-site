@@ -49,8 +49,8 @@ export function secaoFormulario(pagina, waLink) {
   const home = pagina.tipo === 'home';
   const e = home ? null : EQUIPAMENTOS[pagina.equipamento];
   const campinas = pagina.tipo === 'campinas' && EXEMPLOS_CAMPINAS[e.pasta];
-  const caption = home ? 'ATENDIMENTO RÁPIDO' : campinas ? 'ATENDIMENTO EM CAMPINAS' : pagina.tipo === 'nacional' && e.nacional ? e.nacional.caption : 'ATENDIMENTO RÁPIDO';
-  const titulo = campinas ? 'Peça seu técnico em menos de 1 minuto' : home ? 'Peça seu técnico em menos de 1 minuto' : e.sua + ' deu problema? Fale com a Clara agora.';
+  const caption = home ? 'FALE COM A CLARA' : 'FALE COM A CLARA';
+  const titulo = home ? 'Peça seu técnico em menos de 1 minuto' : `Qual problema ${e.sua.toLowerCase()} apresenta?`;
   const equipBotoes = Object.entries(EQUIPAMENTOS).map(([id, item]) => cartao('equipamento', id, item.nome, item.icone)).join('');
   const defeitoBotoes = home ? '' : e.defeitos.map((nome) => `<button type="button" class="ocf-chip occ-defeito-chip" data-campo="defeitos" data-valor="${esc(nome)}" aria-pressed="false">${esc(nome)}</button>`).join('');
   const perguntaDefeito = home ? 'Entendi! O que está acontecendo com o equipamento?' : `Entendi! O que está acontecendo com ${esc(e.sua.toLowerCase())}?`;
