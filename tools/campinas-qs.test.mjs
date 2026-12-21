@@ -1,7 +1,7 @@
 // Testes do Plano Unificado (Lote 1 + Lote 2) nas LPs de Campinas (geladeiras e máquinas de lavar).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -93,4 +93,29 @@ test('LPs de Campinas (geladeiras e máquinas de lavar) cumprem Lote 1 + Lote 2 
   assert.match(css, /\.hero \.scene \.tag\{z-index:3;/);
   assert.match(css, /\.hero h1 em\{display:inline!important;font-size:1em!important\}/);
   assert.match(css, /\.hero h1 \.hero-cidade\{display:inline!important\}/);
+});
+
+test('todas as 10 LPs de Campinas estão 100% padronizadas com /campinas/geladeiras/', () => {
+  const pastas = readdirSync(join(RAIZ, 'campinas')).sort();
+  assert.equal(pastas.length, 10);
+  for (const d of pastas) {
+    const rel = `campinas/${d}/index.html`;
+    const html = ler(rel);
+    assert.match(html, /<meta name="robots" content="noindex,follow">/, rel);
+    assert.match(html, /href="\/assets\/campinas-computador-v2\.css" media="\(min-width:900px\)"/, rel);
+    assert.match(html, /<main id="inicio" class="campinas-qs">/, rel);
+    assert.match(html, /campinas-selo-google/, rel);
+    assert.match(html, /<ul class="campinas-v2-celular hero-checks"><li>Atendimento rápido em domicílio<\/li><\/ul>/, rel);
+    assert.doesNotMatch(html, /hero-wa-link|Ou chame direto pelo WhatsApp|Orçamento na sua casa/, rel);
+    assert.doesNotMatch(html, /campinas-v2-computador tag t[1-4]/, rel);
+    assert.equal((html.match(/class="tag t[1-4]"/g) || []).length, 4, `${rel}: esperados 4 cards flutuantes`);
+    const secMarcas = html.match(/<section[^>]*campinas-marcas-mobile[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+    assert.doesNotMatch(secMarcas, /<p\b|e outras|campinas-marca-outras/i, `${rel}: marcas mobile deve ter só título + 6 logos`);
+    assert.equal((secMarcas.match(/class="campinas-marca-card"/g) || []).length, 6, `${rel}: esperados 6 cards de marcas`);
+    assert.doesNotMatch(html, /issues-grid|class="issue-card"|campinas-wa-escape|Prefere resolver direto\?|Verificar meu CEP|href="#cep"/, rel);
+    assert.doesNotMatch(html, /occ-chips-defeito|data-campo="defeitos"/, rel);
+    assert.match(html, /Conte para a Clara o que está acontecendo com o equipamento/, rel);
+    const secFaq = html.match(/<section[^>]*id="duvidas"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+    assert.doesNotMatch(secFaq, /wa\.me\/|Ficou com alguma dúvida\?/i, `${rel}: FAQ sem WhatsApp`);
+  }
 });
